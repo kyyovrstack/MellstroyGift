@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mellstroy Gift — GRAM Mini App</title>
+  <title>Mellstroy Gift — TON Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
@@ -427,32 +427,6 @@
       border-radius: 15px;
       padding: 10px 12px;
       margin-bottom: 8px;
-    }
-
-    .seg-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 14px;
-      margin-bottom: 10px;
-    }
-
-    .seg-btn {
-      border: none;
-      border-radius: 11px;
-      padding: 9px 6px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .seg-btn.active {
-      background: linear-gradient(135deg, var(--purple), var(--purple-bright));
-      color: #fff;
     }
 
     .bet-bar {
@@ -1042,14 +1016,14 @@
   <div class="app">
     <div class="top-bar">
       <div class="row-gap">
-        <div class="avatar-chip" id="topAvatar" onclick="onAvatarClick()">GR</div>
+        <div class="avatar-chip" id="topAvatar" onclick="onAvatarClick()">TN</div>
         <button class="icon-btn" onclick="switchTab('wallet')" title="Кошелёк">💳</button>
-        <button class="icon-btn" onclick="toast('Валюта приложения: GRAM')" title="Инфо">?</button>
+        <button class="icon-btn" onclick="toast('Валюта приложения: TON (1:1 при переводе)')" title="Инфо">?</button>
       </div>
 
       <div class="bal-box">
         <span id="balValue">0.00</span>
-        <span class="cur-badge">GRAM</span>
+        <span class="cur-badge">TON</span>
         <button class="plus-sq" onclick="switchTab('wallet')">+</button>
       </div>
     </div>
@@ -1057,7 +1031,7 @@
     <div id="view-home">
       <div class="section-title">
         <span>⚡ Play Hub</span>
-        <span class="pill-tag">Валюта: GRAM</span>
+        <span class="pill-tag">Валюта: TON</span>
       </div>
 
       <div class="hub-grid">
@@ -1093,7 +1067,7 @@
     <div id="view-wallet" style="display:none;">
       <div class="card">
         <div class="section-title" style="margin-top:0;">💎 Подключение TON Connect</div>
-        <p class="muted">Подключите криптокошелёк и подтвердите транзакцию на пополнение в GRAM.</p>
+        <p class="muted">Подключите криптокошелёк и отправьте TON — сколько TON поступит на ваш кошелёк, столько же начислится на баланс в TON (1:1).</p>
 
         <div class="row-gap mt-8" style="justify-content:space-between;">
           <span class="muted" id="walletConnStatus">Кошелёк не подключён</span>
@@ -1102,14 +1076,14 @@
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top:0;">💰 Пополнение в GRAM</div>
+        <div class="section-title" style="margin-top:0;">💰 Пополнение в TON</div>
 
         <div class="mt-8">
-          <label class="muted">Сумма (GRAM)</label>
-          <input type="number" id="depAmt" step="1" min="1" value="10" oninput="updateDepEquivalent()" />
+          <label class="muted">Сумма перевода (TON)</label>
+          <input type="number" id="depAmt" step="0.1" min="0.01" value="1" oninput="updateDepEquivalent()" />
         </div>
 
-        <div class="muted mt-8" id="depTonHint">К оплате через кошелёк: ≈ 0.500 TON</div>
+        <div class="muted mt-8" id="depTonHint">К зачислению на баланс: 1.00 TON (1:1)</div>
 
         <button class="primary-btn green mt-12" id="payNowBtn" onclick="startCryptoDeposit()">
           Пополнить
@@ -1117,17 +1091,17 @@
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-top:0;">💸 Вывод GRAM</div>
-        <p class="muted">Укажите свой криптоадрес и сумму — заявка придёт администратору в бот.</p>
+        <div class="section-title" style="margin-top:0;">💸 Вывод TON</div>
+        <p class="muted">Укажите свой криптоадрес и сумму в TON — заявка придёт администратору в бот.</p>
 
         <div class="mt-8">
           <label class="muted">Ваш криптоадрес</label>
-          <input type="text" id="withdrawAddr" placeholder="UQ... или 0x..." />
+          <input type="text" id="withdrawAddr" placeholder="UQ... или EQ..." />
         </div>
 
         <div class="mt-8">
-          <label class="muted">Сумма вывода (GRAM)</label>
-          <input type="number" id="withdrawAmt" step="0.5" min="0.5" value="5" />
+          <label class="muted">Сумма вывода (TON)</label>
+          <input type="number" id="withdrawAmt" step="0.1" min="0.1" value="1" />
         </div>
 
         <button class="primary-btn mt-12" id="withdrawBtn" onclick="submitWithdrawRequest()">
@@ -1154,7 +1128,7 @@
       <div id="adminBody" style="display:none;">
         <div class="card">
           <div class="section-title" style="margin-top:0;">🏦 Адрес приёма депозитов</div>
-          <label class="muted">TON-кошелёк получателя (скрыт от игроков)</label>
+          <label class="muted">Ваш TON-кошелёк получателя (1 TON переведённый = 1 TON на баланс)</label>
           <input type="text" class="mt-8" id="adminTonAddress" />
           <button class="primary-btn mt-8" onclick="saveTonAddress()">Сохранить адрес TON</button>
         </div>
@@ -1192,8 +1166,8 @@
           </div>
           <div class="grid-2 mt-8">
             <div>
-              <label class="muted">Цена (GRAM)</label>
-              <input type="number" id="newCaseCost" step="1" value="15" />
+              <label class="muted">Цена (TON)</label>
+              <input type="number" id="newCaseCost" step="0.5" value="1" />
             </div>
             <div>
               <label class="muted">Фото кейса из галереи</label>
@@ -1217,8 +1191,8 @@
         <div class="card">
           <div class="section-title" style="margin-top:0;">💰 Баланс админа (5200591975)</div>
           <div class="row-gap mt-8">
-            <input type="number" id="grantAmt" step="1" value="100" />
-            <button class="primary-btn" style="width:auto; white-space:nowrap;" onclick="grantBalance()">Начислить GRAM</button>
+            <input type="number" id="grantAmt" step="1" value="50" />
+            <button class="primary-btn" style="width:auto; white-space:nowrap;" onclick="grantBalance()">Начислить TON</button>
           </div>
         </div>
       </div>
@@ -1235,7 +1209,7 @@
         </div>
         <div class="bal-box">
           <span id="contentsModalBal">0.00</span>
-          <span class="cur-badge">GRAM</span>
+          <span class="cur-badge">TON</span>
         </div>
       </div>
 
@@ -1265,7 +1239,7 @@
         </div>
         <div class="bal-box">
           <span id="caseModalBal">0.00</span>
-          <span class="cur-badge">GRAM</span>
+          <span class="cur-badge">TON</span>
         </div>
       </div>
 
@@ -1298,7 +1272,7 @@
         </div>
         <div class="bal-box">
           <span id="modalBalText">0.00</span>
-          <span class="cur-badge">GRAM</span>
+          <span class="cur-badge">TON</span>
         </div>
       </div>
 
@@ -1319,8 +1293,8 @@
           </div>
 
           <div class="bet-bar">
-            <span>GRAM</span>
-            <input type="number" id="plinkoBet" step="0.5" min="0.5" value="1" oninput="updatePlinkoBtnLabel()" />
+            <span>TON</span>
+            <input type="number" id="plinkoBet" step="0.1" min="0.1" value="0.5" oninput="updatePlinkoBtnLabel()" />
           </div>
 
           <button class="primary-btn" id="plinkoDropBtn" onclick="dropPlinkoBalls()">Сделать ставку</button>
@@ -1332,9 +1306,9 @@
           <div class="slots-board" id="slotsGrid"></div>
 
           <div class="slots-controls-row">
-            <button class="step-btn" onclick="stepSlotBet(-1)">−</button>
-            <div class="bet-readout" id="slotBetReadout">1.00 GRAM</div>
-            <button class="step-btn" onclick="stepSlotBet(1)">+</button>
+            <button class="step-btn" onclick="stepSlotBet(-0.5)">−</button>
+            <div class="bet-readout" id="slotBetReadout">0.50 TON</div>
+            <button class="step-btn" onclick="stepSlotBet(0.5)">+</button>
           </div>
 
           <div class="row-gap" style="justify-content:space-between;">
@@ -1373,8 +1347,8 @@
         <div class="card">
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
-              <label class="muted">Ставка (GRAM)</label>
-              <input type="number" id="minesBet" step="0.5" min="0.5" value="1" />
+              <label class="muted">Ставка (TON)</label>
+              <input type="number" id="minesBet" step="0.1" min="0.1" value="0.5" />
             </div>
             <div>
               <label class="muted">Количество мин</label>
@@ -1405,8 +1379,8 @@
         <div class="card">
           <div class="grid-2" style="margin-bottom:10px;">
             <div>
-              <label class="muted">Ваша ставка (GRAM)</label>
-              <input type="number" id="crashBet" step="0.5" min="0.5" value="1" />
+              <label class="muted">Ваша ставка (TON)</label>
+              <input type="number" id="crashBet" step="0.1" min="0.1" value="0.5" />
             </div>
             <div>
               <label class="muted">Автовывод (x, 0 = ручной)</label>
@@ -1453,7 +1427,7 @@
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
     const BILLING_API_URL = "http://127.0.0.1:8080/api/request";
-    const STORE_KEY = "mellstroy_gift_gram_v6";
+    const STORE_KEY = "mellstroy_gift_ton_v1";
     const IDB_NAME = "mellstroy_gift_media_db";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
@@ -1487,7 +1461,7 @@
         tonReceiver: DEFAULT_TON_RECEIVER,
         user,
         balances: {
-          [ADMIN_ID]: 300,
+          [ADMIN_ID]: 100,
           [DEFAULT_PLAYER_ID]: 0,
           ...(user.id !== ADMIN_ID && user.id !== DEFAULT_PLAYER_ID ? { [user.id]: 0 } : {})
         },
@@ -1501,25 +1475,25 @@
             title: "Mellstroy Case",
             icon: "🎁",
             imgKey: "",
-            cost: 15,
+            cost: 1,
             items: [
-              { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", value: 6, weight: 50 },
-              { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", value: 18, weight: 30 },
-              { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", value: 42, weight: 15 },
-              { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", value: 120, weight: 5 }
+              { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", value: 0.4, weight: 50 },
+              { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", value: 1.2, weight: 30 },
+              { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", value: 3, weight: 15 },
+              { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", value: 10, weight: 5 }
             ]
           },
           {
-            id: "c_gram",
-            title: "GRAM Vault",
+            id: "c_ton",
+            title: "TON Vault",
             icon: "💎",
             imgKey: "",
-            cost: 30,
+            cost: 2.5,
             items: [
-              { id: "i_5", name: "GRAM Shard", icon: "🔹", imgKey: "", value: 12, weight: 50 },
-              { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", value: 36, weight: 30 },
-              { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", value: 90, weight: 15 },
-              { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", value: 250, weight: 5 }
+              { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", value: 1, weight: 50 },
+              { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", value: 3, weight: 30 },
+              { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", value: 7.5, weight: 15 },
+              { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", value: 25, weight: 5 }
             ]
           }
         ]
@@ -1600,12 +1574,12 @@
         const parsed = JSON.parse(raw);
         const base = initialState();
         const mergedBalances = {
-          [ADMIN_ID]: 300,
+          [ADMIN_ID]: 100,
           [DEFAULT_PLAYER_ID]: 0,
           ...(parsed.balances || {})
         };
         if (typeof mergedBalances[freshUser.id] !== "number") {
-          mergedBalances[freshUser.id] = freshUser.id === ADMIN_ID ? 300 : 0;
+          mergedBalances[freshUser.id] = freshUser.id === ADMIN_ID ? 100 : 0;
         }
         return {
           ...base,
@@ -1681,7 +1655,7 @@
 
       adminNav.style.display = adminOk ? "flex" : "none";
       navInner.classList.toggle("has-admin", adminOk);
-      avatar.textContent = adminOk ? "AD" : "GR";
+      avatar.textContent = adminOk ? "AD" : "TN";
       avatar.classList.toggle("is-admin", adminOk);
 
       if (!adminOk && document.getElementById("view-admin").style.display === "block") {
@@ -1703,6 +1677,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           type,
+          currency: "TON",
           user_id: userId,
           username,
           amount: Number(amount),
@@ -1725,13 +1700,13 @@
       const curBal = balOf();
 
       if (!address || address.length < 8) {
-        return toast("Введите корректный криптоадрес");
+        return toast("Введите корректный TON-адрес");
       }
       if (!amt || isNaN(amt) || amt <= 0) {
-        return toast("Введите сумму вывода в GRAM");
+        return toast("Введите сумму вывода в TON");
       }
       if (curBal < amt) {
-        return toast(`Недостаточно GRAM (доступно ${fmt(curBal)})`);
+        return toast(`Недостаточно TON (доступно ${fmt(curBal)})`);
       }
 
       btn.disabled = true;
@@ -1754,7 +1729,7 @@
         saveState();
         renderWalletHistory();
         addrInput.value = "";
-        toast("Заявка на вывод отправлена в бот админу");
+        toast("Заявка на вывод TON отправлена админу");
       } catch (err) {
         setBalOf(state.user.id, balOf() + amt);
         saveState();
@@ -1823,14 +1798,13 @@
 
     function updateDepEquivalent() {
       const amt = Math.max(0, Number(document.getElementById("depAmt").value || 0));
-      const tonEquivalent = (amt / 20).toFixed(3);
       document.getElementById("depTonHint").textContent =
-        `К оплате через кошелёк: ≈ ${tonEquivalent} TON`;
+        `К зачислению на баланс: ${amt.toFixed(2)} TON (1:1)`;
     }
 
     async function startCryptoDeposit() {
       const amt = Number(document.getElementById("depAmt").value || 0);
-      if (amt <= 0 || isNaN(amt)) return toast("Введите сумму пополнения в GRAM");
+      if (amt <= 0 || isNaN(amt)) return toast("Введите сумму перевода в TON");
 
       const receiverAddress = (state.tonReceiver && state.tonReceiver.trim()) || DEFAULT_TON_RECEIVER;
 
@@ -1840,8 +1814,7 @@
         return;
       }
 
-      const tonAmount = amt / 20;
-      const nanoTon = Math.max(1000000, Math.round(tonAmount * 1e9)).toString();
+      const nanoTon = Math.max(1000000, Math.round(amt * 1e9)).toString();
 
       try {
         await tonConnectUI.sendTransaction({
@@ -1854,20 +1827,21 @@
           ]
         });
 
-        state.balances[state.user.id] = Number(((state.balances[state.user.id] || 0) + amt).toFixed(2));
+        // Сколько TON переведено на кошелёк получателя — ровно столько же начисляется на баланс в TON (1:1)
+        const creditedTon = Number(amt.toFixed(4));
+        state.balances[state.user.id] = Number(((state.balances[state.user.id] || 0) + creditedTon).toFixed(4));
         state.deposits.unshift({
           id: "dep_" + Date.now(),
-          amount: amt,
-          ton: Number(tonAmount.toFixed(3)),
-          status: "Оплачено"
+          amount: creditedTon,
+          status: "Зачислено 1:1"
         });
         saveState();
         renderTop();
         renderWalletHistory();
-        toast(`Баланс пополнен на ${fmt(amt)}`);
+        toast(`Зачислено +${fmt(creditedTon)}`);
 
         try {
-          await postBillingRequest("deposit", amt, connectedWalletAddress);
+          await postBillingRequest("deposit", creditedTon, connectedWalletAddress);
         } catch (_) {}
       } catch (err) {
         toast("Транзакция отменена или не подтверждена");
@@ -1883,7 +1857,7 @@
           <div class="live-bet-row mt-8">
             <div>
               <b>+${fmt(d.amount)}</b>
-              <div class="muted">≈ ${d.ton} TON</div>
+              <div class="muted">Перевод 1:1 на TON-кошелёк</div>
             </div>
             <span class="cur-badge">${esc(d.status)}</span>
           </div>
@@ -1935,17 +1909,17 @@
 
     function balOf(uid = state.user.id) {
       if (typeof state.balances[uid] !== "number") {
-        state.balances[uid] = Number(uid) === ADMIN_ID ? 300 : 0;
+        state.balances[uid] = Number(uid) === ADMIN_ID ? 100 : 0;
       }
       return state.balances[uid];
     }
 
     function setBalOf(uid, nextVal) {
-      state.balances[uid] = Number(Math.max(0, nextVal).toFixed(2));
+      state.balances[uid] = Number(Math.max(0, nextVal).toFixed(4));
     }
 
     function fmt(amount) {
-      return `${Number(amount || 0).toFixed(2)} GRAM`;
+      return `${Number(amount || 0).toFixed(2)} TON`;
     }
 
     function switchTab(tab) {
@@ -2083,7 +2057,7 @@
 
       const cost = Number(c.cost || 0);
       const curBal = balOf();
-      if (curBal < cost) return toast(`Недостаточно GRAM (${fmt(cost)})`);
+      if (curBal < cost) return toast(`Недостаточно TON (${fmt(cost)})`);
 
       caseSpinning = true;
       lastDroppedUid = null;
@@ -2224,7 +2198,7 @@
       document.getElementById("gameModal").classList.remove("open");
     }
 
-    /* НАСТОЯЩЕЕ ПЛИНКО: ВЫИГРЫШ НАЧИСЛЯЕТСЯ В МОМЕНТ ПАДЕНИЯ В РЕАЛЬНЫЙ СЛОТ, КУДА ШАР ПРИКАТИЛСЯ */
+    /* ПЛИНКО: ВЫИГРЫШ НАЧИСЛЯЕТСЯ В МОМЕНТ ПАДЕНИЯ В РЕАЛЬНЫЙ СЛОТ, КУДА ШАР ПРИКАТИЛСЯ */
     let plinkoSelectedBalls = 1;
     let plinkoActiveBalls = [];
     let plinkoAnimRaf = null;
@@ -2247,8 +2221,8 @@
       const btn = document.getElementById("plinkoDropBtn");
       if (!btn) return;
       btn.textContent = plinkoSelectedBalls > 1
-        ? `Кинуть ${plinkoSelectedBalls} шаров (${total} GRAM)`
-        : `Сделать ставку (${total} GRAM)`;
+        ? `Кинуть ${plinkoSelectedBalls} шаров (${total} TON)`
+        : `Сделать ставку (${total} TON)`;
     }
 
     function getPlinkoTierClass(mult) {
@@ -2454,8 +2428,6 @@
 
     function createPhysicsBall(betPerBall, desiredSlot, delayFrames, seed, geom) {
       const startX = geom.w / 2 + (Math.random() - 0.5) * 8;
-      // Реалистичный разброс отскоков: на каждом ряду шар сам решает влево или вправо
-      // с лёгким смещением в сторону desiredSlot
       const offsetFromCenter = desiredSlot - 6;
       const rightProb = Math.max(0.18, Math.min(0.82, 0.5 + offsetFromCenter * 0.055));
 
@@ -2483,11 +2455,11 @@
     function dropPlinkoBalls() {
       const betPerBall = Number(document.getElementById("plinkoBet").value || 0);
       const count = plinkoSelectedBalls;
-      const totalCost = Number((betPerBall * count).toFixed(2));
+      const totalCost = Number((betPerBall * count).toFixed(4));
       const curBal = balOf();
 
       if (betPerBall <= 0 || isNaN(betPerBall)) return toast("Укажите ставку");
-      if (curBal < totalCost) return toast(`Недостаточно GRAM (нужно ${fmt(totalCost)})`);
+      if (curBal < totalCost) return toast(`Недостаточно TON (нужно ${fmt(totalCost)})`);
 
       clearBanner();
       setBalOf(state.user.id, curBal - totalCost);
@@ -2539,7 +2511,7 @@
 
     function settleBallInSlot(b, slotIdx) {
       const mult = PLINKO_SLOTS[slotIdx];
-      const payout = Number((b.bet * mult).toFixed(2));
+      const payout = Number((b.bet * mult).toFixed(4));
 
       if (payout > 0) {
         setBalOf(state.user.id, balOf() + payout);
@@ -2554,7 +2526,7 @@
       }
 
       if (b.batch) {
-        b.batch.totalWin = Number((b.batch.totalWin + payout).toFixed(2));
+        b.batch.totalWin = Number((b.batch.totalWin + payout).toFixed(4));
         b.batch.landedMults.push(mult + "x");
         b.batch.remaining--;
 
@@ -2594,7 +2566,6 @@
           b.x += b.vx / subSteps;
           b.y += b.vy / subSteps;
 
-          // Боковые границы доски
           const minX = BALL_RADIUS + 8;
           const maxX = geom.w - BALL_RADIUS - 8;
           if (b.x < minX) {
@@ -2605,7 +2576,6 @@
             b.vx = -Math.abs(b.vx) * 0.65;
           }
 
-          // Столкновение и скатывание по пинам без притягивания к фальшивому слоту
           for (const p of pegs) {
             const dx = b.x - p.x;
             const dy = b.y - p.y;
@@ -2630,7 +2600,6 @@
                 b.vx -= (1 + restitution) * vn * nx;
                 b.vy -= (1 + restitution) * vn * ny;
 
-                // Небольшая случайность в скатывании делает траекторию живой и честной
                 const jitter = (Math.random() - 0.5) * 0.36;
                 b.vx += dirHint * 0.56 + tangentX * dirHint * 0.25 + jitter;
                 b.vy = Math.max(0.85, b.vy * 0.85 + tangentY * 0.12);
@@ -2643,7 +2612,6 @@
             }
           }
 
-          // Шар попадает ровно в тот слот, куда реально прикатился по физике
           if (b.y >= geom.slotY) {
             b.y = geom.slotY;
             const actualSlot = findClosestSlotIndex(b.x, geom);
@@ -2672,7 +2640,7 @@
     }
 
     /* СЛОТЫ 5x5 */
-    let slotBet = 1;
+    let slotBet = 0.5;
     let slotSpeed = 1;
     let autoSpinOn = false;
     let doubleChanceOn = false;
@@ -2696,12 +2664,12 @@
     }
 
     function stepSlotBet(delta) {
-      slotBet = Math.max(0.5, Number((slotBet + delta).toFixed(2)));
+      slotBet = Math.max(0.1, Number((slotBet + delta).toFixed(2)));
       updateSlotBetReadout();
     }
 
     function updateSlotBetReadout() {
-      document.getElementById("slotBetReadout").textContent = `${slotBet.toFixed(2)} GRAM`;
+      document.getElementById("slotBetReadout").textContent = `${slotBet.toFixed(2)} TON`;
     }
 
     function setSlotSpeed(s) {
@@ -2736,7 +2704,7 @@
     }
 
     function buySlotBonus() {
-      const bonusCost = Number((slotBet * 4).toFixed(2));
+      const bonusCost = Number((slotBet * 4).toFixed(4));
       if (balOf() < bonusCost) return toast(`Нужно ${fmt(bonusCost)} для бонуса`);
       spinSlots(bonusCost, true);
     }
@@ -2747,7 +2715,7 @@
       const curBal = balOf();
       if (curBal < cost) {
         stopAutoSpin();
-        return toast("Недостаточно GRAM");
+        return toast("Недостаточно TON");
       }
 
       slotsSpinning = true;
@@ -2830,7 +2798,7 @@
 
         const multByMatch = { 3: 2.4, 4: 4.2, 5: 8.5 };
         const mult = matchLen > 0 ? (multByMatch[matchLen] || 2.4) : 0;
-        const payout = Number((cost * mult).toFixed(2));
+        const payout = Number((cost * mult).toFixed(4));
         if (payout > 0) {
           setBalOf(state.user.id, balOf() + payout);
           saveState();
@@ -2929,7 +2897,7 @@
       const mineCount = Number(document.getElementById("minesCountSelect").value || 3);
       const curBal = balOf();
       if (bet <= 0 || isNaN(bet)) return toast("Введите сумму ставки");
-      if (curBal < bet) return toast("Недостаточно GRAM");
+      if (curBal < bet) return toast("Недостаточно TON");
 
       clearBanner();
       setBalOf(state.user.id, curBal - bet);
@@ -2978,7 +2946,7 @@
         el.textContent = "💎";
         minesStep++;
         const mult = getMinesMultiplier(minesCountCur, minesStep);
-        const curWin = Number((minesBetAmt * mult).toFixed(2));
+        const curWin = Number((minesBetAmt * mult).toFixed(4));
         renderMinesMults(minesCountCur, minesStep);
         document.getElementById("minesMainBtn").textContent = `Забрать ${fmt(curWin)} (${mult}x)`;
       }
@@ -2988,7 +2956,7 @@
       if (!minesActive) return;
       if (minesStep === 0) return toast("Откройте хотя бы одну клетку");
       const mult = getMinesMultiplier(minesCountCur, minesStep);
-      const payout = Number((minesBetAmt * mult).toFixed(2));
+      const payout = Number((minesBetAmt * mult).toFixed(4));
       setBalOf(state.user.id, balOf() + payout);
       saveState();
       renderTop();
@@ -3020,7 +2988,7 @@
 
     /* CRASH LIVE */
     const CRASH_BOT_NAMES = [
-      "night_wolf", "gram.king", "pepe-lord", "turbo_fox_99", "alex.777", "nova_star_x", "dasha-k", "max_pro_1",
+      "night_wolf", "ton.king", "pepe-lord", "turbo_fox_99", "alex.777", "nova_star_x", "dasha-k", "max_pro_1",
       "mellow.x", "crypt_vibe_42", "leo-fast", "savage_01_r", "vika.glow", "den_kzn_7", "gold-rush", "zver_99_m",
       "kiki.boom", "storm_ua_2", "artem-v", "lisa_play_x", "ton.hunter", "blaze_in_8", "roma-win", "sky_drift_5",
       "nina.top", "shadow_m_3", "lucky-cat", "dimon_r_88", "echo.x", "kira_sweet_1", "vlad-k", "frost_bite_9",
@@ -3064,7 +3032,7 @@
       const shuffled = [...CRASH_BOT_NAMES].sort(() => Math.random() - 0.5).slice(0, activeCount);
 
       crashLiveBets = shuffled.map(nick => {
-        const amt = Number(([0.5, 1, 2, 3, 5, 10, 15, 25][Math.floor(Math.random() * 8)]).toFixed(2));
+        const amt = Number(([0.2, 0.5, 1, 2, 3, 5, 10, 15][Math.floor(Math.random() * 8)]).toFixed(2));
         const cashAt = Number((1.15 + Math.pow(Math.random(), 1.7) * 5.2).toFixed(2));
         return {
           nick,
@@ -3085,7 +3053,7 @@
       }
 
       if (crashMyBet && !crashMyBet.cashedOut) {
-        const payout = Number((crashMyBet.amount * crashCurM).toFixed(2));
+        const payout = Number((crashMyBet.amount * crashCurM).toFixed(4));
         crashMyBet.cashedOut = true;
         crashMyBet.payout = payout;
         setBalOf(state.user.id, balOf() + payout);
@@ -3106,7 +3074,7 @@
       const curBal = balOf();
 
       if (bet <= 0 || isNaN(bet)) return toast("Введите сумму ставки");
-      if (curBal < bet) return toast("Недостаточно GRAM");
+      if (curBal < bet) return toast("Недостаточно TON");
 
       setBalOf(state.user.id, curBal - bet);
       saveState();
@@ -3146,7 +3114,7 @@
         }
 
         if (crashMyBet && !crashMyBet.cashedOut && crashMyBet.targetMult >= 1.05 && crashCurM >= crashMyBet.targetMult && crashCurM < crashTargetPoint) {
-          const payout = Number((crashMyBet.amount * crashMyBet.targetMult).toFixed(2));
+          const payout = Number((crashMyBet.amount * crashMyBet.targetMult).toFixed(4));
           crashMyBet.cashedOut = true;
           crashMyBet.payout = payout;
           const myEntry = crashLiveBets.find(x => x.isMe);
@@ -3204,11 +3172,11 @@
           const curWin = (crashMyBet.amount * crashCurM).toFixed(2);
           btnEl.disabled = false;
           btnEl.className = "primary-btn green";
-          btnEl.textContent = `Забрать ${curWin} GRAM (${crashCurM.toFixed(2)}x)`;
+          btnEl.textContent = `Забрать ${curWin} TON (${crashCurM.toFixed(2)}x)`;
         } else if (crashMyBet && crashMyBet.cashedOut) {
           btnEl.disabled = true;
           btnEl.className = "primary-btn";
-          btnEl.textContent = `Выведено +${crashMyBet.payout.toFixed(2)} GRAM`;
+          btnEl.textContent = `Выведено +${crashMyBet.payout.toFixed(2)} TON`;
         } else {
           btnEl.disabled = false;
           btnEl.className = "primary-btn blue";
@@ -3228,7 +3196,7 @@
       listEl.innerHTML = crashLiveBets.map(b => {
         let rightHtml = "";
         if (b.cashedOut) {
-          rightHtml = `<span class="tag-cashed">+${b.payout.toFixed(2)} GRAM</span>`;
+          rightHtml = `<span class="tag-cashed">+${b.payout.toFixed(2)} TON</span>`;
         } else if (crashPhase === "crashed") {
           rightHtml = `<span class="tag-crashed">Краш</span>`;
         } else {
@@ -3239,7 +3207,7 @@
           <div class="live-bet-row ${b.isMe ? "me-row" : ""}">
             <div>
               <b>${esc(b.nick)}</b>
-              <div class="muted">${b.amount.toFixed(2)} GRAM</div>
+              <div class="muted">${b.amount.toFixed(2)} TON</div>
             </div>
             ${rightHtml}
           </div>
@@ -3379,7 +3347,7 @@
       const addr = document.getElementById("adminTonAddress").value.trim();
       state.tonReceiver = addr || DEFAULT_TON_RECEIVER;
       saveState();
-      toast("Адрес приёма сохранён");
+      toast("Адрес приёма TON сохранён");
     }
 
     function saveGameChances() {
@@ -3452,8 +3420,8 @@
             </div>
             <div class="grid-2 mt-8">
               <div>
-                <label class="muted">Цена (GRAM)</label>
-                <input type="number" step="0.5" id="ival_${it.id}" value="${it.value}" />
+                <label class="muted">Цена (TON)</label>
+                <input type="number" step="0.1" id="ival_${it.id}" value="${it.value}" />
               </div>
               <div>
                 <label class="muted">Вес (шанс)</label>
@@ -3475,8 +3443,8 @@
             <input type="text" id="ecTitle" value="${escAttr(c.title)}" />
           </div>
           <div>
-            <label class="muted">Цена (GRAM)</label>
-            <input type="number" step="0.5" id="ecCost" value="${c.cost}" />
+            <label class="muted">Цена (TON)</label>
+            <input type="number" step="0.1" id="ecCost" value="${c.cost}" />
           </div>
         </div>
         <div class="row-gap mt-8">
@@ -3499,7 +3467,7 @@
             <input type="text" id="addItIcon" placeholder="Эмодзи" value="⚡" />
           </div>
           <div class="grid-2 mt-8">
-            <input type="number" step="0.5" id="addItVal" placeholder="Цена GRAM" value="10" />
+            <input type="number" step="0.1" id="addItVal" placeholder="Цена TON" value="1" />
             <input type="number" min="0" id="addItW" placeholder="Вес" value="20" />
           </div>
           <div class="row-gap mt-8">
