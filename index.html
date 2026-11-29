@@ -2165,11 +2165,24 @@
     let connectedWalletAddress = null;
     let depositPollTimer = null;
 
+    function isLocalOrHttpHost() {
+      const h = window.location.hostname || "";
+      return (
+        window.location.protocol !== "https:" ||
+        h === "localhost" ||
+        h === "127.0.0.1"
+      );
+    }
+
     function initTonConnect() {
       if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
         try {
+          const manifestUrl = isLocalOrHttpHost()
+            ? "https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json"
+            : `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, "/")}tonconnect-manifest.json`;
+
           tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-            manifestUrl: `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, "/") }tonconnect-manifest.json`
+            manifestUrl
           });
           tonConnectUI.onStatusChange(wallet => {
             if (wallet && wallet.account) {
@@ -2237,8 +2250,17 @@
         depositPollTimer = null;
       }
 
+      if (isLocalOrHttpHost()) {
+        if (payBtn) payBtn.disabled = false;
+        setDepositStatusText(
+          "Транзакция отправлена в кошелёк. Для автопроверки через бэкенд нужен HTTPS-сервер.",
+          "#6ee7b7"
+        );
+        return false;
+      }
+
       let attempts = 0;
-      const maxAttempts = 36; // ~3 минуты с шагом 5 сек
+      const maxAttempts = 36;
 
       const checkOnce = async () => {
         attempts++;
@@ -2276,7 +2298,7 @@
           }
 
           setDepositStatusText(
-            `Ожидаем поступление в кошелёк (${attempts}/${maxAttempts}) · Метка: ${memo}`,
+            `Ожидаем поступление в кошелёк (${attempts}/${maxAttempts})`,
             "#fde68a"
           );
         } catch (e) {
@@ -2306,7 +2328,7 @@
 
     async function startCryptoDeposit() {
       const amt = Number(document.getElementById("depAmt").value || 0);
-      if (amt <= 0 || isNaN(amt)) return toast("Введите сумму перевода в TON");
+      if (!amt || isNaN(amt) || amt <= 0) return toast("Введите сумму перевода в TON");
 
       const receiverAddress = (state.tonReceiver && state.tonReceiver.trim()) || DEFAULT_TON_RECEIVER;
 
@@ -2316,7 +2338,7 @@
         return;
       }
 
-      const memo = `dep_${state.user.id}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const memo = `dep_${state.user.id}_${Date.now().toString(36)}`;
       const nanoTon = Math.max(1000000, Math.round(amt * 1e9)).toString();
       const payBtn = document.getElementById("payNowBtn");
 
@@ -2329,17 +2351,21 @@
           messages: [
             {
               address: receiverAddress,
-              amount: nanoTon,
-              payload: memo
+              amount: nanoTon
             }
           ]
         });
 
-        toast("Перевод отправлен. Автоматически проверяем поступление на кошелёк...");
+        toast("Перевод отправлен. Проверяем поступление...");
         await pollDepositVerification(memo, receiverAddress, amt, payBtn);
       } catch (err) {
+        console.error("TON sendTransaction error:", err);
         payBtn.disabled = false;
-        setDepositStatusText("Перевод не выполнен — баланс не изменён.", "#fda4af");
+        const rawErr = (err && (err.message || String(err))) || "";
+        setDepositStatusText(
+          rawErr ? `Перевод не выполнен: ${rawErr.slice(0, 90)}` : "Перевод не выполнен — баланс не изменён.",
+          "#fda4af"
+        );
         toast("Транзакция отменена или не подтверждена");
       }
     }
