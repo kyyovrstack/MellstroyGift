@@ -1438,7 +1438,7 @@
     </div>
   </div>
 
-  <!-- ЭКРАН ОТКРЫТИЯ КЕЙСА -->
+  <!-- РАЗНООБРАЗНЫЙ ЭКРАН ОТКРЫТИЯ КЕЙСА -->
   <div class="modal-wrap" id="caseSpinModal">
     <div class="modal-inner">
       <div class="modal-top">
@@ -1650,11 +1650,13 @@
     const ADMIN_ID = 5200591975;
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
-    // Замени на внешний HTTPS-адрес сервера (например, https://your-tunnel.trycloudflare.com), чтобы работало у всех игроков
+    // Замени на внешний HTTPS-адрес сервера, если сайт открывается с другого устройства
     const API_BASE = "http://127.0.0.1:8081";
     const BILLING_API_URL = `${API_BASE}/api/request`;
     const CASES_API_URL = `${API_BASE}/api/cases`;
     const STORE_KEY = "mellstroy_gift_ton_v4";
+    const IDB_NAME = "mellstroy_gift_media_db";
+    const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1790,35 +1792,169 @@
             id: "c_epic",
             title: "Mellstroy Case",
             icon: "🎁",
-            img: "",
+            imgKey: "",
             cost: 1,
             items: [
-              { id: "i_1", name: "Pepe Heart", icon: "🐸", img: "", value: 0.4, weight: 45 },
-              { id: "i_2", name: "Rocket Pass", icon: "🚀", img: "", value: 1.2, weight: 30 },
-              { id: "i_3", name: "Diamond Core", icon: "💎", img: "", value: 3, weight: 17 },
-              { id: "i_4", name: "Royal Crown", icon: "👑", img: "", value: 10, weight: 8 }
+              { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", value: 0.4, weight: 45 },
+              { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", value: 1.2, weight: 30 },
+              { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", value: 3, weight: 17 },
+              { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", value: 10, weight: 8 }
             ]
           },
           {
             id: "c_ton",
             title: "TON Vault",
             icon: "💎",
-            img: "",
+            imgKey: "",
             cost: 2.5,
             items: [
-              { id: "i_5", name: "TON Shard", icon: "🔹", img: "", value: 1, weight: 45 },
-              { id: "i_6", name: "Neon Lollipop", icon: "🍭", img: "", value: 3, weight: 30 },
-              { id: "i_7", name: "Turbo Core", icon: "⚡", img: "", value: 7.5, weight: 17 },
-              { id: "i_8", name: "Grand Trophy", icon: "🏆", img: "", value: 25, weight: 8 }
+              { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", value: 1, weight: 45 },
+              { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", value: 3, weight: 30 },
+              { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", value: 7.5, weight: 17 },
+              { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", value: 25, weight: 8 }
             ]
           }
         ]
       };
     }
 
+    const mediaCache = {};
+    let idbInstance = null;
+
+    function openMediaDb() {
+      return new Promise((resolve, reject) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!window.indexedDB) return reject(new Error("no_idb"));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          idbInstance = req.result;
+          resolve(idbInstance);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaToDb(dataUrl) {
+      if (!dataUrl) return "";
+      const key = "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+      mediaCache[key] = dataUrl;
+      try {
+        const db = await openMediaDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(dataUrl, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) {}
+      return key;
+    }
+
+    async function loadAllMediaFromDb() {
+      try {
+        const db = await openMediaDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const store = tx.objectStore(IDB_STORE);
+          const keysReq = store.getAllKeys();
+          const valsReq = store.getAll();
+          tx.oncomplete = () => {
+            const keys = keysReq.result || [];
+            const vals = valsReq.result || [];
+            for (let i = 0; i < keys.length; i++) {
+              mediaCache[String(keys[i])] = vals[i];
+            }
+            resolve();
+          };
+          tx.onerror = () => resolve();
+        });
+      } catch (_) {}
+    }
+
     function getImgSrc(entry) {
       if (!entry) return "";
-      return (entry.img && typeof entry.img === "string") ? entry.img.trim() : "";
+      if (entry.imgKey && mediaCache[entry.imgKey]) return mediaCache[entry.imgKey];
+      if (entry.img) return entry.img;
+      return "";
+    }
+
+    function attachInlineImagesForSync(casesList) {
+      return (casesList || []).map(c => ({
+        ...c,
+        img: getImgSrc(c) || "",
+        items: (c.items || []).map(it => ({
+          ...it,
+          img: getImgSrc(it) || ""
+        }))
+      }));
+    }
+
+    function hydrateCasesFromServer(casesList) {
+      return (casesList || []).map(c => {
+        const cImg = (c.img && typeof c.img === "string") ? c.img.trim() : "";
+        const cKey = c.imgKey || (cImg ? ("srv_c_" + c.id) : "");
+        if (cImg && cKey) mediaCache[cKey] = cImg;
+        return {
+          ...c,
+          imgKey: cKey,
+          img: "",
+          items: (c.items || []).map(it => {
+            const itImg = (it.img && typeof it.img === "string") ? it.img.trim() : "";
+            const itKey = it.imgKey || (itImg ? ("srv_i_" + it.id) : "");
+            if (itImg && itKey) mediaCache[itKey] = itImg;
+            return {
+              ...it,
+              imgKey: itKey,
+              img: ""
+            };
+          })
+        };
+      });
+    }
+
+    async function loadCatalogFromServer() {
+      try {
+        const res = await fetch(CASES_API_URL, { method: "GET" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.cases) && data.cases.length) {
+          state.cases = hydrateCasesFromServer(data.cases);
+          saveState();
+          renderCases();
+          if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
+            renderAdmin();
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function syncCatalogToServer() {
+      if (!isAdminUser()) return;
+      try {
+        const payloadCases = attachInlineImagesForSync(state.cases);
+        const res = await fetch(CASES_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: Number(state.user.id),
+            cases: payloadCases
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.cases)) {
+            state.cases = hydrateCasesFromServer(data.cases);
+            saveState();
+            renderCases();
+          }
+        }
+      } catch (_) {}
     }
 
     function getRarityMeta(item, caseCost = 1) {
@@ -1886,7 +2022,7 @@
     let addItemPickedImg = "";
     const editItemPickedImgs = {};
 
-    function readGalleryImageAsDataUrl(file, maxSide = 220) {
+    function readGalleryImageAsDataUrl(file, maxSide = 260) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
           return reject(new Error("not_image"));
@@ -1909,7 +2045,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.68));
+            resolve(canvas.toDataURL("image/jpeg", 0.72));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -2025,51 +2161,6 @@
           <div class="live-players-box">${casesHtml}</div>
         </div>
       `;
-    }
-
-    async function loadCatalogFromServer() {
-      try {
-        const res = await fetch(CASES_API_URL, { method: "GET" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data && data.ok && Array.isArray(data.cases) && data.cases.length) {
-          state.cases = data.cases;
-          saveState();
-          renderCases();
-          if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
-            renderAdmin();
-          }
-        }
-      } catch (_) {}
-    }
-
-    async function syncCasesToServer() {
-      saveState();
-      renderCases();
-      if (!isAdminUser()) return true;
-
-      try {
-        const res = await fetch(CASES_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            user_id: Number(state.user.id),
-            cases: state.cases
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data || !data.ok) {
-          toast("Сохранено локально, сервер не принял кейсы");
-          return false;
-        }
-        state.cases = data.cases;
-        saveState();
-        renderCases();
-        return true;
-      } catch (_) {
-        toast("Сохранено локально (нет связи с сервером)");
-        return false;
-      }
     }
 
     async function postBillingRequest(payloadObj) {
@@ -2388,10 +2479,10 @@
           ...state,
           cases: (state.cases || []).map(c => ({
             ...c,
-            img: c.img || "",
-            items: (c.items || []).map(it => ({ ...it, img: it.img || "" }))
+            img: "",
+            items: (c.items || []).map(it => ({ ...it, img: "" }))
           })),
-          inventory: (state.inventory || []).map(inv => ({ ...inv, img: inv.img || "" }))
+          inventory: (state.inventory || []).map(inv => ({ ...inv, img: "" }))
         };
         localStorage.setItem(STORE_KEY, JSON.stringify(compactState));
         return true;
@@ -2577,7 +2668,8 @@
         uid,
         name: winner.name,
         icon: winner.icon || "🎁",
-        img: winner.img || "",
+        imgKey: winner.imgKey || "",
+        img: "",
         value: Number(winner.value || 0)
       });
 
@@ -3792,7 +3884,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        newCasePickedImg = await readGalleryImageAsDataUrl(f, 220);
+        newCasePickedImg = await readGalleryImageAsDataUrl(f, 260);
         document.getElementById("newCaseImgPreview").src = newCasePickedImg;
         document.getElementById("newCaseImgPreviewWrap").style.display = "flex";
       } catch {
@@ -3811,7 +3903,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editCasePickedImg = await readGalleryImageAsDataUrl(f, 220);
+        editCasePickedImg = await readGalleryImageAsDataUrl(f, 260);
         const prev = document.getElementById("editCaseImgPreview");
         if (prev) {
           prev.src = editCasePickedImg;
@@ -3837,7 +3929,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        addItemPickedImg = await readGalleryImageAsDataUrl(f, 220);
+        addItemPickedImg = await readGalleryImageAsDataUrl(f, 260);
         const prev = document.getElementById("addItemImgPreview");
         if (prev) {
           prev.src = addItemPickedImg;
@@ -3852,7 +3944,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 220);
+        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 260);
         const prev = document.getElementById("iprev_" + iid);
         if (prev) {
           prev.src = editItemPickedImgs[iid];
@@ -3912,24 +4004,27 @@
       const cost = Math.max(0, Number(document.getElementById("newCaseCost").value || 0));
       if (!title) return toast("Введите название кейса");
 
-      const imgData = newCasePickedImg || "";
+      const imgKey = newCasePickedImg ? await saveMediaToDb(newCasePickedImg) : "";
 
       state.cases.push({
         id: "c_" + Date.now(),
         title,
         icon,
-        img: imgData,
+        imgKey,
+        img: "",
         cost,
         items: [
-          { id: "it_" + Date.now(), name: "Базовый приз", icon: "🔹", img: "", value: Number((cost * 0.5).toFixed(2)), weight: 70 },
-          { id: "it_" + (Date.now() + 1), name: "Топ приз", icon: "🔥", img: "", value: Number((cost * 3).toFixed(2)), weight: 30 }
+          { id: "it_" + Date.now(), name: "Базовый приз", icon: "🔹", imgKey: "", img: "", value: Number((cost * 0.5).toFixed(2)), weight: 70 },
+          { id: "it_" + (Date.now() + 1), name: "Топ приз", icon: "🔥", imgKey: "", img: "", value: Number((cost * 3).toFixed(2)), weight: 30 }
         ]
       });
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
-      await syncCasesToServer();
+      saveState();
+      renderCases();
       renderAdmin();
-      toast("Кейс сохранён");
+      await syncCatalogToServer();
+      toast("Кейс создан");
     }
 
     function renderAdminCaseForm() {
@@ -4036,14 +4131,18 @@
 
       const prevEl = document.getElementById("editCaseImgPreview");
       if (editCasePickedImg) {
-        c.img = editCasePickedImg;
+        c.imgKey = await saveMediaToDb(editCasePickedImg);
+        c.img = "";
       } else if (!prevEl || prevEl.style.display === "none" || !prevEl.getAttribute("src")) {
+        c.imgKey = "";
         c.img = "";
       }
 
       editCasePickedImg = "";
-      await syncCasesToServer();
+      saveState();
+      renderCases();
       renderAdmin();
+      await syncCatalogToServer();
       toast("Кейс сохранён");
     }
 
@@ -4051,8 +4150,10 @@
       if (!isAdminUser()) return;
       state.cases = state.cases.filter(x => x.id !== cid);
       editCasePickedImg = "";
-      await syncCasesToServer();
+      saveState();
+      renderCases();
       renderAdmin();
+      await syncCatalogToServer();
       toast("Кейс удалён");
     }
 
@@ -4066,19 +4167,22 @@
       const weight = Math.max(0, Number(document.getElementById("addItW").value || 0));
       if (!name) return toast("Введите название предмета");
 
-      const imgData = addItemPickedImg || "";
+      const imgKey = addItemPickedImg ? await saveMediaToDb(addItemPickedImg) : "";
 
       c.items.push({
         id: "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
         name,
         icon,
-        img: imgData,
+        imgKey,
+        img: "",
         value,
         weight
       });
       addItemPickedImg = "";
-      await syncCasesToServer();
+      saveState();
+      renderCases();
       renderAdminCaseForm();
+      await syncCatalogToServer();
       toast("Предмет добавлен");
     }
 
@@ -4092,10 +4196,13 @@
       it.value = Math.max(0, Number(document.getElementById("ival_" + iid).value || 0));
       it.weight = Math.max(0, Number(document.getElementById("iw_" + iid).value || 0));
       if (editItemPickedImgs[iid]) {
-        it.img = editItemPickedImgs[iid];
+        it.imgKey = await saveMediaToDb(editItemPickedImgs[iid]);
+        it.img = "";
         delete editItemPickedImgs[iid];
       }
-      await syncCasesToServer();
+      saveState();
+      renderCases();
+      await syncCatalogToServer();
       toast("Предмет обновлён");
     }
 
@@ -4105,8 +4212,10 @@
       if (!c) return;
       c.items = c.items.filter(x => x.id !== iid);
       delete editItemPickedImgs[iid];
-      await syncCasesToServer();
+      saveState();
+      renderCases();
       renderAdminCaseForm();
+      await syncCatalogToServer();
       toast("Предмет удалён");
     }
 
@@ -4144,7 +4253,15 @@
     updateDepEquivalent();
     renderWalletHistory();
     initTonConnect();
-    loadCatalogFromServer();
+
+    loadAllMediaFromDb().then(() => {
+      renderCases();
+      renderInv();
+      if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
+        renderAdminCaseForm();
+      }
+      loadCatalogFromServer();
+    });
 
     startNewCrashLiveRound();
     setInterval(tickCrashLive, 120);
