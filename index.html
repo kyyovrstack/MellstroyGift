@@ -1650,7 +1650,7 @@
     const ADMIN_ID = 5200591975;
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
-    const BILLING_API_URL = "http://127.0.0.1:8080/api/request";
+    const BILLING_API_URL = "http://127.0.0.1:8081/api/request";
     const STORE_KEY = "mellstroy_gift_ton_v4";
     const IDB_NAME = "mellstroy_gift_media_db";
     const IDB_STORE = "images";
@@ -2244,19 +2244,10 @@
       el.style.color = color;
     }
 
-    async function pollDepositVerification(memo, receiverAddress, expectedAmt, payBtn) {
+    async function pollDepositVerification(memo, receiverAddress, expectedAmt, sinceTs, payBtn) {
       if (depositPollTimer) {
         clearInterval(depositPollTimer);
         depositPollTimer = null;
-      }
-
-      if (isLocalOrHttpHost()) {
-        if (payBtn) payBtn.disabled = false;
-        setDepositStatusText(
-          "Транзакция отправлена в кошелёк. Для автопроверки через бэкенд нужен HTTPS-сервер.",
-          "#6ee7b7"
-        );
-        return false;
       }
 
       let attempts = 0;
@@ -2269,7 +2260,8 @@
             type: "verify_deposit",
             memo,
             wallet_address: receiverAddress,
-            expected_amount: expectedAmt
+            expected_amount: expectedAmt,
+            since_ts: sinceTs
           });
 
           if (data && data.confirmed && Number(data.credited_ton || 0) > 0) {
@@ -2303,8 +2295,8 @@
           );
         } catch (e) {
           setDepositStatusText(
-            `Проверка поступления в кошелёк... (${attempts}/${maxAttempts})`,
-            "#fde68a"
+            `Нет связи с сервером (${BILLING_API_URL}) (${attempts}/${maxAttempts})`,
+            "#fda4af"
           );
         }
 
@@ -2341,6 +2333,7 @@
       const memo = `dep_${state.user.id}_${Date.now().toString(36)}`;
       const nanoTon = Math.max(1000000, Math.round(amt * 1e9)).toString();
       const payBtn = document.getElementById("payNowBtn");
+      const sentAtTs = Math.floor(Date.now() / 1000);
 
       try {
         payBtn.disabled = true;
@@ -2357,7 +2350,7 @@
         });
 
         toast("Перевод отправлен. Проверяем поступление...");
-        await pollDepositVerification(memo, receiverAddress, amt, payBtn);
+        await pollDepositVerification(memo, receiverAddress, amt, sentAtTs, payBtn);
       } catch (err) {
         console.error("TON sendTransaction error:", err);
         payBtn.disabled = false;
