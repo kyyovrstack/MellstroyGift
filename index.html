@@ -22,6 +22,7 @@
       --green: #10b981;
       --red: #f43f5e;
       --gold: #fbbf24;
+      --cyan: #22d3ee;
     }
 
     * {
@@ -298,16 +299,16 @@
     }
 
     .item-thumb-img.spin-lg {
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       border-radius: 13px;
     }
 
     .item-thumb-img.win-xl {
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       border-radius: 18px;
-      box-shadow: 0 8px 22px rgba(251, 191, 36, 0.35);
+      box-shadow: 0 10px 26px rgba(251, 191, 36, 0.4);
     }
 
     .case-title-v2 {
@@ -373,14 +374,113 @@
       cursor: pointer;
     }
 
+    /* ПРОКАЧАННЫЙ ЭКРАН ОТКРЫТИЯ КЕЙСА */
+    .case-stage-arena {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(236, 72, 153, 0.34), transparent 55%),
+        radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.16), transparent 55%),
+        radial-gradient(circle at 80% 75%, rgba(168, 85, 247, 0.36), transparent 55%),
+        linear-gradient(180deg, #1b1142 0%, #0d0822 100%);
+      border: 1px solid rgba(217, 70, 239, 0.45);
+      border-radius: 24px;
+      padding: 14px 12px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(168, 85, 247, 0.14);
+      overflow: hidden;
+    }
+
+    .case-arena-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .case-3d-showcase {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(8, 6, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .orbit-item {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      animation: floatBob 2.6s ease-in-out infinite;
+    }
+
+    .orbit-item.right-bob {
+      animation-delay: -1.3s;
+    }
+
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+
+    .case-box-core {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+    }
+
+    .case-box-aura {
+      position: absolute;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.45), rgba(168, 85, 247, 0.15) 60%, transparent 75%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
     .case-spinner-wrap {
       position: relative;
       overflow: hidden;
-      background: var(--bg);
-      border: 1px solid rgba(168, 85, 247, 0.45);
+      background: rgba(7, 5, 17, 0.92);
+      border: 1px solid rgba(232, 121, 249, 0.42);
       border-radius: 18px;
-      padding: 16px 0;
-      margin: 12px 0;
+      padding: 14px 0;
+      margin: 8px 0 10px;
+      box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.7);
+    }
+
+    .case-spinner-wrap::before,
+    .case-spinner-wrap::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 34px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .case-spinner-wrap::before {
+      left: 0;
+      background: linear-gradient(90deg, rgba(7, 5, 17, 0.95), transparent);
+    }
+
+    .case-spinner-wrap::after {
+      right: 0;
+      background: linear-gradient(270deg, rgba(7, 5, 17, 0.95), transparent);
     }
 
     .case-center-line {
@@ -389,9 +489,36 @@
       bottom: 0;
       left: 50%;
       width: 3px;
-      background: linear-gradient(180deg, var(--gold), var(--pink));
+      background: linear-gradient(180deg, #fef08a, var(--gold), var(--pink));
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.9);
       transform: translateX(-50%);
       z-index: 6;
+    }
+
+    .case-center-pointer-top {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 8px solid var(--gold);
+      z-index: 7;
+    }
+
+    .case-center-pointer-bot {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-bottom: 8px solid var(--pink);
+      z-index: 7;
     }
 
     .case-spinner-track {
@@ -404,17 +531,81 @@
     .spinner-card {
       width: 112px;
       min-width: 112px;
-      background: linear-gradient(160deg, var(--card-3), var(--card));
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(165deg, var(--card-3), var(--card));
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
-      padding: 12px 6px;
+      padding: 11px 6px;
       text-align: center;
       flex-shrink: 0;
+      position: relative;
     }
+
+    .spinner-card.rarity-common {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(170deg, rgba(30, 58, 138, 0.45), rgba(19, 15, 46, 0.96));
+    }
+
+    .spinner-card.rarity-rare {
+      border-color: rgba(192, 132, 252, 0.65);
+      background: linear-gradient(170deg, rgba(107, 33, 168, 0.5), rgba(22, 16, 54, 0.96));
+    }
+
+    .spinner-card.rarity-epic {
+      border-color: rgba(244, 114, 182, 0.75);
+      background: linear-gradient(170deg, rgba(157, 23, 77, 0.52), rgba(26, 15, 54, 0.96));
+    }
+
+    .spinner-card.rarity-mythic {
+      border-color: rgba(251, 191, 36, 0.85);
+      background: linear-gradient(170deg, rgba(146, 64, 14, 0.55), rgba(28, 17, 45, 0.96));
+      box-shadow: inset 0 0 14px rgba(251, 191, 36, 0.18);
+    }
+
+    .rarity-tag {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .rarity-tag.common { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    .rarity-tag.rare { background: rgba(192, 132, 252, 0.22); color: #e9d5ff; }
+    .rarity-tag.epic { background: rgba(244, 114, 182, 0.24); color: #fbcfe8; }
+    .rarity-tag.mythic { background: rgba(251, 191, 36, 0.25); color: #fde68a; }
 
     .spinner-card.winner-glow {
       border-color: var(--gold);
-      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.65), 0 0 36px rgba(236, 72, 153, 0.35);
+      transform: scale(1.03);
+    }
+
+    .case-pool-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .case-pool-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pool-mini-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      border-radius: 12px;
+      padding: 6px 9px;
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 800;
     }
 
     .content-item-row {
@@ -1229,7 +1420,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ПРОКРУТА КЕЙСА (2.7 сек) -->
+  <!-- РАЗНООБРАЗНЫЙ ЭКРАН ОТКРЫТИЯ КЕЙСА -->
   <div class="modal-wrap" id="caseSpinModal">
     <div class="modal-inner">
       <div class="modal-top">
@@ -1243,16 +1434,37 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="case-stage-arena">
+        <div class="case-arena-header">
+          <span class="pill-tag" id="caseArenaCostTag">Цена: 1.00 TON</span>
+          <span class="live-pill" id="caseArenaStatusBadge"><span class="live-dot"></span>ГОТОВ К КРУТКЕ</span>
+        </div>
+
+        <div class="case-3d-showcase">
+          <div class="orbit-item" id="orbitLeft">💎</div>
+          <div class="case-box-core">
+            <div class="case-box-aura"></div>
+            <div id="caseArenaHeroVisual"></div>
+            <div style="font-size:11px; color:#e9d5ff; font-weight:800; margin-top:4px;" id="caseArenaHint">Лента призов</div>
+          </div>
+          <div class="orbit-item right-bob" id="orbitRight">👑</div>
+        </div>
+
         <div class="case-spinner-wrap">
+          <div class="case-center-pointer-top"></div>
           <div class="case-center-line"></div>
+          <div class="case-center-pointer-bot"></div>
           <div class="case-spinner-track" id="caseSpinnerTrack"></div>
         </div>
 
-        <div id="caseSpinWinCard" style="display:none; text-align:center; padding-top:6px;">
-          <div id="winItemVisual" style="display:flex; justify-content:center; margin-bottom:6px;"></div>
-          <div id="winItemTitle" style="font-size:17px; font-weight:900; margin-top:4px;"></div>
-          <div id="winItemPrice" style="color:var(--gold); font-weight:800; margin-top:2px;"></div>
+        <div class="muted" style="margin-bottom:6px;">Дроп-лист кейса:</div>
+        <div class="case-pool-strip" id="caseArenaPoolStrip"></div>
+
+        <div id="caseSpinWinCard" style="display:none; text-align:center; padding-top:12px; margin-top:10px; border-top:1px solid rgba(255,255,255,0.1);">
+          <div id="winRarityBadge"></div>
+          <div id="winItemVisual" style="display:flex; justify-content:center; margin:8px 0 6px;"></div>
+          <div id="winItemTitle" style="font-size:18px; font-weight:900;"></div>
+          <div id="winItemPrice" style="color:var(--gold); font-weight:900; font-size:14px; margin-top:2px;"></div>
           <div class="grid-2 mt-12">
             <button class="primary-btn green" id="sellDropBtn" onclick="sellLastDrop()">Продать</button>
             <button class="primary-btn" onclick="closeCaseSpinModal()">В инвентарь</button>
@@ -1427,7 +1639,7 @@
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
     const BILLING_API_URL = "http://127.0.0.1:8080/api/request";
-    const STORE_KEY = "mellstroy_gift_ton_v1";
+    const STORE_KEY = "mellstroy_gift_ton_v2";
     const IDB_NAME = "mellstroy_gift_media_db";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
@@ -1477,10 +1689,10 @@
             imgKey: "",
             cost: 1,
             items: [
-              { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", value: 0.4, weight: 50 },
+              { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", value: 0.4, weight: 45 },
               { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", value: 1.2, weight: 30 },
-              { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", value: 3, weight: 15 },
-              { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", value: 10, weight: 5 }
+              { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", value: 3, weight: 17 },
+              { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", value: 10, weight: 8 }
             ]
           },
           {
@@ -1490,10 +1702,10 @@
             imgKey: "",
             cost: 2.5,
             items: [
-              { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", value: 1, weight: 50 },
+              { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", value: 1, weight: 45 },
               { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", value: 3, weight: 30 },
-              { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", value: 7.5, weight: 15 },
-              { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", value: 25, weight: 5 }
+              { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", value: 7.5, weight: 17 },
+              { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", value: 25, weight: 8 }
             ]
           }
         ]
@@ -1564,6 +1776,14 @@
       if (entry.imgKey && mediaCache[entry.imgKey]) return mediaCache[entry.imgKey];
       if (entry.img) return entry.img;
       return "";
+    }
+
+    function getRarityMeta(item, caseCost = 1) {
+      const ratio = Number(item.value || 0) / Math.max(0.1, Number(caseCost || 1));
+      if (ratio >= 5) return { tier: "mythic", label: "Мифический" };
+      if (ratio >= 2) return { tier: "epic", label: "Эпический" };
+      if (ratio >= 0.85) return { tier: "rare", label: "Редкий" };
+      return { tier: "common", label: "Базовый" };
     }
 
     function loadState() {
@@ -1643,7 +1863,7 @@
         const cls = mode === "spin" ? "item-thumb-img spin-lg" : (mode === "win" ? "item-thumb-img win-xl" : "item-thumb-img");
         return `<img src="${src}" class="${cls}" alt="" />`;
       }
-      const px = mode === "spin" ? 38 : (mode === "win" ? 56 : 30);
+      const px = mode === "spin" ? 34 : (mode === "win" ? 56 : 30);
       return `<span style="font-size:${px}px; line-height:1;">${entry && entry.icon ? entry.icon : "🎁"}</span>`;
     }
 
@@ -1827,7 +2047,6 @@
           ]
         });
 
-        // Сколько TON переведено на кошелёк получателя — ровно столько же начисляется на баланс в TON (1:1)
         const creditedTon = Number(amt.toFixed(4));
         state.balances[state.user.id] = Number(((state.balances[state.user.id] || 0) + creditedTon).toFixed(4));
         state.deposits.unshift({
@@ -2023,17 +2242,21 @@
       const items = c.items || [];
 
       document.getElementById("caseContentsList").innerHTML = items.length
-        ? items.map(it => `
-            <div class="content-item-row">
-              <div class="row-gap">
-                ${renderVisualHtml(it, "list")}
-                <div>
-                  <b>${esc(it.name)}</b>
+        ? items.map(it => {
+            const rar = getRarityMeta(it, c.cost);
+            return `
+              <div class="content-item-row">
+                <div class="row-gap">
+                  ${renderVisualHtml(it, "list")}
+                  <div>
+                    <b>${esc(it.name)}</b>
+                    <div><span class="rarity-tag ${rar.tier}">${rar.label}</span></div>
+                  </div>
                 </div>
+                <span style="color:var(--gold); font-weight:900; font-size:13px;">${fmt(it.value)}</span>
               </div>
-              <span style="color:var(--gold); font-weight:900; font-size:13px;">${fmt(it.value)}</span>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="muted">В кейсе пока нет предметов</div>`;
 
       const openBtn = document.getElementById("openFromContentsBtn");
@@ -2064,6 +2287,7 @@
       setBalOf(state.user.id, curBal - cost);
 
       const winner = pickByWeight(c.items);
+      const winRar = getRarityMeta(winner, cost);
       const uid = "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       lastDroppedUid = uid;
       state.inventory.unshift({
@@ -2080,14 +2304,39 @@
       renderInv();
 
       document.getElementById("caseSpinTitle").textContent = c.title;
+      document.getElementById("caseArenaCostTag").textContent = `Цена: ${fmt(cost)}`;
+      document.getElementById("caseArenaStatusBadge").innerHTML = `<span class="live-dot"></span>КРУТИМ РУЛЕТКУ`;
+      document.getElementById("caseArenaHint").textContent = `Охота за ${winRar.label.toLowerCase()} призом`;
+
+      const cSrc = getImgSrc(c);
+      document.getElementById("caseArenaHeroVisual").innerHTML = cSrc
+        ? `<img src="${cSrc}" class="case-hero-img" style="width:56px; height:56px;" alt="" />`
+        : `<span class="case-hero-icon" style="font-size:36px;">${c.icon || "🎁"}</span>`;
+
+      const firstItem = c.items[0];
+      const lastItem = c.items[c.items.length - 1];
+      document.getElementById("orbitLeft").innerHTML = firstItem && firstItem.icon ? firstItem.icon : "💎";
+      document.getElementById("orbitRight").innerHTML = lastItem && lastItem.icon ? lastItem.icon : "👑";
+
+      document.getElementById("caseArenaPoolStrip").innerHTML = c.items.map(it => {
+        const rar = getRarityMeta(it, cost);
+        return `
+          <div class="pool-mini-chip">
+            <span>${it.icon || "🎁"}</span>
+            <span>${esc(it.name)}</span>
+            <span class="rarity-tag ${rar.tier}" style="margin:0;">${Number(it.value || 0).toFixed(1)}</span>
+          </div>
+        `;
+      }).join("");
+
       document.getElementById("caseSpinWinCard").style.display = "none";
 
       const track = document.getElementById("caseSpinnerTrack");
       track.style.transition = "none";
       track.style.transform = "translate3d(0px, 0, 0)";
 
-      const totalCards = 38;
-      const winIndex = 31;
+      const totalCards = 42;
+      const winIndex = 34;
       const cardWidth = 112;
       const cardGap = 10;
       const cardStep = cardWidth + cardGap;
@@ -2095,9 +2344,11 @@
       const cardsHtml = [];
       for (let i = 0; i < totalCards; i++) {
         const item = i === winIndex ? winner : c.items[Math.floor(Math.random() * c.items.length)];
+        const rar = getRarityMeta(item, cost);
         cardsHtml.push(`
-          <div class="spinner-card" id="spCard_${i}">
-            <div style="height:60px; display:grid; place-items:center;">${renderVisualHtml(item, "spin")}</div>
+          <div class="spinner-card rarity-${rar.tier}" id="spCard_${i}">
+            <span class="rarity-tag ${rar.tier}">${rar.label}</span>
+            <div style="height:56px; display:grid; place-items:center;">${renderVisualHtml(item, "spin")}</div>
             <div style="font-size:12px; font-weight:800; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(item.name)}</div>
             <div style="font-size:11px; color:var(--gold); font-weight:800; margin-top:2px;">${fmt(item.value)}</div>
           </div>
@@ -2106,9 +2357,9 @@
       track.innerHTML = cardsHtml.join("");
       document.getElementById("caseSpinModal").classList.add("open");
 
-      const offsetInside = Math.floor(Math.random() * 16) - 8;
+      const offsetInside = Math.floor(Math.random() * 14) - 7;
       const targetX = -(winIndex * cardStep + cardWidth / 2 + offsetInside);
-      const durationMs = 2700;
+      const durationMs = 2850;
       const startTime = performance.now();
 
       function easeOutQuint(t) {
@@ -2128,9 +2379,12 @@
           track.style.transform = `translate3d(${targetX}px, 0, 0)`;
           const winEl = document.getElementById("spCard_" + winIndex);
           if (winEl) winEl.classList.add("winner-glow");
+
+          document.getElementById("caseArenaStatusBadge").innerHTML = `<span class="live-dot"></span>ВЫПАЛ ПРИЗ`;
+          document.getElementById("winRarityBadge").innerHTML = `<span class="rarity-tag ${winRar.tier}" style="font-size:11px; padding:3px 10px;">${winRar.label}</span>`;
           document.getElementById("winItemVisual").innerHTML = renderVisualHtml(winner, "win");
           document.getElementById("winItemTitle").textContent = winner.name;
-          document.getElementById("winItemPrice").textContent = `Цена: ${fmt(winner.value)}`;
+          document.getElementById("winItemPrice").textContent = `Стоимость: ${fmt(winner.value)}`;
           document.getElementById("sellDropBtn").textContent = `Продать за ${fmt(winner.value)}`;
           document.getElementById("caseSpinWinCard").style.display = "block";
           caseSpinning = false;
