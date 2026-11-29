@@ -1214,7 +1214,7 @@
       <div class="row-gap">
         <div class="avatar-chip" id="topAvatar" onclick="onAvatarClick()">TN</div>
         <button class="icon-btn" onclick="switchTab('wallet')" title="Кошелёк">💳</button>
-        <button class="icon-btn" onclick="toast('Валюта приложения: TON (1:1 при переводе)')" title="Инфо">?</button>
+        <button class="icon-btn" onclick="toast('Валюта приложения: TON (1:1 после подтверждения в кошельке)')" title="Инфо">?</button>
       </div>
 
       <div class="bal-box">
@@ -1263,7 +1263,7 @@
     <div id="view-wallet" style="display:none;">
       <div class="card">
         <div class="section-title" style="margin-top:0;">💎 Подключение TON Connect</div>
-        <p class="muted">Подключите криптокошелёк и отправьте TON — сколько TON поступит на ваш кошелёк, столько же начислится на баланс в TON (1:1).</p>
+        <p class="muted">Подключите криптокошелёк и отправьте TON. Баланс начислится автоматически только после обнаружения транзакции на кошельке получателя (1:1).</p>
 
         <div class="row-gap mt-8" style="justify-content:space-between;">
           <span class="muted" id="walletConnStatus">Кошелёк не подключён</span>
@@ -1279,7 +1279,8 @@
           <input type="number" id="depAmt" step="0.1" min="0.01" value="1" oninput="updateDepEquivalent()" />
         </div>
 
-        <div class="muted mt-8" id="depTonHint">К зачислению на баланс: 1.00 TON (1:1)</div>
+        <div class="muted mt-8" id="depTonHint">К зачислению после поступления в кошелёк: 1.00 TON (1:1)</div>
+        <div class="muted mt-8" id="depCheckStatus" style="color:#fde68a;"></div>
 
         <button class="primary-btn green mt-12" id="payNowBtn" onclick="startCryptoDeposit()">
           Пополнить
@@ -1330,7 +1331,7 @@
             <button class="primary-btn" style="width:auto; white-space:nowrap;" onclick="searchPlayerProfile()">Найти</button>
           </div>
           <div id="adminPlayerSearchResult" class="mt-12">
-            <div class="muted">Введите ID игрока и нажмите «Найти» для просмотра баланса, кейсов, сливов/подъёмов и стажа в казино.</div>
+            <div class="muted">Введите ID игрока и нажмите «Найти» для просмотра даты регистрации, баланса, кейсов, сливов/подъёмов и стажа в казино.</div>
           </div>
         </div>
 
@@ -1650,7 +1651,7 @@
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
     const BILLING_API_URL = "http://127.0.0.1:8080/api/request";
-    const STORE_KEY = "mellstroy_gift_ton_v3";
+    const STORE_KEY = "mellstroy_gift_ton_v4";
     const IDB_NAME = "mellstroy_gift_media_db";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
@@ -1678,19 +1679,36 @@
       return Number(state.user.id) === ADMIN_ID;
     }
 
+    function formatRegDate(ts) {
+      const d = new Date(Number(ts || Date.now()));
+      if (isNaN(d.getTime())) return "Неизвестно";
+      return d.toLocaleString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
     function ensurePlayerProfile(uid, nameHint = "") {
       const key = String(uid);
       if (!state.playerProfiles[key]) {
         state.playerProfiles[key] = {
           id: Number(uid),
           name: nameHint || (Number(uid) === ADMIN_ID ? "Админ" : "Игрок"),
-          joinedAt: Date.now() - (Number(uid) === DEFAULT_PLAYER_ID ? 3 * 86400000 : 0),
+          registeredAt: Date.now() - (Number(uid) === DEFAULT_PLAYER_ID ? 3 * 86400000 : 0),
           wagered: 0,
           won: 0,
           caseOpens: []
         };
-      } else if (nameHint && (!state.playerProfiles[key].name || state.playerProfiles[key].name === "Игрок")) {
-        state.playerProfiles[key].name = nameHint;
+      } else {
+        if (!state.playerProfiles[key].registeredAt) {
+          state.playerProfiles[key].registeredAt = state.playerProfiles[key].joinedAt || Date.now();
+        }
+        if (nameHint && (!state.playerProfiles[key].name || state.playerProfiles[key].name === "Игрок")) {
+          state.playerProfiles[key].name = nameHint;
+        }
       }
       return state.playerProfiles[key];
     }
@@ -1738,7 +1756,7 @@
           [String(ADMIN_ID)]: {
             id: ADMIN_ID,
             name: "Админ",
-            joinedAt: now - 14 * 86400000,
+            registeredAt: now - 14 * 86400000,
             wagered: 0,
             won: 0,
             caseOpens: []
@@ -1746,7 +1764,7 @@
           [String(DEFAULT_PLAYER_ID)]: {
             id: DEFAULT_PLAYER_ID,
             name: "Игрок",
-            joinedAt: now - 3 * 86400000,
+            registeredAt: now - 3 * 86400000,
             wagered: 0,
             won: 0,
             caseOpens: []
@@ -1755,7 +1773,7 @@
             [String(user.id)]: {
               id: user.id,
               name: user.name || "Игрок",
-              joinedAt: now,
+              registeredAt: now,
               wagered: 0,
               won: 0,
               caseOpens: []
@@ -1894,7 +1912,7 @@
           mergedProfiles[String(freshUser.id)] = {
             id: freshUser.id,
             name: freshUser.name || "Игрок",
-            joinedAt: Date.now(),
+            registeredAt: Date.now(),
             wagered: 0,
             won: 0,
             caseOpens: []
@@ -2013,7 +2031,9 @@
       const wagered = Number(prof.wagered || 0);
       const won = Number(prof.won || 0);
       const netDiff = Number((won - wagered).toFixed(2));
-      const daysInCasino = Math.max(1, Math.floor((Date.now() - Number(prof.joinedAt || Date.now())) / 86400000) + 1);
+      const regTs = Number(prof.registeredAt || prof.joinedAt || Date.now());
+      const regDateStr = formatRegDate(regTs);
+      const daysInCasino = Math.max(1, Math.floor((Date.now() - regTs) / 86400000) + 1);
       const opens = Array.isArray(prof.caseOpens) ? prof.caseOpens : [];
 
       const casesHtml = opens.length
@@ -2036,7 +2056,7 @@
           <div class="row-gap" style="justify-content:space-between;">
             <div>
               <b style="font-size:15px;">${esc(prof.name || "Игрок")}</b>
-              <div class="muted">ID: ${esc(String(lookupId))} · В казино: ${daysInCasino} дн.</div>
+              <div class="muted">ID: ${esc(String(lookupId))} · Регистрация: ${esc(regDateStr)}</div>
             </div>
             <span class="pill-tag">${fmt(curBal)}</span>
           </div>
@@ -2047,11 +2067,11 @@
               <div class="admin-stat-val">${fmt(curBal)}</div>
             </div>
             <div class="admin-stat-box">
-              <div class="muted">Стажа в казино</div>
-              <div class="admin-stat-val">${daysInCasino} дн.</div>
+              <div class="muted">Дата регистрации / стаж</div>
+              <div class="admin-stat-val" style="font-size:12px;">${esc(regDateStr)} (${daysInCasino} дн.)</div>
             </div>
             <div class="admin-stat-box">
-              <div class="muted">Всего поставлено / слито оборот</div>
+              <div class="muted">Всего поставлено / оборот</div>
               <div class="admin-stat-val" style="color:#fda4af;">${fmt(wagered)}</div>
             </div>
             <div class="admin-stat-box">
@@ -2066,7 +2086,7 @@
       `;
     }
 
-    async function postBillingRequest(type, amount, details = "") {
+    async function postBillingRequest(payloadObj) {
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
       const userId = tgUser && tgUser.id ? Number(tgUser.id) : Number(state.user.id);
       const username = (tgUser && tgUser.username) || state.user.username || state.user.name || "player";
@@ -2075,12 +2095,10 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          type,
           currency: "TON",
           user_id: userId,
           username,
-          amount: Number(amount),
-          details
+          ...payloadObj
         })
       });
       if (!res.ok) {
@@ -2114,7 +2132,11 @@
       renderTop();
 
       try {
-        const data = await postBillingRequest("withdraw", amt, address);
+        const data = await postBillingRequest({
+          type: "withdraw",
+          amount: amt,
+          details: address
+        });
         if (!data || !data.ok) {
           throw new Error("server_rejected");
         }
@@ -2141,6 +2163,7 @@
 
     let tonConnectUI = null;
     let connectedWalletAddress = null;
+    let depositPollTimer = null;
 
     function initTonConnect() {
       if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
@@ -2198,7 +2221,87 @@
     function updateDepEquivalent() {
       const amt = Math.max(0, Number(document.getElementById("depAmt").value || 0));
       document.getElementById("depTonHint").textContent =
-        `К зачислению на баланс: ${amt.toFixed(2)} TON (1:1)`;
+        `К зачислению после поступления в кошелёк: ${amt.toFixed(2)} TON (1:1)`;
+    }
+
+    function setDepositStatusText(txt, color = "#fde68a") {
+      const el = document.getElementById("depCheckStatus");
+      if (!el) return;
+      el.textContent = txt || "";
+      el.style.color = color;
+    }
+
+    async function pollDepositVerification(memo, receiverAddress, expectedAmt, payBtn) {
+      if (depositPollTimer) {
+        clearInterval(depositPollTimer);
+        depositPollTimer = null;
+      }
+
+      let attempts = 0;
+      const maxAttempts = 36; // ~3 минуты с шагом 5 сек
+
+      const checkOnce = async () => {
+        attempts++;
+        try {
+          const data = await postBillingRequest({
+            type: "verify_deposit",
+            memo,
+            wallet_address: receiverAddress,
+            expected_amount: expectedAmt
+          });
+
+          if (data && data.confirmed && Number(data.credited_ton || 0) > 0) {
+            clearInterval(depositPollTimer);
+            depositPollTimer = null;
+            if (payBtn) payBtn.disabled = false;
+
+            const credited = Number(data.credited_ton);
+            if (typeof data.balance === "number") {
+              setBalOf(state.user.id, Number(data.balance));
+            } else {
+              setBalOf(state.user.id, balOf() + credited);
+            }
+
+            state.deposits.unshift({
+              id: data.tx_hash || ("dep_" + Date.now()),
+              amount: credited,
+              status: "Подтверждено в кошельке"
+            });
+            saveState();
+            renderTop();
+            renderWalletHistory();
+            setDepositStatusText(`Поступление подтверждено: +${fmt(credited)} зачислено на баланс`, "#6ee7b7");
+            toast(`Транзакция найдена! Начислено +${fmt(credited)}`);
+            return true;
+          }
+
+          setDepositStatusText(
+            `Ожидаем поступление в кошелёк (${attempts}/${maxAttempts}) · Метка: ${memo}`,
+            "#fde68a"
+          );
+        } catch (e) {
+          setDepositStatusText(
+            `Проверка поступления в кошелёк... (${attempts}/${maxAttempts})`,
+            "#fde68a"
+          );
+        }
+
+        if (attempts >= maxAttempts) {
+          clearInterval(depositPollTimer);
+          depositPollTimer = null;
+          if (payBtn) payBtn.disabled = false;
+          setDepositStatusText(
+            "Транзакция пока не найдена в кошельке. Баланс не начислен — проверьте перевод или повторите позже.",
+            "#fda4af"
+          );
+        }
+        return false;
+      };
+
+      const doneNow = await checkOnce();
+      if (!doneNow) {
+        depositPollTimer = setInterval(checkOnce, 5000);
+      }
     }
 
     async function startCryptoDeposit() {
@@ -2213,35 +2316,30 @@
         return;
       }
 
+      const memo = `dep_${state.user.id}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
       const nanoTon = Math.max(1000000, Math.round(amt * 1e9)).toString();
+      const payBtn = document.getElementById("payNowBtn");
 
       try {
+        payBtn.disabled = true;
+        setDepositStatusText("Подтвердите перевод в вашем кошельке...", "#fde68a");
+
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
           messages: [
             {
               address: receiverAddress,
-              amount: nanoTon
+              amount: nanoTon,
+              payload: memo
             }
           ]
         });
 
-        const creditedTon = Number(amt.toFixed(4));
-        state.balances[state.user.id] = Number(((state.balances[state.user.id] || 0) + creditedTon).toFixed(4));
-        state.deposits.unshift({
-          id: "dep_" + Date.now(),
-          amount: creditedTon,
-          status: "Зачислено 1:1"
-        });
-        saveState();
-        renderTop();
-        renderWalletHistory();
-        toast(`Зачислено +${fmt(creditedTon)}`);
-
-        try {
-          await postBillingRequest("deposit", creditedTon, connectedWalletAddress);
-        } catch (_) {}
+        toast("Перевод отправлен. Автоматически проверяем поступление на кошелёк...");
+        await pollDepositVerification(memo, receiverAddress, amt, payBtn);
       } catch (err) {
+        payBtn.disabled = false;
+        setDepositStatusText("Перевод не выполнен — баланс не изменён.", "#fda4af");
         toast("Транзакция отменена или не подтверждена");
       }
     }
@@ -3078,7 +3176,7 @@
       }
     }
 
-    /* СЛОТЫ 5x5 (без х4 бонуса) */
+    /* СЛОТЫ 5x5 */
     let slotBet = 0.5;
     let slotSpeed = 1;
     let autoSpinOn = false;
