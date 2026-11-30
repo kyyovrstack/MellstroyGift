@@ -1404,7 +1404,7 @@
         </div>
 
         <div class="card">
-          <div class="section-title" style="margin-top:0;">🛠️ Редактор кейсов и содержимого</div>
+          <div class="section-title" style="margin-top:0;">🛠️ Редактор кейсов и подарков</div>
           <select id="editCaseSelect" onchange="onSelectCaseInAdmin()"></select>
           <div id="editCaseForm" class="mt-12"></div>
         </div>
@@ -1669,8 +1669,8 @@
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v21";
-    const SIMPLE_CASES_KEY = "simple_cases_v1";
+    const STATE_KEY = "mellstroy_gift_state_v22";
+    const SIMPLE_CASES_KEY = "simple_cases_v2";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -2731,7 +2731,7 @@
       renderTop();
       document.getElementById("caseContentsTitle").textContent = "Содержимое кейса";
       document.getElementById("caseContentsName").textContent = c.title;
-      document.getElementById("caseContentsMeta").textContent = `Цена открытия: ${fmt(c.cost)} · Предметов: ${(c.items || []).length}`;
+      document.getElementById("caseContentsMeta").textContent = `Цена открытия: ${fmt(c.cost)} · Подарков: ${(c.items || []).length}`;
       const cSrc = getImgSrc(c);
       document.getElementById("caseContentsHeroWrap").innerHTML = cSrc
         ? `<img src="${cSrc}" class="case-hero-img" style="width:62px; height:62px;" alt="" />`
@@ -2755,7 +2755,7 @@
               </div>
             `;
           }).join("")
-        : `<div class="muted">В кейсе пока нет предметов</div>`;
+        : `<div class="muted">В кейсе пока нет подарков</div>`;
 
       const openBtn = document.getElementById("openFromContentsBtn");
       openBtn.textContent = `Открыть за ${fmt(c.cost)}`;
@@ -2774,7 +2774,7 @@
     function openCaseSpin(caseId) {
       if (caseSpinning) return;
       const c = readCasesFromStorage().find(x => x.id === caseId);
-      if (!c || !c.items || !c.items.length) return toast("В кейсе пусто");
+      if (!c || !c.items || !c.items.length) return toast("В кейсе нет подарков");
 
       const cost = Number(c.cost || 0);
       const curBal = balOf();
@@ -3985,7 +3985,7 @@
     function renderInv() {
       const wrap = document.getElementById("invList");
       if (!state.inventory.length) {
-        wrap.innerHTML = "Предметов пока нет";
+        wrap.innerHTML = "Подарков пока нет";
         return;
       }
       wrap.innerHTML = state.inventory.map((it, idx) => `
@@ -4255,7 +4255,7 @@
             <input type="number" min="0" id="addItW" placeholder="Вес" value="20" />
           </div>
           <div class="row-gap mt-8">
-            <img id="addItemImgPreview" src="" class="item-thumb-img" style="display:none;" alt="" />
+            <img id="addItemImgPreview" src="${addItemPickedImg}" class="item-thumb-img" style="display:${addItemPickedImg ? "inline-block" : "none"};" alt="" />
             <div style="flex:1;">
               <label class="muted">Фото подарка</label>
               <input type="file" id="addItImgFile" accept="image/*" onchange="onAddItemImgSelected(event)" />
