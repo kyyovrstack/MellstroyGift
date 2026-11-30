@@ -1670,12 +1670,12 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const CATALOG_API_URL = API_BASE ? `${API_BASE}/api/get_catalog` : "";
 
-    const NO_DEFAULT_BOOT_KEY = "mellstroy_gift_no_defaults_v17";
-    const STATE_KEY = "mellstroy_gift_state_v17";
-    const CASES_KEY = "mellstroy_gift_cases_v17";
-    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v17";
-    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v17";
-    const IDB_NAME = "mellstroy_gift_media_db_v17";
+    const STATE_KEY = "mellstroy_gift_state_v18";
+    const CASES_KEY = "mellstroy_gift_cases_v18";
+    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v18";
+    const EMPTIED_FLAG_KEY = "mellstroy_gift_cases_emptied_v18";
+    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v18";
+    const IDB_NAME = "mellstroy_gift_media_db_v18";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1684,27 +1684,6 @@
       tg.ready();
       tg.expand();
     }
-
-    function purgeLegacyDefaultStorageOnce() {
-      try {
-        if (localStorage.getItem(NO_DEFAULT_BOOT_KEY) === "1") return;
-        const legacyPrefixes = ["mellstroy_gift_state_v", "mellstroy_gift_cases_v", "mellstroy_gift_catalog_rev_v"];
-        const toRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (k && legacyPrefixes.some(p => k.startsWith(p))) {
-            toRemove.push(k);
-          }
-        }
-        toRemove.forEach(k => localStorage.removeItem(k));
-        if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
-          window.name = "";
-        }
-        localStorage.setItem(NO_DEFAULT_BOOT_KEY, "1");
-      } catch (_) {}
-    }
-
-    purgeLegacyDefaultStorageOnce();
 
     function detectUser() {
       const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
@@ -1785,10 +1764,6 @@
       }
     }
 
-    function defaultCasesList() {
-      return [];
-    }
-
     const mediaCache = {};
     let idbInstance = null;
 
@@ -1829,6 +1804,7 @@
       return {
         catalogCustomized: true,
         catalogRev: 1,
+        explicitlyEmptied: false,
         tonReceiver: DEFAULT_TON_RECEIVER,
         user,
         balances: {
@@ -1999,8 +1975,8 @@
         if (v > 0) return v;
       } catch (_) {}
       try {
-        if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
-          const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
+        if (typeof window.name === "string" && window.name.startsWith("MS_CASES_V18:")) {
+          const parsed = JSON.parse(window.name.slice("MS_CASES_V18:".length));
           if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
             return Number(parsed.rev || 0);
           }
@@ -2017,10 +1993,25 @@
       return n;
     }
 
+    function readEmptiedFlag() {
+      try {
+        return localStorage.getItem(EMPTIED_FLAG_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function writeEmptiedFlag(emptied) {
+      try {
+        if (emptied) localStorage.setItem(EMPTIED_FLAG_KEY, "1");
+        else localStorage.removeItem(EMPTIED_FLAG_KEY);
+      } catch (_) {}
+    }
+
     function readWindowCasesMirror() {
       try {
-        if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
-          const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
+        if (typeof window.name === "string" && window.name.startsWith("MS_CASES_V18:")) {
+          const parsed = JSON.parse(window.name.slice("MS_CASES_V18:".length));
           if (Array.isArray(parsed)) return normalizeCasesList(parsed);
           if (parsed && Array.isArray(parsed.cases)) return normalizeCasesList(parsed.cases);
         }
@@ -2028,32 +2019,43 @@
       return null;
     }
 
-    function writeWindowCasesMirror(casesArr, rev = 1) {
+    function writeWindowCasesMirror(casesArr, rev = 1, explicitlyEmptied = false) {
       try {
-        const payload = JSON.stringify({ rev: Number(rev || 1), cases: casesArr });
+        const payload = JSON.stringify({
+          rev: Number(rev || 1),
+          explicitlyEmptied: Boolean(explicitlyEmptied),
+          cases: casesArr
+        });
         if (payload.length < 3500000) {
-          window.name = "MS_CASES:" + payload;
+          window.name = "MS_CASES_V18:" + payload;
         }
       } catch (_) {}
     }
 
     function readCasesFromStorage() {
+      let lsCases = null;
       try {
         const raw = localStorage.getItem(CASES_KEY);
         if (raw !== null) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            return normalizeCasesList(parsed);
+            lsCases = normalizeCasesList(parsed);
           }
         }
       } catch (_) {}
-      return readWindowCasesMirror();
+
+      const winCases = readWindowCasesMirror();
+      if (lsCases && lsCases.length > 0) return lsCases;
+      if (winCases && winCases.length > 0) return winCases;
+      if (lsCases !== null) return lsCases;
+      return winCases;
     }
 
-    function writeCasesToStorage(casesArr, rev = 1) {
+    function writeCasesToStorage(casesArr, rev = 1, explicitlyEmptied = false) {
       const clean = normalizeCasesList(casesArr);
       const nextRev = writeCatalogRev(rev || 1);
-      writeWindowCasesMirror(clean, nextRev);
+      writeEmptiedFlag(Boolean(explicitlyEmptied && clean.length === 0));
+      writeWindowCasesMirror(clean, nextRev, Boolean(explicitlyEmptied && clean.length === 0));
       try {
         localStorage.setItem(CASES_KEY, JSON.stringify(clean));
         return true;
@@ -2073,9 +2075,19 @@
 
       const storedCases = readCasesFromStorage();
       const storedRev = Math.max(1, Number((parsed && parsed.catalogRev) || 0), readCatalogRev());
-      const resolvedCases = storedCases !== null
-        ? storedCases
-        : (parsed && Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : []);
+      const stateCases = parsed && Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : [];
+
+      let resolvedCases = [];
+      if (storedCases && storedCases.length > 0) {
+        resolvedCases = storedCases;
+      } else if (stateCases.length > 0) {
+        resolvedCases = stateCases;
+      } else if (storedCases !== null) {
+        resolvedCases = storedCases;
+      }
+
+      const explicitlyEmptied = resolvedCases.length === 0 &&
+        (readEmptiedFlag() || Boolean(parsed && parsed.explicitlyEmptied));
 
       if (!parsed) {
         return {
@@ -2083,6 +2095,7 @@
           user: freshUser,
           cases: resolvedCases,
           catalogRev: storedRev,
+          explicitlyEmptied,
           catalogCustomized: true
         };
       }
@@ -2116,6 +2129,7 @@
         ...parsed,
         catalogCustomized: true,
         catalogRev: storedRev,
+        explicitlyEmptied,
         tonReceiver: (parsed.tonReceiver && String(parsed.tonReceiver).trim())
           ? String(parsed.tonReceiver).trim()
           : DEFAULT_TON_RECEIVER,
@@ -2137,10 +2151,11 @@
     function persistCasesOnly(explicitRev = 0) {
       state.cases = normalizeCasesList(state.cases);
       state.catalogCustomized = true;
+      state.explicitlyEmptied = state.cases.length === 0;
       const prevRev = Math.max(1, Number(state.catalogRev || readCatalogRev() || 1));
       const nextRev = explicitRev > prevRev ? explicitRev : (prevRev + 1);
       state.catalogRev = writeCatalogRev(nextRev);
-      writeCasesToStorage(state.cases, state.catalogRev);
+      writeCasesToStorage(state.cases, state.catalogRev, state.explicitlyEmptied);
       return state.catalogRev;
     }
 
@@ -2187,6 +2202,7 @@
           body: JSON.stringify({
             user_id: Number(state.user.id),
             has_custom_cases: true,
+            explicitly_emptied: Boolean(state.explicitlyEmptied && payloadCases.length === 0),
             catalog_rev: rev,
             tonReceiver: state.tonReceiver,
             chances: state.chances,
@@ -2197,7 +2213,7 @@
         const saved = await res.json().catch(() => null);
         if (saved && typeof saved.catalog_rev === "number") {
           state.catalogRev = writeCatalogRev(Math.max(saved.catalog_rev, rev));
-          writeCasesToStorage(state.cases, state.catalogRev);
+          writeCasesToStorage(state.cases, state.catalogRev, state.explicitlyEmptied);
           saveState();
         }
         return true;
@@ -2226,16 +2242,23 @@
 
         const serverRev = Number(data.catalog_rev || data.rev || 0);
         const localRev = Math.max(1, Number(state.catalogRev || readCatalogRev() || 1));
-        const hasServerCases = Boolean(data.has_custom_cases || serverRev > 0) && Array.isArray(data.cases);
+        const incoming = Array.isArray(data.cases) ? normalizeCasesList(data.cases) : [];
+        const serverEmptied = Boolean(data.explicitly_emptied) && incoming.length === 0;
 
-        if (hasServerCases && serverRev > localRev) {
-          const incoming = normalizeCasesList(data.cases);
+        if (incoming.length > 0 && (serverRev >= localRev || state.cases.length === 0)) {
           const sameList = casesFingerprint(state.cases) === casesFingerprint(incoming);
           state.cases = incoming;
-          state.catalogRev = writeCatalogRev(serverRev);
-          writeCasesToStorage(state.cases, state.catalogRev);
+          state.explicitlyEmptied = false;
+          state.catalogRev = writeCatalogRev(Math.max(serverRev, localRev));
+          writeCasesToStorage(state.cases, state.catalogRev, false);
           if (!sameList) changed = true;
-        } else if ((state.cases && state.cases.length > 0) || localRev > 1) {
+        } else if (serverEmptied && serverRev > localRev && state.cases.length === 0) {
+          state.cases = [];
+          state.explicitlyEmptied = true;
+          state.catalogRev = writeCatalogRev(serverRev);
+          writeCasesToStorage([], state.catalogRev, true);
+          changed = true;
+        } else if (state.cases.length > 0) {
           await pushCatalogToServer();
         }
 
@@ -2856,12 +2879,14 @@
       const cleanCases = normalizeCasesList(state.cases);
       state.cases = cleanCases;
       state.catalogCustomized = true;
+      state.explicitlyEmptied = cleanCases.length === 0;
       const rev = Math.max(1, Number(state.catalogRev || readCatalogRev() || 1));
-      writeCasesToStorage(cleanCases, rev);
+      writeCasesToStorage(cleanCases, rev, state.explicitlyEmptied);
       try {
         const compactState = {
           ...state,
           catalogCustomized: true,
+          explicitlyEmptied: state.explicitlyEmptied,
           catalogRev: rev,
           cases: cleanCases.map(c => ({
             ...c,
@@ -4425,6 +4450,7 @@
         cost,
         items: []
       });
+      state.explicitlyEmptied = false;
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
       persistCasesOnly(0);
@@ -4558,6 +4584,7 @@
     async function deleteCaseEdit(cid) {
       if (!isAdminUser()) return;
       state.cases = state.cases.filter(x => x.id !== cid);
+      state.explicitlyEmptied = state.cases.length === 0;
       editCasePickedImg = "";
       persistCasesOnly(0);
       saveState();
