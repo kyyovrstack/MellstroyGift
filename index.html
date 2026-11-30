@@ -1650,9 +1650,11 @@
     const ADMIN_ID = 5200591975;
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
-    const API_BASE = /^https?:\/\//i.test(window.location.origin)
-      ? window.location.origin
-      : "http://100.116.3.30:8081";
+
+    // ЗАМЕНИ ЭТУ ССЫЛКУ НА СВОЙ ПУБЛИЧНЫЙ HTTPS-АДРЕС ТОННЕЛЯ / СЕРВЕРА (без слеша на конце)
+    const SERVER_URL = "http://100.116.3.30:8081";
+
+    const API_BASE = SERVER_URL.replace(/\/+$/, "");
     const BILLING_API_URL = `${API_BASE}/api/request`;
     const SAVE_CATALOG_API_URL = `${API_BASE}/api/save_catalog`;
     const STATE_API_URL = `${API_BASE}/api/state`;
@@ -2020,7 +2022,7 @@
       } catch (_) {
         state.pendingCatalogSync = true;
         saveState();
-        toast("Нет связи с server.py — сохранено локально");
+        toast("Нет связи с сервером — проверь SERVER_URL и туннель");
         return false;
       }
     }
@@ -2074,7 +2076,7 @@
         const hasServerCases = Array.isArray(data.cases) && data.cases.length > 0;
         const hasLocalCases = Array.isArray(state.cases) && state.cases.length > 0;
 
-        if (hasServerCases && (!hasLocalCases || serverStamp >= localStamp)) {
+        if (hasServerCases && (!hasLocalCases || serverStamp >= localStamp || !isAdminUser())) {
           state.cases = hydrateServerCases(data.cases);
           if (serverStamp > 0) {
             state.catalogUpdatedAt = serverStamp;
