@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MellstroyGift — Neon Casino</title>
+  <title>MellstroyGift</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
@@ -17,14 +17,14 @@
       --neon-yellow: #fee440;
       --text: #f5f7ff;
       --muted: #8e92b2;
-      --border: rgba(0, 245, 212, 0.22);
+      --border: rgba(0, 245, 212, 0.24);
     }
 
     * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
 
     body {
       margin: 0;
-      background: radial-gradient(circle at top, #190b36 0%, var(--bg) 55%);
+      background: radial-gradient(circle at top, #1b0c3b 0%, var(--bg) 58%);
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 84px;
@@ -35,7 +35,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 14px 16px;
-      background: rgba(16, 16, 36, 0.85);
+      background: rgba(16, 16, 36, 0.88);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -46,7 +46,6 @@
     .brand {
       font-size: 20px;
       font-weight: 900;
-      letter-spacing: 0.6px;
       background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-yellow));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -58,7 +57,7 @@
       box-shadow: 0 0 14px rgba(0, 245, 212, 0.25);
       padding: 7px 12px;
       border-radius: 999px;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 14px;
       color: var(--neon-cyan);
     }
@@ -69,7 +68,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .tab-btn {
@@ -81,13 +80,12 @@
       font-weight: 700;
       font-size: 12px;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .tab-btn.active {
       color: #fff;
       border-color: var(--neon-pink);
-      box-shadow: 0 0 16px rgba(255, 42, 133, 0.4);
+      box-shadow: 0 0 16px rgba(255, 42, 133, 0.42);
       background: linear-gradient(145deg, #24103a, var(--card-2));
     }
 
@@ -119,23 +117,21 @@
 
     .case-card {
       background: var(--card-2);
-      border: 1px solid rgba(155, 93, 229, 0.42);
+      border: 1px solid rgba(155, 93, 229, 0.45);
       border-radius: 16px;
       padding: 10px;
       text-align: center;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 0 18px rgba(155, 93, 229, 0.16);
     }
 
     .case-img {
       width: 100%;
-      height: 112px;
+      height: 110px;
       object-fit: cover;
       border-radius: 12px;
       margin-bottom: 8px;
-      border: 1px solid rgba(255,255,255,0.12);
     }
 
     .case-actions {
@@ -147,12 +143,11 @@
 
     .btn {
       width: 100%;
-      padding: 10px 10px;
+      padding: 10px;
       border: none;
       border-radius: 12px;
       font-weight: 800;
       cursor: pointer;
-      transition: 0.2s;
       font-size: 12.5px;
     }
 
@@ -194,11 +189,10 @@
       font-size: 14px;
     }
 
-    /* Красивое окно открытия кейса + горизонтальный прокрут */
     .open-modal {
       position: fixed;
       inset: 0;
-      background: rgba(5, 5, 16, 0.86);
+      background: rgba(5, 5, 16, 0.88);
       backdrop-filter: blur(10px);
       display: none;
       align-items: center;
@@ -257,23 +251,12 @@
       z-index: 5;
     }
 
-    .roulette-pointer::before {
-      content: "▼";
-      position: absolute;
-      top: -3px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: var(--neon-yellow);
-      font-size: 13px;
-    }
-
     .roulette-track {
       display: flex;
       align-items: center;
       height: 100%;
       gap: 10px;
       padding: 0 12px;
-      will-change: transform;
       transition: transform 3.4s cubic-bezier(0.12, 0.82, 0.2, 1);
     }
 
@@ -292,12 +275,7 @@
       justify-content: space-between;
     }
 
-    .reel-card img {
-      width: 58px;
-      height: 58px;
-      object-fit: cover;
-      border-radius: 10px;
-    }
+    .reel-card img { width: 58px; height: 58px; object-fit: cover; border-radius: 10px; }
 
     .reel-card.winner-glow {
       border-color: var(--neon-yellow);
@@ -327,98 +305,40 @@
       font-weight: 900;
     }
 
-    .mines-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-
+    .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
     .mine-cell {
-      aspect-ratio: 1;
-      border-radius: 10px;
-      border: 1px solid rgba(0, 245, 212, 0.25);
-      background: #141430;
-      color: #fff;
-      font-weight: 800;
-      font-size: 16px;
-      cursor: pointer;
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid rgba(0, 245, 212, 0.25);
+      background: #141430; color: #fff; font-weight: 800; font-size: 16px; cursor: pointer;
     }
-
     .mine-cell.gem { background: rgba(0, 245, 212, 0.22); border-color: var(--neon-cyan); }
     .mine-cell.bomb { background: rgba(255, 42, 133, 0.3); border-color: var(--neon-pink); }
 
-    .slots-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 12px 0;
-    }
-
+    .slots-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
     .slot-reel {
-      background: #090918;
-      border: 2px solid var(--neon-pink);
-      border-radius: 14px;
-      height: 84px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 36px;
+      background: #090918; border: 2px solid var(--neon-pink); border-radius: 14px;
+      height: 84px; display: flex; align-items: center; justify-content: center; font-size: 36px;
     }
 
     .rocket-stage {
-      height: 150px;
-      border-radius: 14px;
+      height: 150px; border-radius: 14px;
       background: radial-gradient(circle at bottom left, rgba(255,42,133,0.22), #090918 70%);
       border: 1px solid rgba(254, 228, 64, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 12px 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 12px 0;
     }
-
-    .rocket-mult {
-      font-size: 34px;
-      font-weight: 900;
-      color: var(--neon-yellow);
-    }
+    .rocket-mult { font-size: 34px; font-weight: 900; color: var(--neon-yellow); }
 
     .item-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.04);
-      margin-bottom: 8px;
+      display: flex; align-items: center; gap: 10px; padding: 8px;
+      border-radius: 12px; background: rgba(255,255,255,0.04); margin-bottom: 8px;
     }
-
     .item-row img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; }
 
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: rgba(12, 12, 28, 0.95);
-      border-top: 1px solid var(--border);
-      padding: 8px 10px;
-      z-index: 25;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(12, 12, 28, 0.96); border-top: 1px solid var(--border); padding: 8px 10px; z-index: 25;
     }
-
-    .nav-item {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 6px 4px;
-    }
-
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px 4px; }
     .nav-item.active { color: var(--neon-cyan); }
   </style>
 </head>
@@ -527,7 +447,7 @@
         </div>
 
         <h4 style="margin:12px 0 6px;color:var(--neon-cyan);">Выдать баланс по ID игрока</h4>
-        <input type="number" id="grantUserId" placeholder="ID игрока (например, 123456789)" />
+        <input type="number" id="grantUserId" placeholder="ID игрока" />
         <input type="number" id="grantAmount" step="0.1" placeholder="Сумма TON" />
         <button class="btn btn-cyan" onclick="grantBalance()">Начислить баланс</button>
       </div>
@@ -546,7 +466,7 @@
 
       <div class="card">
         <div class="neon-title">🎁 Добавить подарок в кейс</div>
-        <select id="giftTargetCase" onchange="renderAdminCaseItems()"></select>
+        <select id="giftTargetCase" onchange="renderAdminGiftsDeleteList()"></select>
         <input type="text" id="giftNameInput" placeholder="Название подарка" />
         <input type="number" id="giftPriceInput" step="0.01" min="0" placeholder="Цена подарка в TON" />
         <input type="number" id="giftChanceInput" step="0.1" min="0.1" max="100" placeholder="Шанс выпадения % (игрокам не виден)" />
@@ -566,12 +486,12 @@
     </section>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО ПРОКРУТА И ОТКРЫТИЯ КЕЙСА -->
+  <!-- МОДАЛЬНОЕ ОКНО ПРОКРУТА -->
   <div id="openModal" class="open-modal">
     <div class="open-window">
       <button class="close-modal-btn" onclick="closeOpenModal()">✕</button>
       <div id="modalCaseTitle" class="neon-title" style="margin-bottom:4px;">Открытие кейса</div>
-      <div id="modalCaseSub" style="font-size:12.5px;color:var(--muted);">Неоновая рулетка MellstroyGift</div>
+      <div id="modalCaseSub" style="font-size:12.5px;color:var(--muted);">MellstroyGift</div>
 
       <div class="roulette-wrap">
         <div class="roulette-pointer"></div>
@@ -579,12 +499,12 @@
       </div>
 
       <div id="winBanner" class="win-banner">
-        <div style="font-size:12px;color:var(--neon-cyan);font-weight:700;">ВАШ ДРОП</div>
+        <div style="font-size:12px;color:var(--neon-cyan);font-weight:700;">ВЫ ВЫИГРАЛИ</div>
         <div id="winGiftName" style="font-size:19px;font-weight:900;margin-top:2px;"></div>
         <div id="winGiftPrice" class="win-badge"></div>
       </div>
 
-      <div style="margin-top:14px;display:flex;gap:8px;">
+      <div style="margin-top:14px;">
         <button id="spinAgainBtn" class="btn btn-neon" onclick="spinCurrentModalCase()">Открыть ещё раз</button>
       </div>
     </div>
@@ -607,65 +527,57 @@
       tg.expand();
     }
 
-    const currentUserId = tg?.initDataUnsafe?.user?.id || ADMIN_ID;
-    const currentUsername = tg?.initDataUnsafe?.user?.username || "player";
+    const currentUserId = Number(tg?.initDataUnsafe?.user?.id || ADMIN_ID);
+    const currentUsername = String(tg?.initDataUnsafe?.user?.username || "player");
     document.getElementById("detectedUid").textContent = currentUserId;
 
-    let state = JSON.parse(localStorage.getItem("mellstroy_state_v2") || "null") || {
-      balances: { [currentUserId]: 15.0 },
-      cases: [
-        {
-          id: "case_neon_1",
-          name: "NEON DROP",
-          price: 2.5,
-          photo: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&q=80",
-          items: [
-            {
-              id: "g1",
-              name: "Cyber Crown",
-              price: 12.0,
-              chance: 12,
-              photo: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&q=80"
-            },
-            {
-              id: "g2",
-              name: "Plasma Core",
-              price: 3.0,
-              chance: 38,
-              photo: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=300&q=80"
-            },
-            {
-              id: "g3",
-              name: "Neon Spark",
-              price: 1.0,
-              chance: 50,
-              photo: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=300&q=80"
-            }
-          ]
-        }
-      ],
-      withdrawals: []
-    };
+    let balance = 0.0;
+    let casesList = [];
 
-    function saveState() {
-      localStorage.setItem("mellstroy_state_v2", JSON.stringify(state));
-      renderBalance();
-      renderCases();
-      renderAdminSelectors();
-      renderAdminDeleteLists();
-    }
-
-    function getBalance(uid = currentUserId) {
-      return Number(state.balances[uid] || 0);
-    }
-
-    function setBalance(uid, val) {
-      state.balances[uid] = Math.max(0, Number(val.toFixed(4)));
-      saveState();
+    async function api(path, method = "GET", payload = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (payload !== null) opts.body = JSON.stringify(payload);
+      const res = await fetch(path, opts);
+      return await res.json();
     }
 
     function renderBalance() {
-      document.getElementById("balanceVal").textContent = getBalance().toFixed(2);
+      document.getElementById("balanceVal").textContent = Number(balance || 0).toFixed(2);
+    }
+
+    async function refreshBalance() {
+      const data = await api(`/api/balance?user_id=${currentUserId}`);
+      if (data && data.ok) {
+        balance = Number(data.balance || 0);
+        renderBalance();
+      }
+    }
+
+    async function adjustBalance(delta, targetUid = currentUserId, adminGrant = false) {
+      const data = await api("/api/balance/adjust", "POST", {
+        user_id: Number(targetUid),
+        delta: Number(delta),
+        admin_grant: adminGrant,
+        actor_id: currentUserId
+      });
+      if (data && data.ok) {
+        if (Number(targetUid) === currentUserId) {
+          balance = Number(data.balance);
+          renderBalance();
+        }
+        return data.balance;
+      }
+      throw new Error(data?.error || "balance_error");
+    }
+
+    async function loadCases() {
+      const data = await api("/api/cases");
+      if (data && data.ok) {
+        casesList = data.cases || [];
+        renderCases();
+        renderAdminSelectors();
+        renderAdminDeleteLists();
+      }
     }
 
     function switchTab(tabName, btnEl) {
@@ -685,16 +597,14 @@
       });
     });
 
-    // КЕЙСЫ: две кнопки («Состав» и «Открыть»)
     function renderCases() {
       const grid = document.getElementById("casesGrid");
       grid.innerHTML = "";
-      if (!state.cases.length) {
-        grid.innerHTML = `<div style="color:var(--muted);grid-column:1/-1;text-align:center;">Кейсов пока нет. Добавьте их в админке.</div>`;
+      if (!casesList.length) {
+        grid.innerHTML = `<div style="color:var(--muted);grid-column:1/-1;text-align:center;">Кейсов пока нет.</div>`;
         return;
       }
-
-      state.cases.forEach(c => {
+      casesList.forEach(c => {
         const div = document.createElement("div");
         div.className = "case-card";
         div.innerHTML = `
@@ -713,11 +623,10 @@
     }
 
     function inspectCase(caseId) {
-      const c = state.cases.find(item => item.id === caseId);
+      const c = casesList.find(x => x.id === caseId);
       if (!c) return;
       document.getElementById("caseInspectCard").style.display = "block";
       document.getElementById("inspectTitle").textContent = `Состав: ${c.name} (${c.price} TON)`;
-
       const list = document.getElementById("inspectItems");
       list.innerHTML = c.items.length
         ? c.items.map(it => `
@@ -729,32 +638,20 @@
               </div>
             </div>
           `).join("")
-        : `<div style="color:var(--muted);">В этом кейсе пока нет подарков</div>`;
+        : `<div style="color:var(--muted);">Подарков пока нет</div>`;
     }
 
     function closeInspect() {
       document.getElementById("caseInspectCard").style.display = "none";
     }
 
-    // ПРОКРУТ КЕЙСА В ОКНЕ ОТКРЫТИЯ
     let modalCaseId = null;
     let isSpinning = false;
 
-    function pickWeightedGift(items) {
-      const total = items.reduce((acc, i) => acc + Number(i.chance || 0), 0);
-      let r = Math.random() * (total > 0 ? total : items.length);
-      for (const item of items) {
-        const w = total > 0 ? Number(item.chance || 0) : 1;
-        if (r <= w) return item;
-        r -= w;
-      }
-      return items[items.length - 1];
-    }
-
     function openCaseModal(caseId) {
-      const c = state.cases.find(item => item.id === caseId);
+      const c = casesList.find(x => x.id === caseId);
       if (!c) return;
-      if (!c.items.length) return alert("В кейсе пока нет подарков.");
+      if (!c.items || !c.items.length) return alert("В кейсе пока нет подарков.");
       modalCaseId = caseId;
       document.getElementById("modalCaseTitle").textContent = `🎁 ${c.name}`;
       document.getElementById("modalCaseSub").textContent = `Стоимость открытия: ${c.price} TON`;
@@ -767,29 +664,33 @@
       document.getElementById("openModal").classList.remove("show");
     }
 
-    function spinCurrentModalCase() {
+    async function spinCurrentModalCase() {
       if (isSpinning) return;
-      const c = state.cases.find(item => item.id === modalCaseId);
+      const c = casesList.find(x => x.id === modalCaseId);
       if (!c || !c.items.length) return;
-      if (getBalance() < c.price) return alert("Недостаточно TON на балансе.");
+      if (balance < c.price) return alert("Недостаточно TON на балансе.");
 
       isSpinning = true;
       document.getElementById("spinAgainBtn").disabled = true;
       document.getElementById("winBanner").classList.remove("show");
-      setBalance(currentUserId, getBalance() - c.price);
 
+      const res = await api("/api/cases/open", "POST", { user_id: currentUserId, case_id: c.id });
+      if (!res || !res.ok) {
+        isSpinning = false;
+        document.getElementById("spinAgainBtn").disabled = false;
+        return alert(res?.error || "Ошибка открытия кейса");
+      }
+
+      const winner = res.winner;
       const track = document.getElementById("rouletteTrack");
       track.style.transition = "none";
       track.style.transform = "translateX(0px)";
 
-      const winner = pickWeightedGift(c.items);
       const totalCards = 34;
       const winIndex = 27;
       const cards = [];
-
       for (let i = 0; i < totalCards; i++) {
-        const item = i === winIndex ? winner : c.items[Math.floor(Math.random() * c.items.length)];
-        cards.push(item);
+        cards.push(i === winIndex ? winner : c.items[Math.floor(Math.random() * c.items.length)]);
       }
 
       track.innerHTML = cards.map((item, idx) => `
@@ -800,12 +701,10 @@
         </div>
       `).join("");
 
-      const cardWidth = 112;
-      const gap = 10;
-      const step = cardWidth + gap;
+      const step = 122;
       const wrapWidth = track.parentElement.clientWidth;
-      const jitter = Math.floor((Math.random() - 0.5) * 36);
-      const targetOffset = (winIndex * step) - (wrapWidth / 2) + (cardWidth / 2) + jitter;
+      const jitter = Math.floor((Math.random() - 0.5) * 32);
+      const targetOffset = (winIndex * step) - (wrapWidth / 2) + 56 + jitter;
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -817,29 +716,25 @@
       setTimeout(() => {
         const winEl = document.getElementById(`reelCard_${winIndex}`);
         if (winEl) winEl.classList.add("winner-glow");
-        setBalance(currentUserId, getBalance() + Number(winner.price));
-
+        balance = Number(res.balance);
+        renderBalance();
         document.getElementById("winGiftName").textContent = winner.name;
         document.getElementById("winGiftPrice").textContent = `+${Number(winner.price).toFixed(2)} TON`;
         document.getElementById("winBanner").classList.add("show");
-
         isSpinning = false;
         document.getElementById("spinAgainBtn").disabled = false;
       }, 3450);
     }
 
     // ИГРЫ
-    function playPlinko() {
+    async function playPlinko() {
       const bet = parseFloat(document.getElementById("plinkoBet").value);
-      if (isNaN(bet) || bet <= 0 || getBalance() < bet) return alert("Проверьте ставку и баланс.");
-      setBalance(currentUserId, getBalance() - bet);
-
+      if (isNaN(bet) || bet <= 0 || balance < bet) return alert("Проверьте ставку и баланс.");
       const mults = [0.4, 0.8, 1.5, 3.0, 1.5, 0.8, 0.4];
       const idx = Math.floor(Math.random() * mults.length);
       const mult = mults[idx];
       const win = bet * mult;
-      setBalance(currentUserId, getBalance() + win);
-
+      await adjustBalance(win - bet);
       const out = document.getElementById("plinkoOut");
       out.style.display = "block";
       out.innerHTML = `Слот #${idx + 1} • Множитель <b>${mult}x</b><br><span style="color:var(--neon-yellow)">Выигрыш: ${win.toFixed(2)} TON</span>`;
@@ -847,26 +742,18 @@
 
     let minesActive = false, minesBetAmt = 0, minesBombs = new Set(), minesSafeHits = 0;
 
-    function startMines() {
+    async function startMines() {
       const bet = parseFloat(document.getElementById("minesBet").value);
       const count = parseInt(document.getElementById("minesCount").value, 10);
-      if (isNaN(bet) || bet <= 0 || getBalance() < bet) return alert("Проверьте ставку и баланс.");
-
-      setBalance(currentUserId, getBalance() - bet);
-      minesActive = true;
-      minesBetAmt = bet;
-      minesSafeHits = 0;
-      minesBombs = new Set();
-
-      while (minesBombs.size < count) {
-        minesBombs.add(Math.floor(Math.random() * 25));
-      }
+      if (isNaN(bet) || bet <= 0 || balance < bet) return alert("Проверьте ставку и баланс.");
+      await adjustBalance(-bet);
+      minesActive = true; minesBetAmt = bet; minesSafeHits = 0; minesBombs = new Set();
+      while (minesBombs.size < count) minesBombs.add(Math.floor(Math.random() * 25));
 
       const grid = document.getElementById("minesGrid");
       grid.innerHTML = "";
       document.getElementById("cashoutMinesBtn").style.display = "block";
       document.getElementById("minesStatus").textContent = "Открывайте клетки";
-
       for (let i = 0; i < 25; i++) {
         const cell = document.createElement("button");
         cell.className = "mine-cell";
@@ -880,66 +767,52 @@
       if (!minesActive || cell.disabled) return;
       cell.disabled = true;
       if (minesBombs.has(idx)) {
-        cell.classList.add("bomb");
-        cell.textContent = "💣";
-        minesActive = false;
+        cell.classList.add("bomb"); cell.textContent = "💣"; minesActive = false;
         document.getElementById("cashoutMinesBtn").style.display = "none";
         document.getElementById("minesStatus").textContent = "💥 Подорвались на мине!";
       } else {
-        cell.classList.add("gem");
-        cell.textContent = "💎";
-        minesSafeHits++;
-        const currentMult = 1 + minesSafeHits * 0.25;
+        cell.classList.add("gem"); cell.textContent = "💎"; minesSafeHits++;
+        const mult = 1 + minesSafeHits * 0.25;
         document.getElementById("minesStatus").textContent =
-          `Множитель: ${currentMult.toFixed(2)}x | Награда: ${(minesBetAmt * currentMult).toFixed(2)} TON`;
+          `Множитель: ${mult.toFixed(2)}x | Награда: ${(minesBetAmt * mult).toFixed(2)} TON`;
       }
     }
 
-    function cashoutMines() {
+    async function cashoutMines() {
       if (!minesActive) return;
-      const mult = 1 + minesSafeHits * 0.25;
-      const win = minesBetAmt * mult;
-      setBalance(currentUserId, getBalance() + win);
+      const win = minesBetAmt * (1 + minesSafeHits * 0.25);
+      await adjustBalance(win);
       minesActive = false;
       document.getElementById("cashoutMinesBtn").style.display = "none";
       document.getElementById("minesStatus").textContent = `✅ Забрано: ${win.toFixed(2)} TON`;
     }
 
-    function spinSlots() {
+    async function spinSlots() {
       const bet = parseFloat(document.getElementById("slotsBet").value);
-      if (isNaN(bet) || bet <= 0 || getBalance() < bet) return alert("Проверьте ставку и баланс.");
-      setBalance(currentUserId, getBalance() - bet);
-
+      if (isNaN(bet) || bet <= 0 || balance < bet) return alert("Проверьте ставку и баланс.");
       const syms = ["💎", "⚡", "👑", "🍒", "🔥"];
       const r1 = syms[Math.floor(Math.random() * syms.length)];
       const r2 = syms[Math.floor(Math.random() * syms.length)];
       const r3 = syms[Math.floor(Math.random() * syms.length)];
-
       document.getElementById("reel1").textContent = r1;
       document.getElementById("reel2").textContent = r2;
       document.getElementById("reel3").textContent = r3;
-
       let mult = 0;
       if (r1 === r2 && r2 === r3) mult = 5.0;
       else if (r1 === r2 || r2 === r3 || r1 === r3) mult = 1.4;
-
       const win = bet * mult;
-      setBalance(currentUserId, getBalance() + win);
+      await adjustBalance(win - bet);
       document.getElementById("slotsStatus").textContent =
         win > 0 ? `🎉 Выигрыш ${win.toFixed(2)} TON (${mult}x)` : "Повезёт в следующем спине!";
     }
 
     let rocketTimer = null, rocketMult = 1.0, rocketBetAmt = 0, rocketRunning = false;
 
-    function startRocket() {
+    async function startRocket() {
       const bet = parseFloat(document.getElementById("rocketBet").value);
-      if (isNaN(bet) || bet <= 0 || getBalance() < bet || rocketRunning) return alert("Проверьте ставку.");
-
-      setBalance(currentUserId, getBalance() - bet);
-      rocketBetAmt = bet;
-      rocketMult = 1.0;
-      rocketRunning = true;
-
+      if (isNaN(bet) || bet <= 0 || balance < bet || rocketRunning) return alert("Проверьте ставку.");
+      await adjustBalance(-bet);
+      rocketBetAmt = bet; rocketMult = 1.0; rocketRunning = true;
       const crashPoint = Number((1.15 + Math.random() * 3.5).toFixed(2));
       document.getElementById("rocketStartBtn").style.display = "none";
       document.getElementById("rocketTakeBtn").style.display = "block";
@@ -948,10 +821,8 @@
       rocketTimer = setInterval(() => {
         rocketMult = Number((rocketMult + 0.08).toFixed(2));
         document.getElementById("rocketMult").textContent = rocketMult.toFixed(2) + "x";
-
         if (rocketMult >= crashPoint) {
-          clearInterval(rocketTimer);
-          rocketRunning = false;
+          clearInterval(rocketTimer); rocketRunning = false;
           document.getElementById("rocketIcon").textContent = "💥";
           document.getElementById("rocketStartBtn").style.display = "block";
           document.getElementById("rocketTakeBtn").style.display = "none";
@@ -959,12 +830,11 @@
       }, 120);
     }
 
-    function takeRocket() {
+    async function takeRocket() {
       if (!rocketRunning) return;
-      clearInterval(rocketTimer);
-      rocketRunning = false;
+      clearInterval(rocketTimer); rocketRunning = false;
       const win = rocketBetAmt * rocketMult;
-      setBalance(currentUserId, getBalance() + win);
+      await adjustBalance(win);
       document.getElementById("rocketStartBtn").style.display = "block";
       document.getElementById("rocketTakeBtn").style.display = "none";
       alert(`🚀 Забрано ${win.toFixed(2)} TON на ${rocketMult.toFixed(2)}x!`);
@@ -976,69 +846,91 @@
       buttonRootId: "ton-connect-button"
     });
 
+    tonConnectUI.onStatusChange(async (wallet) => {
+      const addr = wallet?.account?.address || "";
+      await api("/api/user/sync", "POST", {
+        user_id: currentUserId,
+        username: currentUsername,
+        wallet_address: addr
+      });
+    });
+
     async function sendDeposit() {
       const amount = parseFloat(document.getElementById("depositAmount").value);
-      if (isNaN(amount) || amount <= 0) return alert("Введите корректную сумму в TON.");
-
+      if (isNaN(amount) || amount <= 0) return alert("Введите сумму в TON.");
       try {
-        const nanoAmount = Math.round(amount * 1e9).toString();
+        await api("/api/user/sync", "POST", {
+          user_id: currentUserId,
+          username: currentUsername,
+          wallet_address: tonConnectUI.account?.address || ""
+        });
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
           messages: [
             {
               address: RECEIVER_WALLET,
-              amount: nanoAmount
+              amount: Math.round(amount * 1e9).toString()
             }
           ]
         });
-
-        setBalance(currentUserId, getBalance() + amount);
         document.getElementById("depositStatus").textContent =
-          `✅ Транзакция отправлена. Начислено ${amount.toFixed(2)} TON.`;
+          "⏳ Транзакция отправлена. Ожидаем зачисление на баланс...";
+        setTimeout(refreshBalance, 5000);
       } catch (e) {
-        document.getElementById("depositStatus").textContent = "Отменено или ошибка кошелька.";
+        document.getElementById("depositStatus").textContent = "Транзакция отменена или кошелёк не подключён.";
       }
     }
 
-    function requestWithdraw() {
+    async function requestWithdraw() {
       const amount = parseFloat(document.getElementById("withdrawAmount").value);
       const wallet = document.getElementById("withdrawWallet").value.trim();
-      if (isNaN(amount) || amount <= 0 || getBalance() < amount) return alert("Недостаточно средств.");
-      if (!wallet) return alert("Укажите TON кошелёк.");
-
-      setBalance(currentUserId, getBalance() - amount);
-      const wd = {
-        id: Date.now(),
+      if (isNaN(amount) || amount <= 0 || balance < amount) return alert("Недостаточно средств.");
+      if (!wallet) return alert("Введите TON кошелёк.");
+      const res = await api("/api/withdraw/create", "POST", {
         user_id: currentUserId,
         username: currentUsername,
         wallet,
-        amount,
-        status: "pending"
-      };
-      state.withdrawals.push(wd);
-      saveState();
-
-      document.getElementById("withdrawStatus").textContent =
-        `📤 Заявка #${wd.id} на ${amount.toFixed(2)} TON отправлена администратору.`;
+        amount
+      });
+      if (res && res.ok) {
+        balance = Number(res.balance);
+        renderBalance();
+        document.getElementById("withdrawStatus").textContent = `📤 Заявка #${res.wd_id} отправлена в бот!`;
+      } else {
+        alert(res?.error || "Ошибка отправки заявки");
+      }
     }
 
-    // АДМИНКА: добавление, редактирование, удаление кейсов и отдельных подарков
-    function fileToDataUrl(file) {
+    // АДМИНКА
+    function compressGalleryImage(file, maxWidth = 640, quality = 0.78) {
       return new Promise((resolve, reject) => {
         if (!file) return resolve(null);
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
-    function grantBalance() {
+    async function grantBalance() {
       const uid = parseInt(document.getElementById("grantUserId").value, 10);
       const amt = parseFloat(document.getElementById("grantAmount").value);
       if (!uid || isNaN(amt)) return alert("Введите ID и сумму.");
-      setBalance(uid, getBalance(uid) + amt);
-      alert(`Баланс игрока ${uid} изменён. Текущий баланс: ${getBalance(uid).toFixed(2)} TON.`);
+      const newBal = await adjustBalance(amt, uid, true);
+      alert(`Баланс игрока ${uid}: ${Number(newBal).toFixed(2)} TON`);
     }
 
     function renderAdminSelectors() {
@@ -1047,57 +939,55 @@
       const prevEdit = editSel.value;
       const prevGift = giftSel.value;
 
-      editSel.innerHTML = `<option value="">+ Новый кейс</option>` + state.cases.map(c =>
+      editSel.innerHTML = `<option value="">+ Новый кейс</option>` + casesList.map(c =>
         `<option value="${c.id}">${c.name} (${c.price} TON)</option>`
       ).join("");
 
-      giftSel.innerHTML = state.cases.map(c =>
+      giftSel.innerHTML = casesList.map(c =>
         `<option value="${c.id}">${c.name}</option>`
       ).join("");
 
-      if (prevEdit && state.cases.some(c => c.id === prevEdit)) editSel.value = prevEdit;
-      if (prevGift && state.cases.some(c => c.id === prevGift)) giftSel.value = prevGift;
+      if (prevEdit && casesList.some(c => c.id === prevEdit)) editSel.value = prevEdit;
+      if (prevGift && casesList.some(c => c.id === prevGift)) giftSel.value = prevGift;
     }
 
     function fillCaseEditor() {
       const id = document.getElementById("editCaseSelect").value;
-      const c = state.cases.find(x => x.id === id);
-      if (!c) {
-        document.getElementById("caseNameInput").value = "";
-        document.getElementById("casePriceInput").value = "";
-        return;
-      }
-      document.getElementById("caseNameInput").value = c.name;
-      document.getElementById("casePriceInput").value = c.price;
+      const c = casesList.find(x => x.id === id);
+      document.getElementById("caseNameInput").value = c ? c.name : "";
+      document.getElementById("casePriceInput").value = c ? c.price : "";
     }
 
     async function saveCase() {
       const editId = document.getElementById("editCaseSelect").value;
       const name = document.getElementById("caseNameInput").value.trim();
       const price = parseFloat(document.getElementById("casePriceInput").value);
-      const file = document.getElementById("casePhotoFile").files[0];
+      const fileInput = document.getElementById("casePhotoFile");
+      const file = fileInput.files[0] || null;
 
-      if (!name || isNaN(price) || price < 0) return alert("Заполните название и цену кейса.");
-      const photoData = await fileToDataUrl(file);
+      if (!name || isNaN(price) || price < 0) return alert("Введите название и цену кейса.");
+      const existing = casesList.find(x => x.id === editId);
+      const compressed = await compressGalleryImage(file);
+      const photo = compressed || existing?.photo || "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&q=80";
 
-      if (editId) {
-        const c = state.cases.find(x => x.id === editId);
-        if (c) {
-          c.name = name;
-          c.price = price;
-          if (photoData) c.photo = photoData;
-        }
+      const res = await api("/api/cases/save", "POST", {
+        actor_id: currentUserId,
+        id: editId || null,
+        name,
+        price,
+        photo
+      });
+
+      if (res && res.ok) {
+        document.getElementById("caseNameInput").value = "";
+        document.getElementById("casePriceInput").value = "";
+        fileInput.value = "";
+        document.getElementById("editCaseSelect").value = "";
+        await loadCases();
+        alert("Кейс сохранён!");
       } else {
-        state.cases.push({
-          id: "case_" + Date.now(),
-          name,
-          price,
-          photo: photoData || "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600&q=80",
-          items: []
-        });
+        alert(res?.error || "Ошибка сохранения кейса");
       }
-      saveState();
-      alert("Кейс сохранён!");
     }
 
     async function addGiftToCase() {
@@ -1105,41 +995,49 @@
       const name = document.getElementById("giftNameInput").value.trim();
       const price = parseFloat(document.getElementById("giftPriceInput").value);
       const chance = parseFloat(document.getElementById("giftChanceInput").value);
-      const file = document.getElementById("giftPhotoFile").files[0];
+      const fileInput = document.getElementById("giftPhotoFile");
+      const file = fileInput.files[0] || null;
 
-      const c = state.cases.find(x => x.id === caseId);
-      if (!c || !name || isNaN(price) || isNaN(chance)) return alert("Заполните все поля подарка.");
+      if (!caseId || !name || isNaN(price) || isNaN(chance)) return alert("Заполните все поля подарка.");
+      const compressed = await compressGalleryImage(file, 360, 0.78);
+      const photo = compressed || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&q=80";
 
-      const photoData = await fileToDataUrl(file);
-      c.items.push({
-        id: "gift_" + Date.now(),
+      const res = await api("/api/cases/gifts/add", "POST", {
+        actor_id: currentUserId,
+        case_id: caseId,
         name,
         price,
         chance,
-        photo: photoData || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=300&q=80"
+        photo
       });
 
-      saveState();
-      alert("Подарок добавлен в кейс.");
+      if (res && res.ok) {
+        document.getElementById("giftNameInput").value = "";
+        document.getElementById("giftPriceInput").value = "";
+        document.getElementById("giftChanceInput").value = "";
+        fileInput.value = "";
+        await loadCases();
+        alert("Подарок добавлен!");
+      } else {
+        alert(res?.error || "Ошибка добавления подарка");
+      }
     }
 
-    function deleteCase(caseId) {
-      state.cases = state.cases.filter(c => c.id !== caseId);
+    async function deleteCase(caseId) {
+      await api("/api/cases/delete", "POST", { actor_id: currentUserId, case_id: caseId });
       closeInspect();
-      saveState();
+      await loadCases();
     }
 
-    function deleteGiftItem(caseId, giftId) {
-      const c = state.cases.find(item => item.id === caseId);
-      if (!c) return;
-      c.items = c.items.filter(it => it.id !== giftId);
-      saveState();
+    async function deleteGiftItem(giftId) {
+      await api("/api/cases/gifts/delete", "POST", { actor_id: currentUserId, gift_id: giftId });
+      await loadCases();
     }
 
     function renderAdminDeleteLists() {
       const casesBox = document.getElementById("adminCasesDeleteList");
-      casesBox.innerHTML = state.cases.length
-        ? state.cases.map(c => `
+      casesBox.innerHTML = casesList.length
+        ? casesList.map(c => `
             <div class="item-row">
               <img src="${c.photo}" alt="${c.name}" />
               <div style="flex:1;">
@@ -1149,37 +1047,37 @@
               <button class="btn btn-danger" onclick="deleteCase('${c.id}')">Удалить кейс</button>
             </div>
           `).join("")
-        : `<div style="color:var(--muted);font-size:13px;">Нет кейсов для удаления</div>`;
+        : `<div style="color:var(--muted);font-size:13px;">Нет кейсов</div>`;
 
-      renderAdminCaseItems();
+      renderAdminGiftsDeleteList();
     }
 
-    function renderAdminCaseItems() {
+    function renderAdminGiftsDeleteList() {
       const caseId = document.getElementById("giftTargetCase").value;
       const giftsBox = document.getElementById("adminGiftsDeleteList");
-      const c = state.cases.find(item => item.id === caseId);
-
+      const c = casesList.find(x => x.id === caseId);
       if (!c || !c.items.length) {
         giftsBox.innerHTML = `<div style="color:var(--muted);font-size:13px;">В выбранном кейсе нет подарков</div>`;
         return;
       }
-
       giftsBox.innerHTML = c.items.map(it => `
         <div class="item-row">
           <img src="${it.photo}" alt="${it.name}" />
           <div style="flex:1;">
             <div style="font-weight:700;">${it.name}</div>
-            <div style="font-size:12px;color:var(--neon-cyan);">${it.price} TON • Шанс: ${it.chance}%</div>
+            <div style="font-size:12px;color:var(--neon-cyan);">${it.price} TON</div>
           </div>
-          <button class="btn btn-danger" onclick="deleteGiftItem('${c.id}', '${it.id}')">Удалить</button>
+          <button class="btn btn-danger" onclick="deleteGiftItem('${it.id}')">Удалить</button>
         </div>
       `).join("");
     }
 
-    renderBalance();
-    renderCases();
-    renderAdminSelectors();
-    renderAdminDeleteLists();
+    (async () => {
+      await api("/api/user/sync", "POST", { user_id: currentUserId, username: currentUsername });
+      await refreshBalance();
+      await loadCases();
+      setInterval(refreshBalance, 6000);
+    })();
   </script>
 </body>
 </html>
