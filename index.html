@@ -419,18 +419,6 @@
       flex-shrink: 0;
     }
 
-    .rarity-tag {
-      display: inline-block;
-      font-size: 9px;
-      font-weight: 900;
-      text-transform: uppercase;
-      padding: 2px 6px;
-      border-radius: 999px;
-      margin-bottom: 4px;
-      background: rgba(168, 85, 247, 0.22);
-      color: #e9d5ff;
-    }
-
     .case-pool-strip {
       display: flex;
       gap: 6px;
@@ -681,11 +669,6 @@
       font-weight: 800;
       color: var(--muted);
       white-space: nowrap;
-    }
-
-    .m-pill.current {
-      background: var(--purple-bright);
-      color: #fff;
     }
 
     .mines-grid {
@@ -1286,7 +1269,7 @@
     const ADMIN_ID = 5200591975;
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
-    const TUNNEL_BASE = "https://12267d202e7605.app.lhr.life";
+    const TUNNEL_BASE = "http://127.0.0.1:8081";
     const API_BASE = TUNNEL_BASE.replace(/\/+$/, "");
 
     const CATALOG_STORAGE_KEY = "mg_v20_catalog";
@@ -1509,6 +1492,13 @@
       return `${Number(v || 0).toFixed(2)} TON`;
     }
 
+    function formatDateTime(ts) {
+      const d = new Date(Number(ts || Date.now()));
+      if (Number.isNaN(d.getTime())) return "—";
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     function ensureProf(uid, nameHint = "") {
       const k = String(uid);
       if (!ustate.profiles[k]) {
@@ -1520,6 +1510,8 @@
           won: 0,
           caseOpens: []
         };
+      } else if (!ustate.profiles[k].registeredAt) {
+        ustate.profiles[k].registeredAt = Date.now();
       }
       return ustate.profiles[k];
     }
@@ -1558,12 +1550,12 @@
         renderAdmin();
       }
       try {
-        await fetch(`${API_BASE}/api/save_catalog`, {
+        await fetch(`${API_BASE}/api/request`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            type: "save_cases",
             user_id: Number(ustate.user.id),
-            has_custom_cases: true,
             catalog_rev: catalog.rev,
             deleted_case_ids: catalog.deletedIds,
             tonReceiver: catalog.tonReceiver,
@@ -1576,28 +1568,38 @@
 
     async function pullCatalogFromServer() {
       try {
-        const r = await fetch(`${API_BASE}/api/catalog?t=${Date.now()}`, { cache: "no-store" });
+        const r = await fetch(`${API_BASE}/api/request`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            type: "get_cases",
+            user_id: Number(ustate.user.id)
+          })
+        });
         if (!r.ok) return;
         const d = await r.json();
         if (!d || !d.ok) return;
 
-        const serverRev = Number(d.catalog_rev || 0);
-        const localRev = Number(catalog.rev || 0);
-        const mergedDel = new Set([
-          ...(catalog.deletedIds || []),
-          ...(Array.isArray(d.deleted_case_ids) ? d.deleted_case_ids.map(String) : [])
-        ]);
+        if (typeof d.balance === "number") {
+          setBalOf(ustate.user.id, d.balance);
+          renderTop();
+        }
+        if (d.registered_at) {
+          const p = ensureProf(ustate.user.id);
+          p.serverRegisteredAt = d.registered_at;
+          saveUserState();
+        }
 
-        if (serverRev > localRev && Array.isArray(d.cases)) {
+        if (Array.isArray(d.cases) && d.cases.length > 0) {
           catalog = writeCatalogLocal({
-            rev: serverRev,
-            deletedIds: Array.from(mergedDel),
+            rev: Math.max(Number(catalog.rev || 0), Date.now()),
+            deletedIds: catalog.deletedIds || [],
             tonReceiver: d.tonReceiver || catalog.tonReceiver,
             chances: { ...catalog.chances, ...(d.chances || {}) },
             cases: d.cases
           });
           renderCases();
-        } else if (localRev > serverRev && localRev > 0) {
+        } else if (Array.isArray(catalog.cases) && catalog.cases.length > 0) {
           await commitCatalog(false);
         }
       } catch (_) {}
@@ -2165,10 +2167,12 @@
       const b = balOf(tid);
       const wag = Number(p.wagered || 0);
       const won = Number(p.won || 0);
+      const regText = p.serverRegisteredAt || formatDateTime(p.registeredAt);
       out.innerHTML = `
         <div class="admin-stat-grid">
           <div class="admin-stat-box"><div class="muted">Баланс</div><div class="admin-stat-val">${fmt(b)}</div></div>
           <div class="admin-stat-box"><div class="muted">Ставок / Выигрышей</div><div class="admin-stat-val">${fmt(wag)} / ${fmt(won)}</div></div>
+          <div class="admin-stat-box" style="grid-column:1/-1;"><div class="muted">Дата регистрации</div><div class="admin-stat-val">${esc(regText)}</div></div>
         </div>
       `;
     }
