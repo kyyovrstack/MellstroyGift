@@ -1667,6 +1667,7 @@
     const API_BASE = HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "";
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
+    const CATALOG_API_URL = API_BASE ? `${API_BASE}/api/get_catalog` : "";
 
     const STATE_KEY = "mellstroy_gift_state_v12";
     const CASES_KEY = "mellstroy_gift_cases_v12";
@@ -1796,6 +1797,7 @@
       const user = detectUser();
       const now = Date.now();
       return {
+        catalogCustomized: false,
         tonReceiver: DEFAULT_TON_RECEIVER,
         user,
         balances: {
@@ -1967,7 +1969,7 @@
     function writeWindowCasesMirror(casesArr) {
       try {
         const json = JSON.stringify(casesArr);
-        if (json.length < 400000) {
+        if (json.length < 1500000) {
           window.name = "MS_CASES:" + json;
         }
       } catch (_) {}
@@ -2007,15 +2009,19 @@
       } catch (_) {}
 
       const storedCases = readCasesFromStorage();
+      const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null;
       const resolvedCases = storedCases !== null
         ? storedCases
-        : (parsed && Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : base.cases);
+        : (parsed && Array.isArray(parsed.cases) && parsed.cases.length > 0
+            ? normalizeCasesList(parsed.cases)
+            : (hasCustomFlag ? [] : base.cases));
 
       if (!parsed) {
         return {
           ...base,
           user: freshUser,
-          cases: resolvedCases
+          cases: resolvedCases,
+          catalogCustomized: false
         };
       }
 
@@ -2046,6 +2052,7 @@
       return {
         ...base,
         ...parsed,
+        catalogCustomized: hasCustomFlag,
         tonReceiver: (parsed.tonReceiver && String(parsed.tonReceiver).trim())
           ? String(parsed.tonReceiver).trim()
           : DEFAULT_TON_RECEIVER,
@@ -2066,6 +2073,7 @@
 
     function persistCasesOnly() {
       state.cases = normalizeCasesList(state.cases);
+      state.catalogCustomized = true;
       writeCasesToStorage(state.cases);
     }
 
@@ -2095,6 +2103,40 @@
       } catch (_) {
         return false;
       }
+    }
+
+    async function syncCatalogFromServer() {
+      if (!CATALOG_API_URL) return;
+      try {
+        const res = await fetch(CATALOG_API_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        let changed = false;
+        if (data.tonReceiver && String(data.tonReceiver).trim()) {
+          state.tonReceiver = String(data.tonReceiver).trim();
+          changed = true;
+        }
+        if (data.chances && typeof data.chances === "object") {
+          state.chances = { ...state.chances, ...data.chances };
+          changed = true;
+        }
+        if (data.has_custom_cases && Array.isArray(data.cases)) {
+          state.cases = normalizeCasesList(data.cases);
+          state.catalogCustomized = true;
+          writeCasesToStorage(state.cases);
+          changed = true;
+        }
+
+        if (changed) {
+          saveState();
+          renderCases();
+          if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
+            renderAdmin();
+          }
+        }
+      } catch (_) {}
     }
 
     async function pushPlayerSyncToServer() {
@@ -2368,7 +2410,7 @@
     async function postBillingRequest(payloadObj) {
       if (!BILLING_API_URL) throw new Error("no_api");
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-      const userId = tgUser && tgUser.id ? Number(tgUser.id) : Number(state.user.id);
+      const userId = tgUser && tg.initDataUnsafe.user.id ? Number(tgUser.id) : Number(state.user.id);
       const username = (tgUser && tgUser.username)
         ? `@${tgUser.username}`
         : (state.user.username ? `@${state.user.username}` : (state.user.name || "player"));
@@ -2701,11 +2743,17 @@
     }
 
     function saveState() {
-      persistCasesOnly();
+      const cleanCases = normalizeCasesList(state.cases);
+      state.cases = cleanCases;
+      writeCasesToStorage(cleanCases);
       try {
         const compactState = {
           ...state,
-          cases: [],
+          cases: cleanCases.map(c => ({
+            ...c,
+            img: "",
+            items: (c.items || []).map(it => ({ ...it, img: "" }))
+          })),
           inventory: (state.inventory || []).map(inv => ({ ...inv, img: "" }))
         };
         localStorage.setItem(STATE_KEY, JSON.stringify(compactState));
@@ -4512,7 +4560,8 @@
     initTonConnect();
     refreshPlayerStateFromServer();
 
-    loadAllMediaFromDb().then(() => {
+    loadAllMediaFromDb().then(async () => {
+      await syncCatalogFromServer();
       renderCases();
       renderInv();
       if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
