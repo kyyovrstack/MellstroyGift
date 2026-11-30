@@ -1669,7 +1669,7 @@
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v20";
+    const STATE_KEY = "mellstroy_gift_state_v21";
     const SIMPLE_CASES_KEY = "simple_cases_v1";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1677,6 +1677,84 @@
     if (tg) {
       tg.ready();
       tg.expand();
+    }
+
+    function normalizeCasesList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList
+        .filter(c => c && typeof c === "object")
+        .map((c, idx) => ({
+          id: String(c.id || ("c_" + idx + "_" + Date.now())),
+          title: String(c.title || "Кейс"),
+          icon: String(c.icon || "🎁"),
+          img: typeof c.img === "string" && c.img.startsWith("data:image") ? c.img : "",
+          cost: Math.max(0, Number(c.cost || 0)),
+          items: Array.isArray(c.items)
+            ? c.items
+                .filter(it => it && typeof it === "object")
+                .map((it, j) => ({
+                  id: String(it.id || ("it_" + j + "_" + Date.now())),
+                  name: String(it.name || "Подарок"),
+                  icon: String(it.icon || "🎁"),
+                  img: typeof it.img === "string" && it.img.startsWith("data:image") ? it.img : "",
+                  value: Math.max(0, Number(it.value || 0)),
+                  weight: Math.max(0, Number(it.weight ?? 10))
+                }))
+            : []
+        }));
+    }
+
+    function readCasesFromStorage() {
+      try {
+        const lsVal = localStorage.getItem(SIMPLE_CASES_KEY);
+        if (lsVal && lsVal.startsWith("[")) {
+          const parsed = JSON.parse(lsVal);
+          if (Array.isArray(parsed)) return normalizeCasesList(parsed);
+        }
+      } catch (_) {}
+
+      try {
+        const ssVal = sessionStorage.getItem(SIMPLE_CASES_KEY);
+        if (ssVal && ssVal.startsWith("[")) {
+          const parsed = JSON.parse(ssVal);
+          if (Array.isArray(parsed)) return normalizeCasesList(parsed);
+        }
+      } catch (_) {}
+
+      try {
+        if (typeof window.name === "string" && window.name.startsWith("SIMPLE_CASES:")) {
+          const parsed = JSON.parse(window.name.slice("SIMPLE_CASES:".length));
+          if (Array.isArray(parsed)) return normalizeCasesList(parsed);
+        }
+      } catch (_) {}
+
+      return [];
+    }
+
+    function writeCasesToStorage(casesList) {
+      const clean = normalizeCasesList(casesList);
+      const serialized = JSON.stringify(clean);
+      try {
+        localStorage.setItem(SIMPLE_CASES_KEY, serialized);
+      } catch (_) {}
+      try {
+        sessionStorage.setItem(SIMPLE_CASES_KEY, serialized);
+      } catch (_) {}
+      try {
+        window.name = "SIMPLE_CASES:" + serialized;
+      } catch (_) {}
+      return clean;
+    }
+
+    function commitCasesMutation(mutatorFn) {
+      const current = readCasesFromStorage();
+      const draft = normalizeCasesList(current);
+      const next = mutatorFn(draft);
+      const saved = writeCasesToStorage(Array.isArray(next) ? next : draft);
+      state.cases = saved;
+      saveState();
+      renderCases();
+      return saved;
     }
 
     function detectUser() {
@@ -1758,72 +1836,6 @@
       }
     }
 
-    function loadSimpleCases() {
-      try {
-        const fromLs = localStorage.getItem(SIMPLE_CASES_KEY);
-        if (fromLs !== null) {
-          const parsed = JSON.parse(fromLs);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (_) {}
-
-      try {
-        const fromSs = sessionStorage.getItem(SIMPLE_CASES_KEY);
-        if (fromSs !== null) {
-          const parsed = JSON.parse(fromSs);
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (_) {}
-
-      try {
-        if (typeof window.name === "string" && window.name.startsWith("SIMPLE_CASES:")) {
-          const parsed = JSON.parse(window.name.slice("SIMPLE_CASES:".length));
-          if (Array.isArray(parsed)) return parsed;
-        }
-      } catch (_) {}
-
-      return [];
-    }
-
-    function saveSimpleCases(list) {
-      const clean = Array.isArray(list) ? list : [];
-      const raw = JSON.stringify(clean);
-      try {
-        localStorage.setItem(SIMPLE_CASES_KEY, raw);
-      } catch (_) {}
-      try {
-        sessionStorage.setItem(SIMPLE_CASES_KEY, raw);
-      } catch (_) {}
-      try {
-        window.name = "SIMPLE_CASES:" + raw;
-      } catch (_) {}
-      try {
-        if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === "function") {
-          tg.CloudStorage.setItem(SIMPLE_CASES_KEY, raw.slice(0, 4096), () => {});
-        }
-      } catch (_) {}
-      return clean;
-    }
-
-    function pullCloudCasesOnce() {
-      try {
-        if (tg && tg.CloudStorage && typeof tg.CloudStorage.getItem === "function") {
-          tg.CloudStorage.getItem(SIMPLE_CASES_KEY, (err, val) => {
-            if (!err && typeof val === "string" && val.startsWith("[")) {
-              try {
-                const parsed = JSON.parse(val);
-                if (Array.isArray(parsed) && parsed.length > 0 && (!Array.isArray(state.cases) || state.cases.length === 0)) {
-                  state.cases = parsed;
-                  saveSimpleCases(state.cases);
-                  renderCases();
-                }
-              } catch (_) {}
-            }
-          });
-        }
-      } catch (_) {}
-    }
-
     function getImgSrc(entry) {
       if (!entry) return "";
       if (entry.img && typeof entry.img === "string" && entry.img.startsWith("data:image")) {
@@ -1883,14 +1895,14 @@
         inventory: [],
         deposits: [],
         withdrawals: [],
-        cases: loadSimpleCases()
+        cases: readCasesFromStorage()
       };
     }
 
     function loadState() {
       const freshUser = detectUser();
       const base = initialState();
-      const directCases = loadSimpleCases();
+      const persistedCases = readCasesFromStorage();
       let parsed = null;
       try {
         const raw = localStorage.getItem(STATE_KEY);
@@ -1901,7 +1913,7 @@
         return {
           ...base,
           user: freshUser,
-          cases: directCases
+          cases: persistedCases
         };
       }
 
@@ -1941,18 +1953,19 @@
         inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
         deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
         withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-        cases: directCases,
+        cases: persistedCases,
         user: freshUser
       };
     }
 
     let state = loadState();
     ensurePlayerProfile(state.user.id, state.user.name);
-    saveSimpleCases(state.cases);
+    state.cases = writeCasesToStorage(state.cases);
     saveState();
 
     async function pushCatalogToServer() {
-      saveSimpleCases(state.cases);
+      const latest = writeCasesToStorage(state.cases);
+      state.cases = latest;
       if (!SAVE_CATALOG_API_URL) return true;
       try {
         await fetch(SAVE_CATALOG_API_URL, {
@@ -1962,7 +1975,7 @@
             user_id: Number(state.user.id),
             tonReceiver: state.tonReceiver,
             chances: state.chances,
-            cases: state.cases
+            cases: latest
           })
         });
       } catch (_) {}
@@ -1970,11 +1983,9 @@
     }
 
     async function syncCatalogFromServer() {
-      const localCases = loadSimpleCases();
-      if (localCases.length > 0) {
-        state.cases = localCases;
-        renderCases();
-      }
+      const localCases = readCasesFromStorage();
+      state.cases = localCases;
+      renderCases();
     }
 
     async function pushPlayerSyncToServer() {
@@ -2019,7 +2030,7 @@
     let addItemPickedImg = "";
     const editItemPickedImgs = {};
 
-    function readGalleryImageAsDataUrl(file, maxSide = 140) {
+    function readGalleryImageAsDataUrl(file, maxSide = 120) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
           return reject(new Error("not_image"));
@@ -2042,7 +2053,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.52));
+            resolve(canvas.toDataURL("image/jpeg", 0.48));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -2581,15 +2592,23 @@
     }
 
     function saveState() {
-      saveSimpleCases(state.cases);
+      const latestCases = writeCasesToStorage(state.cases);
+      state.cases = latestCases;
       try {
-        const compactState = {
+        const snapshot = {
           ...state,
-          cases: []
+          cases: latestCases
         };
-        localStorage.setItem(STATE_KEY, JSON.stringify(compactState));
+        localStorage.setItem(STATE_KEY, JSON.stringify(snapshot));
         return true;
       } catch (_) {
+        try {
+          const compactSnapshot = {
+            ...state,
+            cases: []
+          };
+          localStorage.setItem(STATE_KEY, JSON.stringify(compactSnapshot));
+        } catch (_) {}
         return false;
       }
     }
@@ -2672,11 +2691,13 @@
 
     function renderCases() {
       const wrap = document.getElementById("casesList");
-      if (!state.cases.length) {
+      const list = readCasesFromStorage();
+      state.cases = list;
+      if (!list.length) {
         wrap.innerHTML = `<div class="card muted" style="grid-column:1/-1;">Кейсов пока нет. Добавьте их в разделе «Админ».</div>`;
         return;
       }
-      wrap.innerHTML = state.cases.map(c => {
+      wrap.innerHTML = list.map(c => {
         const cSrc = getImgSrc(c);
         const heroHtml = cSrc
           ? `<img src="${cSrc}" class="case-hero-img" loading="eager" decoding="async" alt="" />`
@@ -2705,7 +2726,7 @@
     }
 
     function openCaseContents(caseId) {
-      const c = state.cases.find(x => x.id === caseId);
+      const c = readCasesFromStorage().find(x => x.id === caseId);
       if (!c) return;
       renderTop();
       document.getElementById("caseContentsTitle").textContent = "Содержимое кейса";
@@ -2752,7 +2773,7 @@
 
     function openCaseSpin(caseId) {
       if (caseSpinning) return;
-      const c = state.cases.find(x => x.id === caseId);
+      const c = readCasesFromStorage().find(x => x.id === caseId);
       if (!c || !c.items || !c.items.length) return toast("В кейсе пусто");
 
       const cost = Number(c.cost || 0);
@@ -3999,7 +4020,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        newCasePickedImg = await readGalleryImageAsDataUrl(f, 140);
+        newCasePickedImg = await readGalleryImageAsDataUrl(f, 120);
         document.getElementById("newCaseImgPreview").src = newCasePickedImg;
         document.getElementById("newCaseImgPreviewWrap").style.display = "flex";
       } catch {
@@ -4018,7 +4039,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editCasePickedImg = await readGalleryImageAsDataUrl(f, 140);
+        editCasePickedImg = await readGalleryImageAsDataUrl(f, 120);
         const prev = document.getElementById("editCaseImgPreview");
         if (prev) {
           prev.src = editCasePickedImg;
@@ -4044,7 +4065,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        addItemPickedImg = await readGalleryImageAsDataUrl(f, 140);
+        addItemPickedImg = await readGalleryImageAsDataUrl(f, 120);
         const prev = document.getElementById("addItemImgPreview");
         if (prev) {
           prev.src = addItemPickedImg;
@@ -4059,7 +4080,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 140);
+        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 120);
         const prev = document.getElementById("iprev_" + iid);
         if (prev) {
           prev.src = editItemPickedImgs[iid];
@@ -4087,13 +4108,16 @@
       document.getElementById("chMines").value = state.chances.mines ?? 35;
       document.getElementById("chCrash").value = state.chances.crash ?? 45;
 
+      const casesNow = readCasesFromStorage();
+      state.cases = casesNow;
+
       const sel = document.getElementById("editCaseSelect");
       const targetId = selectedCaseId || sel.value;
-      sel.innerHTML = state.cases.map(c => `<option value="${c.id}">${esc(c.title)} (${fmt(c.cost)})</option>`).join("");
-      if (targetId && state.cases.some(c => c.id === targetId)) {
+      sel.innerHTML = casesNow.map(c => `<option value="${c.id}">${esc(c.title)} (${fmt(c.cost)})</option>`).join("");
+      if (targetId && casesNow.some(c => c.id === targetId)) {
         sel.value = targetId;
-      } else if (state.cases.length > 0) {
-        sel.value = state.cases[state.cases.length - 1].id;
+      } else if (casesNow.length > 0) {
+        sel.value = casesNow[casesNow.length - 1].id;
       }
 
       renderAdminCaseForm();
@@ -4130,27 +4154,31 @@
       if (!title) return toast("Введите название кейса");
 
       const newId = "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-      state.cases.push({
-        id: newId,
-        title,
-        icon,
-        img: newCasePickedImg || "",
-        cost,
-        items: []
+      const pickedImg = newCasePickedImg || "";
+
+      commitCasesMutation(list => {
+        list.push({
+          id: newId,
+          title,
+          icon,
+          img: pickedImg,
+          cost,
+          items: []
+        });
+        return list;
       });
+
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
-      saveSimpleCases(state.cases);
-      saveState();
-      renderCases();
       renderAdmin(newId);
       await pushCatalogToServer();
-      toast("Кейс создан");
+      toast("Кейс сохранён");
     }
 
     function renderAdminCaseForm() {
       const cid = document.getElementById("editCaseSelect").value;
-      const c = state.cases.find(x => x.id === cid);
+      const casesNow = readCasesFromStorage();
+      const c = casesNow.find(x => x.id === cid);
       const form = document.getElementById("editCaseForm");
       if (!c) {
         form.innerHTML = `<div class="muted">Нет созданных кейсов. Создайте кейс выше.</div>`;
@@ -4245,34 +4273,34 @@
 
     async function saveCaseEdit(cid) {
       if (!isAdminUser()) return;
-      const c = state.cases.find(x => x.id === cid);
-      if (!c) return;
-      c.title = document.getElementById("ecTitle").value.trim() || c.title;
-      c.cost = Math.max(0, Number(document.getElementById("ecCost").value || 0));
-
+      const nextTitle = document.getElementById("ecTitle").value.trim();
+      const nextCost = Math.max(0, Number(document.getElementById("ecCost").value || 0));
       const prevEl = document.getElementById("editCaseImgPreview");
-      if (editCasePickedImg) {
-        c.img = editCasePickedImg;
-      } else if (!prevEl || prevEl.style.display === "none" || !prevEl.getAttribute("src")) {
-        c.img = "";
-      }
+      const keepExisting = Boolean(prevEl && prevEl.style.display !== "none" && prevEl.getAttribute("src"));
+
+      commitCasesMutation(list => {
+        const target = list.find(x => x.id === cid);
+        if (!target) return list;
+        if (nextTitle) target.title = nextTitle;
+        target.cost = nextCost;
+        if (editCasePickedImg) {
+          target.img = editCasePickedImg;
+        } else if (!keepExisting) {
+          target.img = "";
+        }
+        return list;
+      });
 
       editCasePickedImg = "";
-      saveSimpleCases(state.cases);
-      saveState();
-      renderCases();
       renderAdmin(cid);
       await pushCatalogToServer();
-      toast("Кейс сохранён");
+      toast("Изменения кейса сохранены");
     }
 
     async function deleteCaseEdit(cid) {
       if (!isAdminUser()) return;
-      state.cases = state.cases.filter(x => x.id !== cid);
+      commitCasesMutation(list => list.filter(x => x.id !== cid));
       editCasePickedImg = "";
-      saveSimpleCases(state.cases);
-      saveState();
-      renderCases();
       renderAdmin();
       await pushCatalogToServer();
       toast("Кейс удалён");
@@ -4280,8 +4308,6 @@
 
     async function addItemToCase(cid) {
       if (!isAdminUser()) return;
-      const c = state.cases.find(x => x.id === cid);
-      if (!c) return;
       const name = document.getElementById("addItName").value.trim();
       const icon = document.getElementById("addItIcon").value.trim() || "🎁";
       const value = Math.max(0, Number(document.getElementById("addItVal").value || 0));
@@ -4289,57 +4315,69 @@
       if (!name) return toast("Введите название подарка");
 
       const newItemId = "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
-      if (!Array.isArray(c.items)) c.items = [];
-      c.items.push({
-        id: newItemId,
-        name,
-        icon,
-        img: addItemPickedImg || "",
-        value,
-        weight
+      const itemImg = addItemPickedImg || "";
+
+      commitCasesMutation(list => {
+        const target = list.find(x => x.id === cid);
+        if (!target) return list;
+        if (!Array.isArray(target.items)) target.items = [];
+        target.items.push({
+          id: newItemId,
+          name,
+          icon,
+          img: itemImg,
+          value,
+          weight
+        });
+        return list;
       });
+
       addItemPickedImg = "";
-      saveSimpleCases(state.cases);
-      saveState();
-      renderCases();
       renderAdminCaseForm();
       await pushCatalogToServer();
-      toast("Подарок добавлен");
+      toast("Подарок сохранён в кейсе");
     }
 
     async function saveItemEdit(cid, iid) {
       if (!isAdminUser()) return;
-      const c = state.cases.find(x => x.id === cid);
-      const it = c && Array.isArray(c.items) && c.items.find(x => x.id === iid);
-      if (!it) return;
-      it.name = document.getElementById("iname_" + iid).value.trim() || it.name;
-      it.icon = document.getElementById("iicon_" + iid).value.trim() || "🎁";
-      it.value = Math.max(0, Number(document.getElementById("ival_" + iid).value || 0));
-      it.weight = Math.max(0, Number(document.getElementById("iw_" + iid).value || 0));
-      if (editItemPickedImgs[iid]) {
-        it.img = editItemPickedImgs[iid];
-        delete editItemPickedImgs[iid];
-      }
-      saveSimpleCases(state.cases);
-      saveState();
-      renderCases();
+      const nextName = document.getElementById("iname_" + iid).value.trim();
+      const nextIcon = document.getElementById("iicon_" + iid).value.trim() || "🎁";
+      const nextVal = Math.max(0, Number(document.getElementById("ival_" + iid).value || 0));
+      const nextW = Math.max(0, Number(document.getElementById("iw_" + iid).value || 0));
+      const nextImg = editItemPickedImgs[iid] || "";
+
+      commitCasesMutation(list => {
+        const target = list.find(x => x.id === cid);
+        if (!target || !Array.isArray(target.items)) return list;
+        const item = target.items.find(x => x.id === iid);
+        if (!item) return list;
+        if (nextName) item.name = nextName;
+        item.icon = nextIcon;
+        item.value = nextVal;
+        item.weight = nextW;
+        if (nextImg) item.img = nextImg;
+        return list;
+      });
+
+      delete editItemPickedImgs[iid];
       renderAdminCaseForm();
       await pushCatalogToServer();
-      toast("Подарок обновлён");
+      toast("Изменения подарка сохранены");
     }
 
     async function removeItemEdit(cid, iid) {
       if (!isAdminUser()) return;
-      const c = state.cases.find(x => x.id === cid);
-      if (!c) return;
-      c.items = (c.items || []).filter(x => x.id !== iid);
+      commitCasesMutation(list => {
+        const target = list.find(x => x.id === cid);
+        if (!target || !Array.isArray(target.items)) return list;
+        target.items = target.items.filter(x => x.id !== iid);
+        return list;
+      });
+
       delete editItemPickedImgs[iid];
-      saveSimpleCases(state.cases);
-      saveState();
-      renderCases();
       renderAdminCaseForm();
       await pushCatalogToServer();
-      toast("Подарок удалён");
+      toast("Подарок удалён из кейса");
     }
 
     async function grantBalance() {
@@ -4368,8 +4406,7 @@
     }
 
     applyAdminVisibility();
-    state.cases = loadSimpleCases();
-    pullCloudCasesOnce();
+    state.cases = readCasesFromStorage();
     renderTop();
     renderCases();
     renderInv();
@@ -4381,11 +4418,8 @@
     initTonConnect();
 
     setTimeout(() => {
-      const saved = loadSimpleCases();
-      if (saved.length > 0) {
-        state.cases = saved;
-        renderCases();
-      }
+      state.cases = readCasesFromStorage();
+      renderCases();
     }, 300);
 
     refreshPlayerStateFromServer();
