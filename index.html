@@ -1656,8 +1656,9 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const STATE_API_URL = API_BASE ? `${API_BASE}/api/state` : "";
 
-    const STORE_KEY = "mellstroy_gift_ton_v8";
-    const IDB_NAME = "mellstroy_gift_media_db_v8";
+    const STORE_KEY = "mellstroy_gift_ton_v9";
+    const BACKUP_KEY = "mellstroy_gift_ton_v9_backup";
+    const IDB_NAME = "mellstroy_gift_media_db_v9";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1943,12 +1944,21 @@
       });
     }
 
+    function readStorageJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
     function loadState() {
       const freshUser = detectUser();
+      const parsed = readStorageJson(STORE_KEY) || readStorageJson(BACKUP_KEY);
+      if (!parsed) return initialState();
+
       try {
-        const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return initialState();
-        const parsed = JSON.parse(raw);
         const base = initialState();
         const mergedBalances = {
           [ADMIN_ID]: 100,
@@ -2069,57 +2079,10 @@
     async function syncCatalogAndBalanceFromServer() {
       if (!STATE_API_URL) return;
       try {
+        // Не перезаписываем локальные кейсы, баланс и инвентарь старым ответом сервера при перезагрузке:
+        // локальное состояние является приоритетным источником правды для каталога/баланса/инвентаря.
         if (isAdminUser() && state.pendingCatalogSync) {
           await pushCatalogToServer();
-          renderTop();
-          renderCases();
-          return;
-        }
-
-        const res = await fetch(STATE_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            user_id: Number(state.user.id),
-            player_name: state.user.name || "Игрок"
-          })
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.ok) return;
-
-        const mutatedRecently = (Date.now() - lastMutationTime) < 2500;
-
-        if (typeof data.balance === "number" && !mutatedRecently) {
-          setBalOf(state.user.id, Number(data.balance));
-        }
-        if (Array.isArray(data.inventory) && !mutatedRecently) {
-          state.inventory = data.inventory;
-        }
-        if (data.tonReceiver && !state.pendingCatalogSync && !mutatedRecently) {
-          state.tonReceiver = data.tonReceiver;
-        }
-        if (data.chances && !state.pendingCatalogSync && !mutatedRecently) {
-          state.chances = { ...state.chances, ...data.chances };
-        }
-
-        const serverStamp = Number(data.catalogUpdatedAt || 0);
-        const localStamp = Number(state.catalogUpdatedAt || 0);
-        const hasServerCases = Array.isArray(data.cases) && data.cases.length > 0;
-        const hasLocalCases = Array.isArray(state.cases) && state.cases.length > 0;
-
-        if (hasServerCases && !state.pendingCatalogSync && !mutatedRecently && serverStamp > localStamp) {
-          state.cases = normalizeCasesList(data.cases);
-          state.catalogUpdatedAt = serverStamp;
-        } else if (hasLocalCases && isAdminUser() && (state.pendingCatalogSync || localStamp > serverStamp)) {
-          await pushCatalogToServer();
-        }
-
-        if (data.profile && data.profile.id && !mutatedRecently) {
-          state.playerProfiles[String(data.profile.id)] = {
-            ...ensurePlayerProfile(data.profile.id),
-            ...data.profile
-          };
         }
         saveState();
         renderTop();
@@ -2624,7 +2587,9 @@
           })),
           inventory: (state.inventory || []).map(inv => ({ ...inv, img: "" }))
         };
-        localStorage.setItem(STORE_KEY, JSON.stringify(compactState));
+        const serialized = JSON.stringify(compactState);
+        localStorage.setItem(STORE_KEY, serialized);
+        localStorage.setItem(BACKUP_KEY, serialized);
         return true;
       } catch (e) {
         return false;
