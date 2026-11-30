@@ -1656,9 +1656,9 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const STATE_API_URL = API_BASE ? `${API_BASE}/api/state` : "";
 
-    const STORE_KEY = "mellstroy_gift_ton_v9";
-    const BACKUP_KEY = "mellstroy_gift_ton_v9_backup";
-    const IDB_NAME = "mellstroy_gift_media_db_v9";
+    const STORE_KEY = "mellstroy_gift_ton_v10";
+    const BACKUP_KEY = "mellstroy_gift_ton_v10_backup";
+    const IDB_NAME = "mellstroy_gift_media_db_v10";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1955,7 +1955,12 @@
 
     function loadState() {
       const freshUser = detectUser();
-      const parsed = readStorageJson(STORE_KEY) || readStorageJson(BACKUP_KEY);
+      const p1 = readStorageJson(STORE_KEY);
+      const p2 = readStorageJson(BACKUP_KEY);
+      let parsed = p1 || p2;
+      if (p1 && p2 && Number(p2.catalogUpdatedAt || 0) > Number(p1.catalogUpdatedAt || 0)) {
+        parsed = p2;
+      }
       if (!parsed) return initialState();
 
       try {
@@ -2079,8 +2084,6 @@
     async function syncCatalogAndBalanceFromServer() {
       if (!STATE_API_URL) return;
       try {
-        // Не перезаписываем локальные кейсы, баланс и инвентарь старым ответом сервера при перезагрузке:
-        // локальное состояние является приоритетным источником правды для каталога/баланса/инвентаря.
         if (isAdminUser() && state.pendingCatalogSync) {
           await pushCatalogToServer();
         }
@@ -2102,7 +2105,7 @@
     let addItemPickedImg = "";
     const editItemPickedImgs = {};
 
-    function readGalleryImageAsDataUrl(file, maxSide = 260) {
+    function readGalleryImageAsDataUrl(file, maxSide = 220) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
           return reject(new Error("not_image"));
@@ -2125,7 +2128,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
+            resolve(canvas.toDataURL("image/jpeg", 0.68));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -2592,7 +2595,25 @@
         localStorage.setItem(BACKUP_KEY, serialized);
         return true;
       } catch (e) {
-        return false;
+        try {
+          const fallbackState = {
+            ...state,
+            deposits: (state.deposits || []).slice(0, 15),
+            withdrawals: (state.withdrawals || []).slice(0, 15),
+            inventory: (state.inventory || []).slice(0, 40).map(inv => ({ ...inv, img: "" })),
+            cases: (state.cases || []).map(c => ({
+              ...c,
+              img: "",
+              items: (c.items || []).map(it => ({ ...it, img: "" }))
+            }))
+          };
+          const s2 = JSON.stringify(fallbackState);
+          localStorage.setItem(STORE_KEY, s2);
+          localStorage.setItem(BACKUP_KEY, s2);
+          return true;
+        } catch (_) {
+          return false;
+        }
       }
     }
 
@@ -4013,7 +4034,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        newCasePickedImg = await readGalleryImageAsDataUrl(f, 260);
+        newCasePickedImg = await readGalleryImageAsDataUrl(f, 220);
         document.getElementById("newCaseImgPreview").src = newCasePickedImg;
         document.getElementById("newCaseImgPreviewWrap").style.display = "flex";
       } catch {
@@ -4032,7 +4053,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editCasePickedImg = await readGalleryImageAsDataUrl(f, 260);
+        editCasePickedImg = await readGalleryImageAsDataUrl(f, 220);
         const prev = document.getElementById("editCaseImgPreview");
         if (prev) {
           prev.src = editCasePickedImg;
@@ -4058,7 +4079,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        addItemPickedImg = await readGalleryImageAsDataUrl(f, 260);
+        addItemPickedImg = await readGalleryImageAsDataUrl(f, 220);
         const prev = document.getElementById("addItemImgPreview");
         if (prev) {
           prev.src = addItemPickedImg;
@@ -4073,7 +4094,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 260);
+        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 220);
         const prev = document.getElementById("iprev_" + iid);
         if (prev) {
           prev.src = editItemPickedImgs[iid];
@@ -4349,6 +4370,7 @@
       touchCatalogStamp();
       saveState();
       renderCases();
+      renderAdminCaseForm();
       await pushCatalogToServer();
       toast("Подарок обновлён");
     }
