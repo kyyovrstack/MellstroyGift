@@ -1664,7 +1664,6 @@
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
 
     const HAS_HTTP_ORIGIN = /^https?:\/\//i.test(window.location.origin);
-    // Актуальный адрес туннеля из Termux
     const TUNNEL_BASE = "https://12267d202e7605.app.lhr.life";
     const API_BASE = TUNNEL_BASE ? TUNNEL_BASE.replace(/\/+$/, "") : (HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "");
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
@@ -1674,6 +1673,7 @@
     const STATE_KEY = "mellstroy_gift_state_v14";
     const CASES_KEY = "mellstroy_gift_cases_v14";
     const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v14";
+    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v14";
     const IDB_NAME = "mellstroy_gift_media_db_v14";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
@@ -1796,6 +1796,40 @@
       ];
     }
 
+    const mediaCache = {};
+    let idbInstance = null;
+
+    function hydrateMediaFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(MEDIA_LS_KEY);
+        if (raw) {
+          const obj = JSON.parse(raw);
+          if (obj && typeof obj === "object") {
+            for (const [k, v] of Object.entries(obj)) {
+              if (typeof v === "string" && v.startsWith("data:image")) {
+                mediaCache[k] = v;
+              }
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    function persistMediaToLocalStorage(key, dataUrl) {
+      if (!key || !dataUrl || !dataUrl.startsWith("data:image")) return;
+      try {
+        const raw = localStorage.getItem(MEDIA_LS_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        obj[key] = dataUrl;
+        const serialized = JSON.stringify(obj);
+        if (serialized.length < 1800000) {
+          localStorage.setItem(MEDIA_LS_KEY, serialized);
+        }
+      } catch (_) {}
+    }
+
+    hydrateMediaFromLocalStorage();
+
     function initialState() {
       const user = detectUser();
       const now = Date.now();
@@ -1845,9 +1879,6 @@
       };
     }
 
-    const mediaCache = {};
-    let idbInstance = null;
-
     function openMediaDb() {
       return new Promise((resolve, reject) => {
         if (idbInstance) return resolve(idbInstance);
@@ -1871,6 +1902,7 @@
       if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image")) return "";
       const key = explicitKey || ("img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8));
       mediaCache[key] = dataUrl;
+      persistMediaToLocalStorage(key, dataUrl);
       try {
         const db = await openMediaDb();
         await new Promise((resolve, reject) => {
@@ -1896,7 +1928,10 @@
             const vals = valsReq.result || [];
             for (let i = 0; i < keys.length; i++) {
               const k = String(keys[i]);
-              if (!mediaCache[k]) mediaCache[k] = vals[i];
+              if (vals[i]) {
+                mediaCache[k] = vals[i];
+                persistMediaToLocalStorage(k, vals[i]);
+              }
             }
             resolve();
           };
@@ -1930,6 +1965,7 @@
         if (c && typeof c.img === "string" && c.img.startsWith("data:image")) {
           if (!imgKey) imgKey = "cimg_" + cid;
           mediaCache[imgKey] = c.img;
+          persistMediaToLocalStorage(imgKey, c.img);
           saveMediaToDb(c.img, imgKey);
         }
         const rawItems = Array.isArray(c && c.items) ? c.items : [];
@@ -1939,6 +1975,7 @@
           if (it && typeof it.img === "string" && it.img.startsWith("data:image")) {
             if (!iKey) iKey = "iimg_" + iid;
             mediaCache[iKey] = it.img;
+            persistMediaToLocalStorage(iKey, it.img);
             saveMediaToDb(it.img, iKey);
           }
           return {
@@ -2043,7 +2080,7 @@
 
       const storedCases = readCasesFromStorage();
       const storedRev = Math.max(Number((parsed && parsed.catalogRev) || 0), readCatalogRev());
-      const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null;
+      const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null || storedRev > 0;
       const resolvedCases = storedCases !== null
         ? storedCases
         : (parsed && Array.isArray(parsed.cases) && parsed.cases.length > 0
@@ -2116,6 +2153,28 @@
       writeCasesToStorage(state.cases, state.catalogRev);
     }
 
+    function casesFingerprint(list) {
+      try {
+        return JSON.stringify((list || []).map(c => ({
+          id: c.id,
+          title: c.title,
+          icon: c.icon,
+          imgKey: c.imgKey || "",
+          cost: Number(c.cost || 0),
+          items: (c.items || []).map(it => ({
+            id: it.id,
+            name: it.name,
+            icon: it.icon,
+            imgKey: it.imgKey || "",
+            value: Number(it.value || 0),
+            weight: Number(it.weight || 0)
+          }))
+        })));
+      } catch (_) {
+        return "";
+      }
+    }
+
     async function pushCatalogToServer() {
       persistCasesOnly(Date.now());
       const rev = Number(state.catalogRev);
@@ -2181,11 +2240,13 @@
 
         if (hasServerCases) {
           if (serverRev >= localRev || (!state.catalogCustomized && data.cases.length > 0)) {
-            state.cases = normalizeCasesList(data.cases);
+            const incoming = normalizeCasesList(data.cases);
+            const sameList = casesFingerprint(state.cases) === casesFingerprint(incoming);
+            state.cases = incoming;
             state.catalogCustomized = true;
             state.catalogRev = writeCatalogRev(Math.max(serverRev, localRev, 1));
             writeCasesToStorage(state.cases, state.catalogRev);
-            changed = true;
+            if (!sameList) changed = true;
           } else if (localRev > serverRev && state.catalogCustomized) {
             await pushCatalogToServer();
           }
@@ -2245,7 +2306,7 @@
     let addItemPickedImg = "";
     const editItemPickedImgs = {};
 
-    function readGalleryImageAsDataUrl(file, maxSide = 220) {
+    function readGalleryImageAsDataUrl(file, maxSide = 180) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
           return reject(new Error("not_image"));
@@ -2268,7 +2329,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.68));
+            resolve(canvas.toDataURL("image/jpeg", 0.62));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -2282,7 +2343,7 @@
       const src = getImgSrc(entry);
       if (src) {
         const cls = mode === "spin" ? "item-thumb-img spin-lg" : (mode === "win" ? "item-thumb-img win-xl" : "item-thumb-img");
-        return `<img src="${src}" class="${cls}" alt="" />`;
+        return `<img src="${src}" class="${cls}" loading="eager" decoding="async" alt="" />`;
       }
       const px = mode === "spin" ? 34 : (mode === "win" ? 56 : 30);
       return `<span style="font-size:${px}px; line-height:1;">${entry && entry.icon ? entry.icon : "🎁"}</span>`;
@@ -2914,12 +2975,12 @@
       wrap.innerHTML = state.cases.map(c => {
         const cSrc = getImgSrc(c);
         const heroHtml = cSrc
-          ? `<img src="${cSrc}" class="case-hero-img" alt="" />`
+          ? `<img src="${cSrc}" class="case-hero-img" loading="eager" decoding="async" alt="" />`
           : `<span class="case-hero-icon">${c.icon || "🎁"}</span>`;
 
         const previewIcons = (c.items || []).slice(0, 4).map(it => {
           const itSrc = getImgSrc(it);
-          const inner = itSrc ? `<img src="${itSrc}" alt="" />` : (it.icon || "🎁");
+          const inner = itSrc ? `<img src="${itSrc}" loading="eager" decoding="async" alt="" />` : (it.icon || "🎁");
           return `<span class="case-loot-dot">${inner}</span>`;
         }).join("");
 
@@ -4235,7 +4296,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        newCasePickedImg = await readGalleryImageAsDataUrl(f, 220);
+        newCasePickedImg = await readGalleryImageAsDataUrl(f, 180);
         document.getElementById("newCaseImgPreview").src = newCasePickedImg;
         document.getElementById("newCaseImgPreviewWrap").style.display = "flex";
       } catch {
@@ -4254,7 +4315,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editCasePickedImg = await readGalleryImageAsDataUrl(f, 220);
+        editCasePickedImg = await readGalleryImageAsDataUrl(f, 180);
         const prev = document.getElementById("editCaseImgPreview");
         if (prev) {
           prev.src = editCasePickedImg;
@@ -4280,7 +4341,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        addItemPickedImg = await readGalleryImageAsDataUrl(f, 220);
+        addItemPickedImg = await readGalleryImageAsDataUrl(f, 180);
         const prev = document.getElementById("addItemImgPreview");
         if (prev) {
           prev.src = addItemPickedImg;
@@ -4295,7 +4356,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 220);
+        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 180);
         const prev = document.getElementById("iprev_" + iid);
         if (prev) {
           prev.src = editItemPickedImgs[iid];
@@ -4365,8 +4426,8 @@
       const cost = Math.max(0, Number(document.getElementById("newCaseCost").value || 0));
       if (!title) return toast("Введите название кейса");
 
-      const imgKey = newCasePickedImg ? await saveMediaToDb(newCasePickedImg) : "";
       const newId = "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      const imgKey = newCasePickedImg ? await saveMediaToDb(newCasePickedImg, "cimg_" + newId) : "";
 
       state.cases.push({
         id: newId,
@@ -4494,7 +4555,7 @@
 
       const prevEl = document.getElementById("editCaseImgPreview");
       if (editCasePickedImg) {
-        c.imgKey = await saveMediaToDb(editCasePickedImg);
+        c.imgKey = await saveMediaToDb(editCasePickedImg, "cimg_" + c.id);
         c.img = "";
       } else if (!prevEl || prevEl.style.display === "none" || !prevEl.getAttribute("src")) {
         c.imgKey = "";
@@ -4532,11 +4593,12 @@
       const weight = Math.max(0, Number(document.getElementById("addItW").value || 0));
       if (!name) return toast("Введите название подарка");
 
-      const imgKey = addItemPickedImg ? await saveMediaToDb(addItemPickedImg) : "";
+      const newItemId = "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      const imgKey = addItemPickedImg ? await saveMediaToDb(addItemPickedImg, "iimg_" + newItemId) : "";
 
       if (!Array.isArray(c.items)) c.items = [];
       c.items.push({
-        id: "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        id: newItemId,
         name,
         icon,
         imgKey,
@@ -4563,7 +4625,7 @@
       it.value = Math.max(0, Number(document.getElementById("ival_" + iid).value || 0));
       it.weight = Math.max(0, Number(document.getElementById("iw_" + iid).value || 0));
       if (editItemPickedImgs[iid]) {
-        it.imgKey = await saveMediaToDb(editItemPickedImgs[iid]);
+        it.imgKey = await saveMediaToDb(editItemPickedImgs[iid], "iimg_" + it.id);
         it.img = "";
         delete editItemPickedImgs[iid];
       }
@@ -4625,14 +4687,16 @@
     renderWalletHistory();
     initTonConnect();
 
-    loadAllMediaFromDb().then(async () => {
-      await syncCatalogFromServer();
-      await refreshPlayerStateFromServer();
+    loadAllMediaFromDb().then(() => {
       renderCases();
       renderInv();
       if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
         renderAdmin();
       }
+    });
+
+    syncCatalogFromServer().then(() => {
+      refreshPlayerStateFromServer();
     });
 
     startNewCrashLiveRound();
