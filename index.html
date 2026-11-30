@@ -1670,11 +1670,11 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const GET_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v17";
-    const CASES_KEY = "mellstroy_gift_cases_v17";
-    const DELETED_CASES_KEY = "mellstroy_gift_deleted_cases_v17";
-    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v17";
-    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v17";
+    const STATE_KEY = "mellstroy_gift_state_v18";
+    const CASES_KEY = "mellstroy_gift_cases_v18";
+    const DELETED_CASES_KEY = "mellstroy_gift_deleted_cases_v18";
+    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v18";
+    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v18";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1800,6 +1800,7 @@
     function hydrateMediaFromAllSources() {
       const keysToCheck = [
         MEDIA_LS_KEY,
+        "mellstroy_gift_media_ls_v17",
         "mellstroy_gift_media_ls_v16",
         "mellstroy_gift_media_ls_v15",
         "mellstroy_gift_media_ls_v14",
@@ -1820,26 +1821,45 @@
           }
         } catch (_) {}
       }
+      try {
+        if (window.sessionStorage) {
+          const sRaw = sessionStorage.getItem(MEDIA_LS_KEY);
+          if (sRaw) {
+            const sObj = JSON.parse(sRaw);
+            for (const [imgK, v] of Object.entries(sObj || {})) {
+              if (typeof v === "string" && v.startsWith("data:image")) {
+                mediaCache[imgK] = v;
+              }
+            }
+          }
+        }
+      } catch (_) {}
     }
 
     function persistMediaToLocalStorage(key, dataUrl) {
       if (!key || !dataUrl || !dataUrl.startsWith("data:image")) return;
       mediaCache[key] = dataUrl;
       try {
+        if (window.sessionStorage) {
+          const sRaw = sessionStorage.getItem(MEDIA_LS_KEY);
+          const sObj = sRaw ? JSON.parse(sRaw) : {};
+          sObj[key] = dataUrl;
+          sessionStorage.setItem(MEDIA_LS_KEY, JSON.stringify(sObj));
+        }
+      } catch (_) {}
+      try {
         const raw = localStorage.getItem(MEDIA_LS_KEY);
         const obj = raw ? JSON.parse(raw) : {};
         obj[key] = dataUrl;
         localStorage.setItem(MEDIA_LS_KEY, JSON.stringify(obj));
-      } catch (_) {
-        // Если квота localStorage исчерпана, оставляем картинку в памяти текущего сеанса
-      }
+      } catch (_) {}
     }
 
     hydrateMediaFromAllSources();
 
     function readDeletedCaseIds() {
       const set = new Set();
-      const keys = [DELETED_CASES_KEY, "mellstroy_gift_deleted_cases_v16", "mellstroy_gift_deleted_cases_v15"];
+      const keys = [DELETED_CASES_KEY, "mellstroy_gift_deleted_cases_v17", "mellstroy_gift_deleted_cases_v16", "mellstroy_gift_deleted_cases_v15"];
       for (const k of keys) {
         try {
           const raw = localStorage.getItem(k);
@@ -1852,6 +1872,15 @@
           }
         } catch (_) {}
       }
+      try {
+        if (window.sessionStorage) {
+          const sRaw = sessionStorage.getItem(DELETED_CASES_KEY);
+          if (sRaw) {
+            const arr = JSON.parse(sRaw);
+            if (Array.isArray(arr)) arr.forEach(id => id && set.add(String(id)));
+          }
+        }
+      } catch (_) {}
       try {
         if (typeof window.name === "string" && window.name.includes("MS_DEL:")) {
           const m = window.name.match(/MS_DEL:(\[[^\]]*\])/);
@@ -1868,6 +1897,11 @@
       const arr = Array.from(idSet || []);
       try {
         localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(arr));
+      } catch (_) {}
+      try {
+        if (window.sessionStorage) {
+          sessionStorage.setItem(DELETED_CASES_KEY, JSON.stringify(arr));
+        }
       } catch (_) {}
       try {
         const base = typeof window.name === "string" ? window.name.replace(/\|\|MS_DEL:\[[^\]]*\]/, "") : "";
@@ -2021,20 +2055,32 @@
     }
 
     function readCatalogRev() {
-      const keys = [CATALOG_REV_KEY, "mellstroy_gift_catalog_rev_v16", "mellstroy_gift_catalog_rev_v15", "mellstroy_gift_catalog_rev_v14"];
+      let maxRev = 0;
+      const keys = [CATALOG_REV_KEY, "mellstroy_gift_catalog_rev_v17", "mellstroy_gift_catalog_rev_v16", "mellstroy_gift_catalog_rev_v15", "mellstroy_gift_catalog_rev_v14"];
       for (const k of keys) {
         try {
           const v = Number(localStorage.getItem(k) || 0);
-          if (v > 0) return v;
+          if (v > maxRev) maxRev = v;
         } catch (_) {}
       }
-      return 0;
+      try {
+        if (window.sessionStorage) {
+          const sv = Number(sessionStorage.getItem(CATALOG_REV_KEY) || 0);
+          if (sv > maxRev) maxRev = sv;
+        }
+      } catch (_) {}
+      return maxRev;
     }
 
     function writeCatalogRev(rev) {
       const n = Math.max(1, Number(rev || Date.now()));
       try {
         localStorage.setItem(CATALOG_REV_KEY, String(n));
+      } catch (_) {}
+      try {
+        if (window.sessionStorage) {
+          sessionStorage.setItem(CATALOG_REV_KEY, String(n));
+        }
       } catch (_) {}
       return n;
     }
@@ -2059,9 +2105,25 @@
         const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: lightweight });
         window.name = "MS_CASES:" + payload + delPart;
       } catch (_) {}
+      try {
+        if (window.sessionStorage) {
+          const lightweight = stripInlineImagesFromCases(casesArr);
+          sessionStorage.setItem(CASES_KEY, JSON.stringify({ rev: Number(rev || Date.now()), cases: lightweight }));
+        }
+      } catch (_) {}
     }
 
     function readWindowCasesMirror() {
+      try {
+        if (window.sessionStorage) {
+          const sRaw = sessionStorage.getItem(CASES_KEY);
+          if (sRaw) {
+            const parsed = JSON.parse(sRaw);
+            if (Array.isArray(parsed)) return parsed;
+            if (parsed && Array.isArray(parsed.cases)) return parsed.cases;
+          }
+        }
+      } catch (_) {}
       try {
         if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
           const rawPart = window.name.slice("MS_CASES:".length).split("||MS_DEL:")[0];
@@ -2074,7 +2136,7 @@
     }
 
     function readCasesFromStorage(deletedSet) {
-      const caseKeys = [CASES_KEY, "mellstroy_gift_cases_v16", "mellstroy_gift_cases_v15", "mellstroy_gift_cases_v14", "mellstroy_gift_cases_v13"];
+      const caseKeys = [CASES_KEY, "mellstroy_gift_cases_v17", "mellstroy_gift_cases_v16", "mellstroy_gift_cases_v15", "mellstroy_gift_cases_v14", "mellstroy_gift_cases_v13"];
       for (const k of caseKeys) {
         try {
           const raw = localStorage.getItem(k);
@@ -2113,13 +2175,21 @@
       const deletedSet = readDeletedCaseIds();
 
       let parsed = null;
-      const stateKeys = [STATE_KEY, "mellstroy_gift_state_v16", "mellstroy_gift_state_v15", "mellstroy_gift_state_v14", "mellstroy_gift_state_v13"];
+      const stateKeys = [STATE_KEY, "mellstroy_gift_state_v17", "mellstroy_gift_state_v16", "mellstroy_gift_state_v15", "mellstroy_gift_state_v14", "mellstroy_gift_state_v13"];
       for (const k of stateKeys) {
         try {
           const raw = localStorage.getItem(k);
           if (raw) {
             parsed = JSON.parse(raw);
             break;
+          }
+        } catch (_) {}
+      }
+      if (!parsed) {
+        try {
+          if (window.sessionStorage) {
+            const sRaw = sessionStorage.getItem(STATE_KEY);
+            if (sRaw) parsed = JSON.parse(sRaw);
           }
         } catch (_) {}
       }
@@ -2270,28 +2340,23 @@
         writeDeletedCaseIds(mergedDeleted);
         state.deletedCaseIds = Array.from(mergedDeleted);
 
-        if (data.tonReceiver && serverRev >= localRev) {
-          state.tonReceiver = String(data.tonReceiver).trim() || DEFAULT_TON_RECEIVER;
-        }
-        if (data.chances && typeof data.chances === "object" && serverRev >= localRev) {
-          state.chances = { ...state.chances, ...data.chances };
-        }
-
-        if (Array.isArray(data.cases) && (data.has_custom_cases || serverRev > 0)) {
-          if (serverRev >= localRev) {
-            state.cases = normalizeCasesList(data.cases, mergedDeleted);
-            state.catalogCustomized = true;
-            state.catalogRev = writeCatalogRev(Math.max(serverRev, localRev));
-            writeCasesToStorage(state.cases, state.catalogRev);
-            saveState();
-            renderCases();
-            if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
-              renderAdmin();
-            }
-          } else if (localRev > serverRev) {
-            await pushCatalogToServer();
+        if (serverRev > localRev && Array.isArray(data.cases)) {
+          if (data.tonReceiver) {
+            state.tonReceiver = String(data.tonReceiver).trim() || DEFAULT_TON_RECEIVER;
           }
-        } else if (localRev > 0 && Array.isArray(state.cases)) {
+          if (data.chances && typeof data.chances === "object") {
+            state.chances = { ...state.chances, ...data.chances };
+          }
+          state.cases = normalizeCasesList(data.cases, mergedDeleted);
+          state.catalogCustomized = true;
+          state.catalogRev = writeCatalogRev(serverRev);
+          writeCasesToStorage(state.cases, state.catalogRev);
+          saveState();
+          renderCases();
+          if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
+            renderAdmin();
+          }
+        } else if (localRev > serverRev && state.catalogCustomized) {
           await pushCatalogToServer();
         }
       } catch (_) {}
@@ -2339,7 +2404,7 @@
     let addItemPickedImg = "";
     const editItemPickedImgs = {};
 
-    function readGalleryImageAsDataUrl(file, maxSide = 160) {
+    function readGalleryImageAsDataUrl(file, maxSide = 140) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
           return reject(new Error("not_image"));
@@ -2362,7 +2427,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.58));
+            resolve(canvas.toDataURL("image/jpeg", 0.55));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -2908,17 +2973,22 @@
       const rev = Number(state.catalogRev || readCatalogRev() || 0);
       writeCasesToStorage(cleanCases, rev);
       const lightweightCases = stripInlineImagesFromCases(cleanCases);
+      const compactState = {
+        ...state,
+        catalogRev: rev,
+        deletedCaseIds: Array.from(delSet),
+        cases: lightweightCases,
+        inventory: (state.inventory || []).map(inv => ({
+          ...inv,
+          img: ""
+        }))
+      };
       try {
-        const compactState = {
-          ...state,
-          catalogRev: rev,
-          deletedCaseIds: Array.from(delSet),
-          cases: lightweightCases,
-          inventory: (state.inventory || []).map(inv => ({
-            ...inv,
-            img: ""
-          }))
-        };
+        if (window.sessionStorage) {
+          sessionStorage.setItem(STATE_KEY, JSON.stringify(compactState));
+        }
+      } catch (_) {}
+      try {
         localStorage.setItem(STATE_KEY, JSON.stringify(compactState));
         return true;
       } catch (_) {
@@ -4335,7 +4405,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        newCasePickedImg = await readGalleryImageAsDataUrl(f, 160);
+        newCasePickedImg = await readGalleryImageAsDataUrl(f, 140);
         document.getElementById("newCaseImgPreview").src = newCasePickedImg;
         document.getElementById("newCaseImgPreviewWrap").style.display = "flex";
       } catch {
@@ -4354,7 +4424,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editCasePickedImg = await readGalleryImageAsDataUrl(f, 160);
+        editCasePickedImg = await readGalleryImageAsDataUrl(f, 140);
         const prev = document.getElementById("editCaseImgPreview");
         if (prev) {
           prev.src = editCasePickedImg;
@@ -4380,7 +4450,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        addItemPickedImg = await readGalleryImageAsDataUrl(f, 160);
+        addItemPickedImg = await readGalleryImageAsDataUrl(f, 140);
         const prev = document.getElementById("addItemImgPreview");
         if (prev) {
           prev.src = addItemPickedImg;
@@ -4395,7 +4465,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 160);
+        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 140);
         const prev = document.getElementById("iprev_" + iid);
         if (prev) {
           prev.src = editItemPickedImgs[iid];
@@ -4477,7 +4547,7 @@
         title,
         icon,
         imgKey,
-        img: newCasePickedImg || "",
+        img: "",
         cost,
         items: [
           { id: "it_" + Date.now() + "_1", name: "Базовый приз", icon: "🔹", imgKey: "", img: "", value: Number((cost * 0.5).toFixed(2)), weight: 70 },
@@ -4599,7 +4669,7 @@
       const prevEl = document.getElementById("editCaseImgPreview");
       if (editCasePickedImg) {
         c.imgKey = "cimg_" + c.id;
-        c.img = editCasePickedImg;
+        c.img = "";
         persistMediaToLocalStorage(c.imgKey, editCasePickedImg);
       } else if (!prevEl || prevEl.style.display === "none" || !prevEl.getAttribute("src")) {
         c.imgKey = "";
@@ -4650,7 +4720,7 @@
         name,
         icon,
         imgKey,
-        img: addItemPickedImg || "",
+        img: "",
         value,
         weight
       });
@@ -4674,7 +4744,7 @@
       it.weight = Math.max(0, Number(document.getElementById("iw_" + iid).value || 0));
       if (editItemPickedImgs[iid]) {
         it.imgKey = "iimg_" + it.id;
-        it.img = editItemPickedImgs[iid];
+        it.img = "";
         persistMediaToLocalStorage(it.imgKey, editItemPickedImgs[iid]);
         delete editItemPickedImgs[iid];
       }
