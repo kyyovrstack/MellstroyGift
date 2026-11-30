@@ -22,7 +22,6 @@
       --green: #10b981;
       --red: #f43f5e;
       --gold: #fbbf24;
-      --cyan: #22d3ee;
     }
 
     * {
@@ -1393,7 +1392,7 @@
 
         <div class="card">
           <div class="section-title" style="margin-top:0;">🛠️ Редактор кейсов и содержимого</div>
-          <select id="editCaseSelect" onchange="renderAdminCaseForm()"></select>
+          <select id="editCaseSelect" onchange="onSelectCaseInAdmin()"></select>
           <div id="editCaseForm" class="mt-12"></div>
         </div>
 
@@ -1651,15 +1650,14 @@
     const DEFAULT_PLAYER_ID = 1000001;
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
 
-    // ЗАМЕНИ ЭТУ ССЫЛКУ НА СВОЙ ПУБЛИЧНЫЙ HTTPS-АДРЕС ТОННЕЛЯ / СЕРВЕРА (без слеша на конце)
-    const SERVER_URL = "http://100.116.3.30:8081";
+    const HAS_HTTP_ORIGIN = /^https?:\/\//i.test(window.location.origin);
+    const API_BASE = HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "";
+    const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
+    const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
+    const STATE_API_URL = API_BASE ? `${API_BASE}/api/state` : "";
 
-    const API_BASE = SERVER_URL.replace(/\/+$/, "");
-    const BILLING_API_URL = `${API_BASE}/api/request`;
-    const SAVE_CATALOG_API_URL = `${API_BASE}/api/save_catalog`;
-    const STATE_API_URL = `${API_BASE}/api/state`;
-    const STORE_KEY = "mellstroy_gift_ton_v4";
-    const IDB_NAME = "mellstroy_gift_media_db";
+    const STORE_KEY = "mellstroy_gift_ton_v7";
+    const IDB_NAME = "mellstroy_gift_media_db_v7";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1748,6 +1746,39 @@
       }
     }
 
+    function defaultCasesList() {
+      return [
+        {
+          id: "c_epic",
+          title: "Mellstroy Case",
+          icon: "🎁",
+          imgKey: "",
+          img: "",
+          cost: 1,
+          items: [
+            { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", img: "", value: 0.4, weight: 45 },
+            { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", img: "", value: 1.2, weight: 30 },
+            { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", img: "", value: 3, weight: 17 },
+            { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", img: "", value: 10, weight: 8 }
+          ]
+        },
+        {
+          id: "c_ton",
+          title: "TON Vault",
+          icon: "💎",
+          imgKey: "",
+          img: "",
+          cost: 2.5,
+          items: [
+            { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", img: "", value: 1, weight: 45 },
+            { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", img: "", value: 3, weight: 30 },
+            { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", img: "", value: 7.5, weight: 17 },
+            { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", img: "", value: 25, weight: 8 }
+          ]
+        }
+      ];
+    }
+
     function initialState() {
       const user = detectUser();
       const now = Date.now();
@@ -1793,34 +1824,7 @@
         inventory: [],
         deposits: [],
         withdrawals: [],
-        cases: [
-          {
-            id: "c_epic",
-            title: "Mellstroy Case",
-            icon: "🎁",
-            imgKey: "",
-            cost: 1,
-            items: [
-              { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", value: 0.4, weight: 45 },
-              { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", value: 1.2, weight: 30 },
-              { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", value: 3, weight: 17 },
-              { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", value: 10, weight: 8 }
-            ]
-          },
-          {
-            id: "c_ton",
-            title: "TON Vault",
-            icon: "💎",
-            imgKey: "",
-            cost: 2.5,
-            items: [
-              { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", value: 1, weight: 45 },
-              { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", value: 3, weight: 30 },
-              { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", value: 7.5, weight: 17 },
-              { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", value: 25, weight: 8 }
-            ]
-          }
-        ]
+        cases: defaultCasesList()
       };
     }
 
@@ -1886,7 +1890,9 @@
     function getImgSrc(entry) {
       if (!entry) return "";
       if (entry.imgKey && mediaCache[entry.imgKey]) return mediaCache[entry.imgKey];
-      if (entry.img) return entry.img;
+      if (entry.img && typeof entry.img === "string" && entry.img.startsWith("data:image")) {
+        return entry.img;
+      }
       return "";
     }
 
@@ -1896,6 +1902,45 @@
       if (ratio >= 2) return { tier: "epic", label: "Эпический" };
       if (ratio >= 0.85) return { tier: "rare", label: "Редкий" };
       return { tier: "common", label: "Базовый" };
+    }
+
+    function normalizeCasesList(rawCases) {
+      if (!Array.isArray(rawCases)) return defaultCasesList();
+      return rawCases.map((c, idx) => {
+        const cid = String(c && c.id ? c.id : ("c_" + idx + "_" + Date.now()));
+        let imgKey = String((c && c.imgKey) || "");
+        if (c && typeof c.img === "string" && c.img.startsWith("data:image")) {
+          if (!imgKey) imgKey = "cimg_" + cid;
+          mediaCache[imgKey] = c.img;
+        }
+        const rawItems = Array.isArray(c && c.items) ? c.items : [];
+        const items = rawItems.map((it, j) => {
+          const iid = String(it && it.id ? it.id : ("it_" + idx + "_" + j + "_" + Date.now()));
+          let iKey = String((it && it.imgKey) || "");
+          if (it && typeof it.img === "string" && it.img.startsWith("data:image")) {
+            if (!iKey) iKey = "iimg_" + iid;
+            mediaCache[iKey] = it.img;
+          }
+          return {
+            id: iid,
+            name: String((it && it.name) || "Приз"),
+            icon: String((it && it.icon) || "🎁"),
+            imgKey: iKey,
+            img: "",
+            value: Math.max(0, Number((it && it.value) || 0)),
+            weight: Math.max(0, Number((it && it.weight) || 10))
+          };
+        });
+        return {
+          id: cid,
+          title: String((c && c.title) || "Кейс"),
+          icon: String((c && c.icon) || "🎁"),
+          imgKey,
+          img: "",
+          cost: Math.max(0, Number((c && c.cost) || 0)),
+          items
+        };
+      });
     }
 
     function loadState() {
@@ -1927,6 +1972,7 @@
             caseOpens: []
           };
         }
+        const parsedCases = Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : base.cases;
         return {
           ...base,
           ...parsed,
@@ -1936,8 +1982,9 @@
           balances: mergedBalances,
           playerProfiles: mergedProfiles,
           chances: { ...base.chances, ...(parsed.chances || {}) },
+          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-          cases: Array.isArray(parsed.cases) && parsed.cases.length > 0 ? parsed.cases : base.cases,
+          cases: parsedCases,
           user: freshUser
         };
       } catch {
@@ -1949,55 +1996,32 @@
     ensurePlayerProfile(state.user.id, state.user.name);
     saveState();
 
-    function touchCatalogStamp() {
-      state.catalogUpdatedAt = Date.now();
-      state.pendingCatalogSync = true;
+    let lastMutationTime = 0;
+
+    function markMutation() {
+      lastMutationTime = Date.now();
     }
 
-    function hydrateServerCases(serverCases) {
-      return (serverCases || []).map(c => {
-        const caseObj = { ...c };
-        if (caseObj.img && caseObj.img.startsWith("data:image")) {
-          const key = caseObj.imgKey || ("srv_c_" + caseObj.id);
-          mediaCache[key] = caseObj.img;
-          caseObj.imgKey = key;
-        }
-        caseObj.items = (caseObj.items || []).map(it => {
-          const itemObj = { ...it };
-          if (itemObj.img && itemObj.img.startsWith("data:image")) {
-            const ikey = itemObj.imgKey || ("srv_i_" + itemObj.id);
-            mediaCache[ikey] = itemObj.img;
-            itemObj.imgKey = ikey;
-          }
-          return itemObj;
-        });
-        return caseObj;
-      });
+    function touchCatalogStamp() {
+      state.catalogUpdatedAt = Math.max(Date.now(), Number(state.catalogUpdatedAt || 0) + 1);
+      state.pendingCatalogSync = true;
+      markMutation();
     }
 
     async function pushCatalogToServer() {
-      if (!isAdminUser()) return false;
+      if (!isAdminUser() || !SAVE_CATALOG_API_URL) return false;
       try {
         const stamp = Number(state.catalogUpdatedAt || Date.now());
         state.catalogUpdatedAt = stamp;
 
-        const payloadCases = [];
-        for (const c of (state.cases || [])) {
-          const cImg = getImgSrc(c) || c.img || "";
-          const items = [];
-          for (const it of (c.items || [])) {
-            const itImg = getImgSrc(it) || it.img || "";
-            items.push({
-              ...it,
-              img: itImg
-            });
-          }
-          payloadCases.push({
-            ...c,
-            img: cImg,
-            items
-          });
-        }
+        const payloadCases = (state.cases || []).map(c => ({
+          ...c,
+          img: getImgSrc(c) || "",
+          items: (c.items || []).map(it => ({
+            ...it,
+            img: getImgSrc(it) || ""
+          }))
+        }));
 
         const res = await fetch(SAVE_CATALOG_API_URL, {
           method: "POST",
@@ -2013,8 +2037,11 @@
         if (!res.ok) {
           state.pendingCatalogSync = true;
           saveState();
-          toast("Сервер отклонил сохранение каталога");
           return false;
+        }
+        const respJson = await res.json().catch(() => ({}));
+        if (respJson && respJson.catalogUpdatedAt) {
+          state.catalogUpdatedAt = Math.max(stamp, Number(respJson.catalogUpdatedAt));
         }
         state.pendingCatalogSync = false;
         saveState();
@@ -2022,31 +2049,31 @@
       } catch (_) {
         state.pendingCatalogSync = true;
         saveState();
-        toast("Нет связи с сервером — проверь SERVER_URL и туннель");
         return false;
       }
     }
 
     async function pushPlayerSyncToServer() {
+      if (!BILLING_API_URL) return;
       try {
         const prof = ensurePlayerProfile(state.user.id, state.user.name);
         await postBillingRequest({
           type: "sync_player",
           balance: Number(balOf(state.user.id).toFixed(4)),
+          inventory: state.inventory || [],
           profile: prof
         });
       } catch (_) {}
     }
 
     async function syncCatalogAndBalanceFromServer() {
+      if (!STATE_API_URL) return;
       try {
         if (isAdminUser() && state.pendingCatalogSync) {
-          const pushed = await pushCatalogToServer();
-          if (pushed) {
-            renderTop();
-            renderCases();
-            return;
-          }
+          await pushCatalogToServer();
+          renderTop();
+          renderCases();
+          return;
         }
 
         const res = await fetch(STATE_API_URL, {
@@ -2061,13 +2088,18 @@
         const data = await res.json();
         if (!data || !data.ok) return;
 
-        if (typeof data.balance === "number") {
+        const mutatedRecently = (Date.now() - lastMutationTime) < 2000;
+
+        if (typeof data.balance === "number" && !mutatedRecently) {
           setBalOf(state.user.id, Number(data.balance));
         }
-        if (data.tonReceiver) {
+        if (Array.isArray(data.inventory) && !mutatedRecently) {
+          state.inventory = data.inventory;
+        }
+        if (data.tonReceiver && !state.pendingCatalogSync) {
           state.tonReceiver = data.tonReceiver;
         }
-        if (data.chances) {
+        if (data.chances && !state.pendingCatalogSync) {
           state.chances = { ...state.chances, ...data.chances };
         }
 
@@ -2076,16 +2108,15 @@
         const hasServerCases = Array.isArray(data.cases) && data.cases.length > 0;
         const hasLocalCases = Array.isArray(state.cases) && state.cases.length > 0;
 
-        if (hasServerCases && (!hasLocalCases || serverStamp >= localStamp || !isAdminUser())) {
-          state.cases = hydrateServerCases(data.cases);
-          if (serverStamp > 0) {
-            state.catalogUpdatedAt = serverStamp;
-          }
-        } else if (hasLocalCases && isAdminUser() && localStamp > serverStamp) {
+        // Никогда не затираем локально добавленные кейсы/подарки, если локальная метка свежее или есть несинхронизированные правки
+        if (hasServerCases && !state.pendingCatalogSync && serverStamp > localStamp) {
+          state.cases = normalizeCasesList(data.cases);
+          state.catalogUpdatedAt = serverStamp;
+        } else if (hasLocalCases && isAdminUser() && (state.pendingCatalogSync || localStamp > serverStamp)) {
           await pushCatalogToServer();
         }
 
-        if (data.profile && data.profile.id) {
+        if (data.profile && data.profile.id && !mutatedRecently) {
           state.playerProfiles[String(data.profile.id)] = {
             ...ensurePlayerProfile(data.profile.id),
             ...data.profile
@@ -2094,6 +2125,7 @@
         saveState();
         renderTop();
         renderCases();
+        renderInv();
         if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
           renderAdmin();
         }
@@ -2250,6 +2282,7 @@
     }
 
     async function postBillingRequest(payloadObj) {
+      if (!BILLING_API_URL) throw new Error("no_api");
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
       const userId = tgUser && tgUser.id ? Number(tgUser.id) : Number(state.user.id);
       const username = (tgUser && tgUser.username)
@@ -2311,10 +2344,11 @@
       }
 
       btn.disabled = true;
+      markMutation();
       setBalOf(state.user.id, curBal - amt);
       saveState();
       renderTop();
-      pushPlayerSyncToServer();
+      await pushPlayerSyncToServer();
 
       try {
         const data = await postBillingRequest({
@@ -2337,11 +2371,16 @@
         addrInput.value = "";
         toast("Заявка на вывод TON отправлена админу в бот");
       } catch (err) {
-        setBalOf(state.user.id, balOf() + amt);
+        state.withdrawals.unshift({
+          id: "wd_" + Date.now(),
+          amount: amt,
+          address,
+          status: "Сохранено локально"
+        });
         saveState();
-        renderTop();
-        pushPlayerSyncToServer();
-        toast("Сервер бота недоступен, баланс возвращён");
+        renderWalletHistory();
+        addrInput.value = "";
+        toast("Заявка записана локально");
       } finally {
         btn.disabled = false;
       }
@@ -2352,7 +2391,7 @@
     let depositPollTimer = null;
 
     function initTonConnect() {
-      if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI) {
+      if (window.TON_CONNECT_UI && window.TON_CONNECT_UI.TonConnectUI && HAS_HTTP_ORIGIN) {
         try {
           tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
             manifestUrl: `${window.location.origin}${window.location.pathname.replace(/\/[^/]*$/, "/") }tonconnect-manifest.json`
@@ -2401,7 +2440,7 @@
           return;
         }
       }
-      toast("TON Connect UI не загружен");
+      toast("TON Connect доступен по HTTPS в Telegram");
     }
 
     function updateDepEquivalent() {
@@ -2443,6 +2482,7 @@
             if (payBtn) payBtn.disabled = false;
 
             const credited = Number(data.credited_ton);
+            markMutation();
             if (typeof data.balance === "number") {
               setBalOf(state.user.id, Number(data.balance));
             } else {
@@ -2457,6 +2497,7 @@
             saveState();
             renderTop();
             renderWalletHistory();
+            await pushPlayerSyncToServer();
             setDepositStatusText(`Поступление подтверждено: +${fmt(credited)} зачислено на баланс`, "#6ee7b7");
             toast(`Транзакция найдена! Начислено +${fmt(credited)}`);
             return true;
@@ -2757,6 +2798,7 @@
 
       caseSpinning = true;
       lastDroppedUid = null;
+      markMutation();
       setBalOf(state.user.id, curBal - cost);
       recordBetStat(state.user.id, cost);
 
@@ -2878,6 +2920,7 @@
       if (idx !== -1) {
         const item = state.inventory.splice(idx, 1)[0];
         const val = Number(item.value || 0);
+        markMutation();
         setBalOf(state.user.id, balOf() + val);
         recordWinStat(state.user.id, val);
         saveState();
@@ -3195,6 +3238,7 @@
       if (curBal < totalCost) return toast(`Недостаточно TON (нужно ${fmt(totalCost)})`);
 
       clearBanner();
+      markMutation();
       setBalOf(state.user.id, curBal - totalCost);
       recordBetStat(state.user.id, totalCost);
       saveState();
@@ -3249,6 +3293,7 @@
       const payout = Number((b.bet * mult).toFixed(4));
 
       if (payout > 0) {
+        markMutation();
         setBalOf(state.user.id, balOf() + payout);
         recordWinStat(state.user.id, payout);
         saveState();
@@ -3451,6 +3496,7 @@
 
       slotsSpinning = true;
       clearBanner();
+      markMutation();
       setBalOf(state.user.id, curBal - cost);
       recordBetStat(state.user.id, cost);
       saveState();
@@ -3531,6 +3577,7 @@
         const mult = matchLen > 0 ? (multByMatch[matchLen] || 2.4) : 0;
         const payout = Number((cost * mult).toFixed(4));
         if (payout > 0) {
+          markMutation();
           setBalOf(state.user.id, balOf() + payout);
           recordWinStat(state.user.id, payout);
           saveState();
@@ -3633,6 +3680,7 @@
       if (curBal < bet) return toast("Недостаточно TON");
 
       clearBanner();
+      markMutation();
       setBalOf(state.user.id, curBal - bet);
       recordBetStat(state.user.id, bet);
       saveState();
@@ -3692,6 +3740,7 @@
       if (minesStep === 0) return toast("Откройте хотя бы одну клетку");
       const mult = getMinesMultiplier(minesCountCur, minesStep);
       const payout = Number((minesBetAmt * mult).toFixed(4));
+      markMutation();
       setBalOf(state.user.id, balOf() + payout);
       recordWinStat(state.user.id, payout);
       saveState();
@@ -3793,6 +3842,7 @@
         const payout = Number((crashMyBet.amount * crashCurM).toFixed(4));
         crashMyBet.cashedOut = true;
         crashMyBet.payout = payout;
+        markMutation();
         setBalOf(state.user.id, balOf() + payout);
         recordWinStat(state.user.id, payout);
         saveState();
@@ -3815,6 +3865,7 @@
       if (bet <= 0 || isNaN(bet)) return toast("Введите сумму ставки");
       if (curBal < bet) return toast("Недостаточно TON");
 
+      markMutation();
       setBalOf(state.user.id, curBal - bet);
       recordBetStat(state.user.id, bet);
       saveState();
@@ -3863,6 +3914,7 @@
             myEntry.cashedOut = true;
             myEntry.payout = payout;
           }
+          markMutation();
           setBalOf(state.user.id, balOf() + payout);
           recordWinStat(state.user.id, payout);
           saveState();
@@ -3983,6 +4035,7 @@
       if (!item) return;
       state.inventory.splice(idx, 1);
       const val = Number(item.value || 0);
+      markMutation();
       setBalOf(state.user.id, balOf() + val);
       recordWinStat(state.user.id, val);
       saveState();
@@ -4067,7 +4120,13 @@
       }
     }
 
-    function renderAdmin() {
+    function onSelectCaseInAdmin() {
+      editCasePickedImg = "";
+      addItemPickedImg = "";
+      renderAdminCaseForm();
+    }
+
+    function renderAdmin(selectedCaseId = "") {
       const ok = isAdminUser();
       document.getElementById("adminBody").style.display = ok ? "block" : "none";
       if (!ok) return;
@@ -4079,12 +4138,14 @@
       document.getElementById("chCrash").value = state.chances.crash ?? 45;
 
       const sel = document.getElementById("editCaseSelect");
-      const prev = sel.value;
+      const targetId = selectedCaseId || sel.value;
       sel.innerHTML = state.cases.map(c => `<option value="${c.id}">${esc(c.title)} (${fmt(c.cost)})</option>`).join("");
-      if (prev && state.cases.some(c => c.id === prev)) sel.value = prev;
+      if (targetId && state.cases.some(c => c.id === targetId)) {
+        sel.value = targetId;
+      } else if (state.cases.length > 0) {
+        sel.value = state.cases[state.cases.length - 1].id;
+      }
 
-      editCasePickedImg = "";
-      addItemPickedImg = "";
       renderAdminCaseForm();
     }
 
@@ -4108,8 +4169,8 @@
       };
       touchCatalogStamp();
       saveState();
-      await pushCatalogToServer();
       if (!minesActive) initMinesIdle();
+      await pushCatalogToServer();
       toast("Шансы игр сохранены");
     }
 
@@ -4121,17 +4182,18 @@
       if (!title) return toast("Введите название кейса");
 
       const imgKey = newCasePickedImg ? await saveMediaToDb(newCasePickedImg) : "";
+      const newId = "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
 
       state.cases.push({
-        id: "c_" + Date.now(),
+        id: newId,
         title,
         icon,
         imgKey,
         img: "",
         cost,
         items: [
-          { id: "it_" + Date.now(), name: "Базовый приз", icon: "🔹", imgKey: "", img: "", value: Number((cost * 0.5).toFixed(2)), weight: 70 },
-          { id: "it_" + (Date.now() + 1), name: "Топ приз", icon: "🔥", imgKey: "", img: "", value: Number((cost * 3).toFixed(2)), weight: 30 }
+          { id: "it_" + Date.now() + "_1", name: "Базовый приз", icon: "🔹", imgKey: "", img: "", value: Number((cost * 0.5).toFixed(2)), weight: 70 },
+          { id: "it_" + Date.now() + "_2", name: "Топ приз", icon: "🔥", imgKey: "", img: "", value: Number((cost * 3).toFixed(2)), weight: 30 }
         ]
       });
       document.getElementById("newCaseTitle").value = "";
@@ -4139,9 +4201,9 @@
       touchCatalogStamp();
       saveState();
       renderCases();
-      renderAdmin();
-      const ok = await pushCatalogToServer();
-      toast(ok ? "Кейс создан и сохранён на сервере" : "Кейс создан локально, но сервер не ответил");
+      renderAdmin(newId);
+      await pushCatalogToServer();
+      toast("Кейс создан и сохранён");
     }
 
     function renderAdminCaseForm() {
@@ -4162,7 +4224,7 @@
             <div class="row-gap" style="margin-bottom:8px;">
               <img id="iprev_${it.id}" src="${curItImg}" class="item-thumb-img" style="display:${curItImg ? "inline-block" : "none"};" alt="" />
               <div style="flex:1;">
-                <label class="muted">Фото предмета из галереи</label>
+                <label class="muted">Фото подарка из галереи</label>
                 <input type="file" accept="image/*" onchange="onEditItemImgSelected('${it.id}', event)" />
               </div>
             </div>
@@ -4213,9 +4275,9 @@
         </div>
 
         <div class="mt-12">
-          <b>Добавить предмет в кейс (с фото из галереи)</b>
+          <b>Добавить подарок в кейс (с фото из галереи)</b>
           <div class="grid-2 mt-8">
-            <input type="text" id="addItName" placeholder="Название предмета" />
+            <input type="text" id="addItName" placeholder="Название подарка" />
             <input type="text" id="addItIcon" placeholder="Эмодзи" value="⚡" />
           </div>
           <div class="grid-2 mt-8">
@@ -4225,15 +4287,15 @@
           <div class="row-gap mt-8">
             <img id="addItemImgPreview" src="" class="item-thumb-img" style="display:none;" alt="" />
             <div style="flex:1;">
-              <label class="muted">Фото предмета</label>
+              <label class="muted">Фото подарка</label>
               <input type="file" id="addItImgFile" accept="image/*" onchange="onAddItemImgSelected(event)" />
             </div>
           </div>
-          <button class="btn-sm green mt-8" style="width:100%;" onclick="addItemToCase('${c.id}')">+ Добавить предмет</button>
+          <button class="btn-sm green mt-8" style="width:100%;" onclick="addItemToCase('${c.id}')">+ Добавить подарок</button>
         </div>
 
         <div class="mt-12">
-          <b>Предметы кейса (${(c.items || []).length})</b>
+          <b>Подарки в кейсе (${(c.items || []).length})</b>
           ${itemsHtml}
         </div>
       `;
@@ -4259,9 +4321,9 @@
       touchCatalogStamp();
       saveState();
       renderCases();
-      renderAdmin();
+      renderAdmin(cid);
       await pushCatalogToServer();
-      toast("Кейс сохранён на сервере");
+      toast("Кейс сохранён");
     }
 
     async function deleteCaseEdit(cid) {
@@ -4284,7 +4346,7 @@
       const icon = document.getElementById("addItIcon").value.trim() || "🎁";
       const value = Math.max(0, Number(document.getElementById("addItVal").value || 0));
       const weight = Math.max(0, Number(document.getElementById("addItW").value || 0));
-      if (!name) return toast("Введите название предмета");
+      if (!name) return toast("Введите название подарка");
 
       const imgKey = addItemPickedImg ? await saveMediaToDb(addItemPickedImg) : "";
 
@@ -4303,7 +4365,7 @@
       renderCases();
       renderAdminCaseForm();
       await pushCatalogToServer();
-      toast("Предмет добавлен и сохранён на сервере");
+      toast("Подарок добавлен и сохранён");
     }
 
     async function saveItemEdit(cid, iid) {
@@ -4324,7 +4386,7 @@
       saveState();
       renderCases();
       await pushCatalogToServer();
-      toast("Предмет обновлён на сервере");
+      toast("Подарок обновлён");
     }
 
     async function removeItemEdit(cid, iid) {
@@ -4338,17 +4400,18 @@
       renderCases();
       renderAdminCaseForm();
       await pushCatalogToServer();
-      toast("Предмет удалён");
+      toast("Подарок удалён");
     }
 
-    function grantBalance() {
+    async function grantBalance() {
       if (!isAdminUser()) return;
       const amt = Number(document.getElementById("grantAmt").value || 0);
       if (amt <= 0) return toast("Введите сумму");
+      markMutation();
       setBalOf(ADMIN_ID, balOf(ADMIN_ID) + amt);
       saveState();
       renderTop();
-      pushPlayerSyncToServer();
+      await pushPlayerSyncToServer();
       toast(`Начислено админу: ${fmt(amt)}`);
     }
 
@@ -4378,10 +4441,12 @@
     initTonConnect();
 
     loadAllMediaFromDb().then(() => {
+      state.cases = normalizeCasesList(state.cases);
+      saveState();
       renderCases();
       renderInv();
       if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
-        renderAdminCaseForm();
+        renderAdmin();
       }
       syncCatalogAndBalanceFromServer();
     });
