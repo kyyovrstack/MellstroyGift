@@ -1656,8 +1656,8 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const STATE_API_URL = API_BASE ? `${API_BASE}/api/state` : "";
 
-    const STORE_KEY = "mellstroy_gift_ton_v7";
-    const IDB_NAME = "mellstroy_gift_media_db_v7";
+    const STORE_KEY = "mellstroy_gift_ton_v8";
+    const IDB_NAME = "mellstroy_gift_media_db_v8";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -2088,7 +2088,7 @@
         const data = await res.json();
         if (!data || !data.ok) return;
 
-        const mutatedRecently = (Date.now() - lastMutationTime) < 2000;
+        const mutatedRecently = (Date.now() - lastMutationTime) < 2500;
 
         if (typeof data.balance === "number" && !mutatedRecently) {
           setBalOf(state.user.id, Number(data.balance));
@@ -2096,10 +2096,10 @@
         if (Array.isArray(data.inventory) && !mutatedRecently) {
           state.inventory = data.inventory;
         }
-        if (data.tonReceiver && !state.pendingCatalogSync) {
+        if (data.tonReceiver && !state.pendingCatalogSync && !mutatedRecently) {
           state.tonReceiver = data.tonReceiver;
         }
-        if (data.chances && !state.pendingCatalogSync) {
+        if (data.chances && !state.pendingCatalogSync && !mutatedRecently) {
           state.chances = { ...state.chances, ...data.chances };
         }
 
@@ -2108,8 +2108,7 @@
         const hasServerCases = Array.isArray(data.cases) && data.cases.length > 0;
         const hasLocalCases = Array.isArray(state.cases) && state.cases.length > 0;
 
-        // Никогда не затираем локально добавленные кейсы/подарки, если локальная метка свежее или есть несинхронизированные правки
-        if (hasServerCases && !state.pendingCatalogSync && serverStamp > localStamp) {
+        if (hasServerCases && !state.pendingCatalogSync && !mutatedRecently && serverStamp > localStamp) {
           state.cases = normalizeCasesList(data.cases);
           state.catalogUpdatedAt = serverStamp;
         } else if (hasLocalCases && isAdminUser() && (state.pendingCatalogSync || localStamp > serverStamp)) {
