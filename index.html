@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -1670,11 +1671,11 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const CATALOG_API_URL = API_BASE ? `${API_BASE}/api/get_catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v15";
-    const CASES_KEY = "mellstroy_gift_cases_v15";
-    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v15";
-    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v15";
-    const IDB_NAME = "mellstroy_gift_media_db_v15";
+    const STATE_KEY = "mellstroy_gift_state_v16";
+    const CASES_KEY = "mellstroy_gift_cases_v16";
+    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v16";
+    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v16";
+    const IDB_NAME = "mellstroy_gift_media_db_v16";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1764,36 +1765,7 @@
     }
 
     function defaultCasesList() {
-      return [
-        {
-          id: "c_epic",
-          title: "Mellstroy Case",
-          icon: "🎁",
-          imgKey: "",
-          img: "",
-          cost: 1,
-          items: [
-            { id: "i_1", name: "Pepe Heart", icon: "🐸", imgKey: "", img: "", value: 0.4, weight: 45 },
-            { id: "i_2", name: "Rocket Pass", icon: "🚀", imgKey: "", img: "", value: 1.2, weight: 30 },
-            { id: "i_3", name: "Diamond Core", icon: "💎", imgKey: "", img: "", value: 3, weight: 17 },
-            { id: "i_4", name: "Royal Crown", icon: "👑", imgKey: "", img: "", value: 10, weight: 8 }
-          ]
-        },
-        {
-          id: "c_ton",
-          title: "TON Vault",
-          icon: "💎",
-          imgKey: "",
-          img: "",
-          cost: 2.5,
-          items: [
-            { id: "i_5", name: "TON Shard", icon: "🔹", imgKey: "", img: "", value: 1, weight: 45 },
-            { id: "i_6", name: "Neon Lollipop", icon: "🍭", imgKey: "", img: "", value: 3, weight: 30 },
-            { id: "i_7", name: "Turbo Core", icon: "⚡", imgKey: "", img: "", value: 7.5, weight: 17 },
-            { id: "i_8", name: "Grand Trophy", icon: "🏆", imgKey: "", img: "", value: 25, weight: 8 }
-          ]
-        }
-      ];
+      return [];
     }
 
     const mediaCache = {};
@@ -1822,7 +1794,7 @@
         const obj = raw ? JSON.parse(raw) : {};
         obj[key] = dataUrl;
         const serialized = JSON.stringify(obj);
-        if (serialized.length < 2500000) {
+        if (serialized.length < 3500000) {
           localStorage.setItem(MEDIA_LS_KEY, serialized);
         }
       } catch (_) {}
@@ -1834,7 +1806,7 @@
       const user = detectUser();
       const now = Date.now();
       return {
-        catalogCustomized: false,
+        catalogCustomized: true,
         catalogRev: 0,
         tonReceiver: DEFAULT_TON_RECEIVER,
         user,
@@ -1875,7 +1847,7 @@
         inventory: [],
         deposits: [],
         withdrawals: [],
-        cases: defaultCasesList()
+        cases: []
       };
     }
 
@@ -2038,7 +2010,7 @@
     function writeWindowCasesMirror(casesArr, rev = 0) {
       try {
         const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: casesArr });
-        if (payload.length < 2500000) {
+        if (payload.length < 3500000) {
           window.name = "MS_CASES:" + payload;
         }
       } catch (_) {}
@@ -2080,12 +2052,9 @@
 
       const storedCases = readCasesFromStorage();
       const storedRev = Math.max(Number((parsed && parsed.catalogRev) || 0), readCatalogRev());
-      const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null || storedRev > 0;
       const resolvedCases = storedCases !== null
         ? storedCases
-        : (parsed && Array.isArray(parsed.cases)
-            ? normalizeCasesList(parsed.cases)
-            : (hasCustomFlag ? [] : base.cases));
+        : (parsed && Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : []);
 
       if (!parsed) {
         return {
@@ -2093,7 +2062,7 @@
           user: freshUser,
           cases: resolvedCases,
           catalogRev: storedRev,
-          catalogCustomized: hasCustomFlag
+          catalogCustomized: true
         };
       }
 
@@ -2124,7 +2093,7 @@
       return {
         ...base,
         ...parsed,
-        catalogCustomized: hasCustomFlag,
+        catalogCustomized: true,
         catalogRev: storedRev,
         tonReceiver: (parsed.tonReceiver && String(parsed.tonReceiver).trim())
           ? String(parsed.tonReceiver).trim()
@@ -2238,7 +2207,7 @@
         const localRev = Number(state.catalogRev || readCatalogRev() || 0);
         const hasServerCases = Boolean(data.has_custom_cases || serverRev > 0) && Array.isArray(data.cases);
 
-        if (state.catalogCustomized && localRev > 0) {
+        if (localRev > 0) {
           if (hasServerCases && serverRev > localRev) {
             const incoming = normalizeCasesList(data.cases);
             const sameList = casesFingerprint(state.cases) === casesFingerprint(incoming);
@@ -2875,11 +2844,13 @@
     function saveState() {
       const cleanCases = normalizeCasesList(state.cases);
       state.cases = cleanCases;
+      state.catalogCustomized = true;
       const rev = Number(state.catalogRev || readCatalogRev() || 0);
       writeCasesToStorage(cleanCases, rev);
       try {
         const compactState = {
           ...state,
+          catalogCustomized: true,
           catalogRev: rev,
           cases: cleanCases.map(c => ({
             ...c,
@@ -2974,7 +2945,7 @@
     function renderCases() {
       const wrap = document.getElementById("casesList");
       if (!state.cases.length) {
-        wrap.innerHTML = `<div class="card muted" style="grid-column:1/-1;">Кейсов пока нет.</div>`;
+        wrap.innerHTML = `<div class="card muted" style="grid-column:1/-1;">Кейсов пока нет. Добавьте их в разделе «Админ».</div>`;
         return;
       }
       wrap.innerHTML = state.cases.map(c => {
@@ -4441,10 +4412,7 @@
         imgKey,
         img: "",
         cost,
-        items: [
-          { id: "it_" + Date.now() + "_1", name: "Базовый приз", icon: "🔹", imgKey: "", img: "", value: Number((cost * 0.5).toFixed(2)), weight: 70 },
-          { id: "it_" + Date.now() + "_2", name: "Топ приз", icon: "🔥", imgKey: "", img: "", value: Number((cost * 3).toFixed(2)), weight: 30 }
-        ]
+        items: []
       });
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
@@ -4461,7 +4429,7 @@
       const c = state.cases.find(x => x.id === cid);
       const form = document.getElementById("editCaseForm");
       if (!c) {
-        form.innerHTML = `<div class="muted">Нет выбранного кейса</div>`;
+        form.innerHTML = `<div class="muted">Нет созданных кейсов. Создайте кейс выше.</div>`;
         return;
       }
 
