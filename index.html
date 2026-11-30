@@ -1668,12 +1668,13 @@
     const API_BASE = TUNNEL_BASE ? TUNNEL_BASE.replace(/\/+$/, "") : (HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "");
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
+    const GET_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v16";
-    const CASES_KEY = "mellstroy_gift_cases_v16";
-    const DELETED_CASES_KEY = "mellstroy_gift_deleted_cases_v16";
-    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v16";
-    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v16";
+    const STATE_KEY = "mellstroy_gift_state_v17";
+    const CASES_KEY = "mellstroy_gift_cases_v17";
+    const DELETED_CASES_KEY = "mellstroy_gift_deleted_cases_v17";
+    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v17";
+    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v17";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1799,6 +1800,7 @@
     function hydrateMediaFromAllSources() {
       const keysToCheck = [
         MEDIA_LS_KEY,
+        "mellstroy_gift_media_ls_v16",
         "mellstroy_gift_media_ls_v15",
         "mellstroy_gift_media_ls_v14",
         "mellstroy_gift_media_ls_v13",
@@ -1828,14 +1830,16 @@
         const obj = raw ? JSON.parse(raw) : {};
         obj[key] = dataUrl;
         localStorage.setItem(MEDIA_LS_KEY, JSON.stringify(obj));
-      } catch (_) {}
+      } catch (_) {
+        // Если квота localStorage исчерпана, оставляем картинку в памяти текущего сеанса
+      }
     }
 
     hydrateMediaFromAllSources();
 
     function readDeletedCaseIds() {
       const set = new Set();
-      const keys = [DELETED_CASES_KEY, "mellstroy_gift_deleted_cases_v15"];
+      const keys = [DELETED_CASES_KEY, "mellstroy_gift_deleted_cases_v16", "mellstroy_gift_deleted_cases_v15"];
       for (const k of keys) {
         try {
           const raw = localStorage.getItem(k);
@@ -2017,7 +2021,7 @@
     }
 
     function readCatalogRev() {
-      const keys = [CATALOG_REV_KEY, "mellstroy_gift_catalog_rev_v15", "mellstroy_gift_catalog_rev_v14"];
+      const keys = [CATALOG_REV_KEY, "mellstroy_gift_catalog_rev_v16", "mellstroy_gift_catalog_rev_v15", "mellstroy_gift_catalog_rev_v14"];
       for (const k of keys) {
         try {
           const v = Number(localStorage.getItem(k) || 0);
@@ -2035,12 +2039,24 @@
       return n;
     }
 
+    function stripInlineImagesFromCases(casesArr) {
+      return (casesArr || []).map(c => ({
+        ...c,
+        img: "",
+        items: (c.items || []).map(it => ({
+          ...it,
+          img: ""
+        }))
+      }));
+    }
+
     function writeWindowCasesMirror(casesArr, rev = 0) {
       try {
         const delPart = typeof window.name === "string" && window.name.includes("||MS_DEL:")
           ? window.name.slice(window.name.indexOf("||MS_DEL:"))
           : "";
-        const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: casesArr });
+        const lightweight = stripInlineImagesFromCases(casesArr);
+        const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: lightweight });
         window.name = "MS_CASES:" + payload + delPart;
       } catch (_) {}
     }
@@ -2058,7 +2074,7 @@
     }
 
     function readCasesFromStorage(deletedSet) {
-      const caseKeys = [CASES_KEY, "mellstroy_gift_cases_v15", "mellstroy_gift_cases_v14", "mellstroy_gift_cases_v13"];
+      const caseKeys = [CASES_KEY, "mellstroy_gift_cases_v16", "mellstroy_gift_cases_v15", "mellstroy_gift_cases_v14", "mellstroy_gift_cases_v13"];
       for (const k of caseKeys) {
         try {
           const raw = localStorage.getItem(k);
@@ -2082,8 +2098,9 @@
       const clean = normalizeCasesList(casesArr, delSet);
       const nextRev = writeCatalogRev(rev || Date.now());
       writeWindowCasesMirror(clean, nextRev);
+      const lightweight = stripInlineImagesFromCases(clean);
       try {
-        localStorage.setItem(CASES_KEY, JSON.stringify(clean));
+        localStorage.setItem(CASES_KEY, JSON.stringify(lightweight));
         return true;
       } catch (_) {
         return false;
@@ -2096,7 +2113,7 @@
       const deletedSet = readDeletedCaseIds();
 
       let parsed = null;
-      const stateKeys = [STATE_KEY, "mellstroy_gift_state_v15", "mellstroy_gift_state_v14", "mellstroy_gift_state_v13"];
+      const stateKeys = [STATE_KEY, "mellstroy_gift_state_v16", "mellstroy_gift_state_v15", "mellstroy_gift_state_v14", "mellstroy_gift_state_v13"];
       for (const k of stateKeys) {
         try {
           const raw = localStorage.getItem(k);
@@ -2232,6 +2249,54 @@
       }
     }
 
+    async function syncCatalogFromServer() {
+      if (!GET_CATALOG_API_URL) return;
+      try {
+        const res = await fetch(`${GET_CATALOG_API_URL}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        const serverRev = Number(data.catalog_rev || 0);
+        const localRev = Number(state.catalogRev || readCatalogRev() || 0);
+
+        const mergedDeleted = readDeletedCaseIds();
+        if (Array.isArray(data.deleted_case_ids)) {
+          data.deleted_case_ids.forEach(id => id && mergedDeleted.add(String(id)));
+        }
+        if (Array.isArray(state.deletedCaseIds)) {
+          state.deletedCaseIds.forEach(id => id && mergedDeleted.add(String(id)));
+        }
+        writeDeletedCaseIds(mergedDeleted);
+        state.deletedCaseIds = Array.from(mergedDeleted);
+
+        if (data.tonReceiver && serverRev >= localRev) {
+          state.tonReceiver = String(data.tonReceiver).trim() || DEFAULT_TON_RECEIVER;
+        }
+        if (data.chances && typeof data.chances === "object" && serverRev >= localRev) {
+          state.chances = { ...state.chances, ...data.chances };
+        }
+
+        if (Array.isArray(data.cases) && (data.has_custom_cases || serverRev > 0)) {
+          if (serverRev >= localRev) {
+            state.cases = normalizeCasesList(data.cases, mergedDeleted);
+            state.catalogCustomized = true;
+            state.catalogRev = writeCatalogRev(Math.max(serverRev, localRev));
+            writeCasesToStorage(state.cases, state.catalogRev);
+            saveState();
+            renderCases();
+            if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
+              renderAdmin();
+            }
+          } else if (localRev > serverRev) {
+            await pushCatalogToServer();
+          }
+        } else if (localRev > 0 && Array.isArray(state.cases)) {
+          await pushCatalogToServer();
+        }
+      } catch (_) {}
+    }
+
     async function pushPlayerSyncToServer() {
       if (!BILLING_API_URL) return;
       try {
@@ -2274,7 +2339,7 @@
     let addItemPickedImg = "";
     const editItemPickedImgs = {};
 
-    function readGalleryImageAsDataUrl(file, maxSide = 180) {
+    function readGalleryImageAsDataUrl(file, maxSide = 160) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith("image/")) {
           return reject(new Error("not_image"));
@@ -2297,7 +2362,7 @@
             canvas.height = h;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.65));
+            resolve(canvas.toDataURL("image/jpeg", 0.58));
           };
           img.onerror = reject;
           img.src = reader.result;
@@ -2504,7 +2569,7 @@
       if (!BILLING_API_URL) throw new Error("no_api");
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
       const userId = tgUser && tg.initDataUnsafe.user.id ? Number(tg.initDataUnsafe.user.id) : Number(state.user.id);
-      const username = (tgUser && tgUser.username)
+      const username = (tgUser && tg.initDataUnsafe.user.username)
         ? `@${tgUser.username}`
         : (state.user.username ? `@${state.user.username}` : (state.user.name || "player"));
 
@@ -2842,15 +2907,16 @@
       state.cases = cleanCases;
       const rev = Number(state.catalogRev || readCatalogRev() || 0);
       writeCasesToStorage(cleanCases, rev);
+      const lightweightCases = stripInlineImagesFromCases(cleanCases);
       try {
         const compactState = {
           ...state,
           catalogRev: rev,
           deletedCaseIds: Array.from(delSet),
-          cases: cleanCases,
+          cases: lightweightCases,
           inventory: (state.inventory || []).map(inv => ({
             ...inv,
-            img: getImgSrc(inv) || ""
+            img: ""
           }))
         };
         localStorage.setItem(STATE_KEY, JSON.stringify(compactState));
@@ -3034,12 +3100,15 @@
       const winRar = getRarityMeta(winner, cost);
       const uid = "inv_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
       lastDroppedUid = uid;
+      if (winner.imgKey && getImgSrc(winner)) {
+        persistMediaToLocalStorage(winner.imgKey, getImgSrc(winner));
+      }
       state.inventory.unshift({
         uid,
         name: winner.name,
         icon: winner.icon || "🎁",
         imgKey: winner.imgKey || "",
-        img: getImgSrc(winner) || "",
+        img: "",
         value: Number(winner.value || 0)
       });
 
@@ -4266,7 +4335,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        newCasePickedImg = await readGalleryImageAsDataUrl(f, 180);
+        newCasePickedImg = await readGalleryImageAsDataUrl(f, 160);
         document.getElementById("newCaseImgPreview").src = newCasePickedImg;
         document.getElementById("newCaseImgPreviewWrap").style.display = "flex";
       } catch {
@@ -4285,7 +4354,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editCasePickedImg = await readGalleryImageAsDataUrl(f, 180);
+        editCasePickedImg = await readGalleryImageAsDataUrl(f, 160);
         const prev = document.getElementById("editCaseImgPreview");
         if (prev) {
           prev.src = editCasePickedImg;
@@ -4311,7 +4380,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        addItemPickedImg = await readGalleryImageAsDataUrl(f, 180);
+        addItemPickedImg = await readGalleryImageAsDataUrl(f, 160);
         const prev = document.getElementById("addItemImgPreview");
         if (prev) {
           prev.src = addItemPickedImg;
@@ -4326,7 +4395,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f) return;
       try {
-        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 180);
+        editItemPickedImgs[iid] = await readGalleryImageAsDataUrl(f, 160);
         const prev = document.getElementById("iprev_" + iid);
         if (prev) {
           prev.src = editItemPickedImgs[iid];
@@ -4422,7 +4491,7 @@
       renderCases();
       renderAdmin(newId);
       toast("Кейс создан");
-      pushCatalogToServer();
+      await pushCatalogToServer();
     }
 
     function renderAdminCaseForm() {
@@ -4543,7 +4612,7 @@
       renderCases();
       renderAdmin(cid);
       toast("Кейс сохранён");
-      pushCatalogToServer();
+      await pushCatalogToServer();
     }
 
     async function deleteCaseEdit(cid) {
@@ -4556,7 +4625,7 @@
       renderCases();
       renderAdmin();
       toast("Кейс удалён");
-      pushCatalogToServer();
+      await pushCatalogToServer();
     }
 
     async function addItemToCase(cid) {
@@ -4591,7 +4660,7 @@
       renderCases();
       renderAdminCaseForm();
       toast("Подарок добавлен");
-      pushCatalogToServer();
+      await pushCatalogToServer();
     }
 
     async function saveItemEdit(cid, iid) {
@@ -4614,7 +4683,7 @@
       renderCases();
       renderAdminCaseForm();
       toast("Подарок обновлён");
-      pushCatalogToServer();
+      await pushCatalogToServer();
     }
 
     async function removeItemEdit(cid, iid) {
@@ -4628,7 +4697,7 @@
       renderCases();
       renderAdminCaseForm();
       toast("Подарок удалён");
-      pushCatalogToServer();
+      await pushCatalogToServer();
     }
 
     async function grantBalance() {
@@ -4666,6 +4735,7 @@
     updateDepEquivalent();
     renderWalletHistory();
     initTonConnect();
+    syncCatalogFromServer();
     refreshPlayerStateFromServer();
 
     startNewCrashLiveRound();
