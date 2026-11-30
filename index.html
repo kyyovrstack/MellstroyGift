@@ -1664,8 +1664,8 @@
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
 
     const HAS_HTTP_ORIGIN = /^https?:\/\//i.test(window.location.origin);
-    // Адрес туннеля из Termux (обновляйте при перезапуске туннеля)
-    const TUNNEL_BASE = "https://brochures-count-idol-sustainable.trycloudflare.com";
+    // Актуальный адрес туннеля из Termux
+    const TUNNEL_BASE = "https://12267d202e7605.app.lhr.life";
     const API_BASE = TUNNEL_BASE ? TUNNEL_BASE.replace(/\/+$/, "") : (HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "");
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
@@ -2146,8 +2146,8 @@
         });
         if (!res.ok) return false;
         const saved = await res.json().catch(() => null);
-        if (saved && typeof saved.catalog_rev === "number" && saved.catalog_rev >= rev) {
-          state.catalogRev = writeCatalogRev(saved.catalog_rev);
+        if (saved && typeof saved.catalog_rev === "number") {
+          state.catalogRev = writeCatalogRev(Math.max(saved.catalog_rev, rev));
           writeCasesToStorage(state.cases, state.catalogRev);
           saveState();
         }
@@ -4518,8 +4518,8 @@
       saveState();
       renderCases();
       renderAdmin();
-      await pushCatalogToServer();
-      toast("Кейс удалён");
+      const ok = await pushCatalogToServer();
+      toast(ok ? "Кейс удалён на сервере" : "Кейс удалён локально");
     }
 
     async function addItemToCase(cid) {
