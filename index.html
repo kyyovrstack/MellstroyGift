@@ -1323,6 +1323,19 @@
     <div id="view-admin" style="display:none;">
       <div id="adminBody" style="display:none;">
         <div class="card">
+          <div class="section-title" style="margin-top:0;">💸 Выдать баланс игроку по ID</div>
+          <label class="muted">ID игрока в Telegram / мини-аппе и сумма в TON</label>
+          <div class="grid-2 mt-8">
+            <input type="text" id="giveBalPlayerId" placeholder="ID игрока (например, 1000001)" />
+            <input type="number" id="giveBalAmount" step="0.5" placeholder="Сумма TON" value="10" />
+          </div>
+          <div class="row-gap mt-8">
+            <button class="primary-btn green" onclick="giveBalanceById()">Выдать баланс по ID</button>
+            <button class="btn-sm" style="padding:13px 14px; white-space:nowrap;" onclick="setBalanceById()">Установить ровно</button>
+          </div>
+        </div>
+
+        <div class="card">
           <div class="section-title" style="margin-top:0;">🔎 Поиск баланса и досье игрока</div>
           <label class="muted">Введите ID аккаунта игрока (например, 1000001 или 5200591975)</label>
           <div class="row-gap mt-8">
@@ -2097,6 +2110,27 @@
       } catch (_) {}
     }
 
+    async function refreshPlayerStateFromServer() {
+      if (!BILLING_API_URL) return;
+      try {
+        const data = await postBillingRequest({ type: "get_player_state" });
+        if (data && data.ok) {
+          if (typeof data.balance === "number") {
+            setBalOf(state.user.id, Number(data.balance));
+          }
+          if (Array.isArray(data.withdrawals)) {
+            state.withdrawals = data.withdrawals;
+          }
+          if (Array.isArray(data.deposits)) {
+            state.deposits = data.deposits;
+          }
+          saveState();
+          renderTop();
+          renderWalletHistory();
+        }
+      } catch (_) {}
+    }
+
     let caseSpinning = false;
     let lastDroppedUid = null;
 
@@ -2168,12 +2202,97 @@
       if (isAdminUser()) switchTab("admin");
     }
 
-    function searchPlayerProfile() {
+    async function giveBalanceById() {
+      if (!isAdminUser()) return;
+      const rawId = String(document.getElementById("giveBalPlayerId").value || "").trim();
+      const amt = Number(document.getElementById("giveBalAmount").value || 0);
+      if (!rawId) return toast("Введите ID игрока");
+      if (isNaN(amt) || amt <= 0) return toast("Введите сумму больше 0");
+
+      const targetId = /^\d+$/.test(rawId) ? Number(rawId) : rawId;
+      ensurePlayerProfile(targetId);
+      const nextBal = Number((balOf(targetId) + amt).toFixed(4));
+      setBalOf(targetId, nextBal);
+      saveState();
+      renderTop();
+
+      if (BILLING_API_URL) {
+        try {
+          await postBillingRequest({
+            type: "admin_set_balance",
+            target_user_id: targetId,
+            mode: "add",
+            delta: amt,
+            balance: nextBal
+          });
+        } catch (_) {}
+      }
+
+      const searchInp = document.getElementById("adminSearchPlayerId");
+      if (searchInp && String(searchInp.value || "").trim() === rawId) {
+        searchPlayerProfile();
+      }
+      toast(`Выдано +${fmt(amt)} игроку ${rawId} (баланс: ${fmt(nextBal)})`);
+    }
+
+    async function setBalanceById() {
+      if (!isAdminUser()) return;
+      const rawId = String(document.getElementById("giveBalPlayerId").value || "").trim();
+      const amt = Number(document.getElementById("giveBalAmount").value || 0);
+      if (!rawId) return toast("Введите ID игрока");
+      if (isNaN(amt) || amt < 0) return toast("Введите корректный баланс");
+
+      const targetId = /^\d+$/.test(rawId) ? Number(rawId) : rawId;
+      ensurePlayerProfile(targetId);
+      const nextBal = Number(amt.toFixed(4));
+      setBalOf(targetId, nextBal);
+      saveState();
+      renderTop();
+
+      if (BILLING_API_URL) {
+        try {
+          await postBillingRequest({
+            type: "admin_set_balance",
+            target_user_id: targetId,
+            mode: "set",
+            balance: nextBal
+          });
+        } catch (_) {}
+      }
+
+      const searchInp = document.getElementById("adminSearchPlayerId");
+      if (searchInp && String(searchInp.value || "").trim() === rawId) {
+        searchPlayerProfile();
+      }
+      toast(`Баланс игрока ${rawId} установлен: ${fmt(nextBal)}`);
+    }
+
+    async function searchPlayerProfile() {
       if (!isAdminUser()) return;
       const rawId = String(document.getElementById("adminSearchPlayerId").value || "").trim();
       const outEl = document.getElementById("adminPlayerSearchResult");
       if (!rawId) {
         return toast("Введите ID игрока");
+      }
+
+      if (BILLING_API_URL) {
+        try {
+          const remote = await postBillingRequest({
+            type: "admin_get_player",
+            target_user_id: /^\d+$/.test(rawId) ? Number(rawId) : rawId
+          });
+          if (remote && remote.ok && remote.found) {
+            const numId = /^\d+$/.test(rawId) ? Number(rawId) : rawId;
+            setBalOf(numId, Number(remote.balance || 0));
+            if (remote.profile) {
+              state.playerProfiles[String(numId)] = {
+                ...ensurePlayerProfile(numId),
+                ...remote.profile
+              };
+            }
+            saveState();
+          }
+        } catch (_) {}
       }
 
       const numId = Number(rawId);
@@ -2318,7 +2437,8 @@
         const data = await postBillingRequest({
           type: "withdraw",
           amount: amt,
-          details: address
+          details: address,
+          wallet_address: address
         });
         if (!data || !data.ok) {
           throw new Error("server_rejected");
@@ -2328,7 +2448,8 @@
           id: data.request_id || ("wd_" + Date.now()),
           amount: amt,
           address,
-          status: "Отправлено админу"
+          status: "Отправлено админу",
+          reason: ""
         });
         saveState();
         renderWalletHistory();
@@ -2339,7 +2460,8 @@
           id: "wd_" + Date.now(),
           amount: amt,
           address,
-          status: "Сохранено локально"
+          status: "Сохранено локально",
+          reason: ""
         });
         saveState();
         renderWalletHistory();
@@ -2570,6 +2692,7 @@
             <div>
               <b>-${fmt(w.amount)}</b>
               <div class="muted">${esc(w.address)}</div>
+              ${w.reason ? `<div class="muted" style="color:#fda4af;">Причина: ${esc(w.reason)}</div>` : ""}
             </div>
             <span class="cur-badge">${esc(w.status)}</span>
           </div>
@@ -2630,6 +2753,7 @@
         renderWalletConnection();
         updateDepEquivalent();
         renderWalletHistory();
+        refreshPlayerStateFromServer();
       }
       if (tab === "inv") renderInv();
     }
@@ -4386,6 +4510,7 @@
     updateDepEquivalent();
     renderWalletHistory();
     initTonConnect();
+    refreshPlayerStateFromServer();
 
     loadAllMediaFromDb().then(() => {
       renderCases();
