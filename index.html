@@ -671,6 +671,11 @@
       white-space: nowrap;
     }
 
+    .m-pill.current {
+      background: var(--purple-bright);
+      color: #fff;
+    }
+
     .mines-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -1272,8 +1277,8 @@
     const TUNNEL_BASE = "http://127.0.0.1:8081";
     const API_BASE = TUNNEL_BASE.replace(/\/+$/, "");
 
-    const CATALOG_STORAGE_KEY = "mg_v20_catalog";
-    const USER_STORAGE_KEY = "mg_v20_user";
+    const CATALOG_STORAGE_KEY = "mg_v21_catalog_fixed";
+    const USER_STORAGE_KEY = "mg_v21_user_fixed";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1297,7 +1302,7 @@
 
     function defaultCatalog() {
       return {
-        rev: 0,
+        rev: 1,
         deletedIds: [],
         tonReceiver: DEFAULT_TON_RECEIVER,
         chances: { plinko: 42, slots: 36, mines: 35, crash: 45 },
@@ -1337,10 +1342,16 @@
       const src = raw && typeof raw === "object" ? raw : def;
       const deletedSet = new Set(Array.isArray(src.deletedIds) ? src.deletedIds.map(String) : []);
       const rawCases = Array.isArray(src.cases) ? src.cases : def.cases;
-      const cases = rawCases
-        .filter(c => c && c.id && !deletedSet.has(String(c.id)))
-        .map(c => ({
-          id: String(c.id),
+      const seenIds = new Set();
+      const cases = [];
+
+      for (const c of rawCases) {
+        if (!c || !c.id) continue;
+        const cid = String(c.id);
+        if (deletedSet.has(cid) || seenIds.has(cid)) continue;
+        seenIds.add(cid);
+        cases.push({
+          id: cid,
           title: String(c.title || "Кейс"),
           icon: String(c.icon || "🎁"),
           img: typeof c.img === "string" && c.img.startsWith("data:image") ? c.img : "",
@@ -1353,10 +1364,11 @@
             value: Math.max(0, Number(it.value || 0)),
             weight: Math.max(0, Number(it.weight || 10))
           }))
-        }));
+        });
+      }
 
       return {
-        rev: Number(src.rev || 0),
+        rev: Math.max(1, Number(src.rev || 1)),
         deletedIds: Array.from(deletedSet),
         tonReceiver: String(src.tonReceiver || DEFAULT_TON_RECEIVER).trim() || DEFAULT_TON_RECEIVER,
         chances: { ...def.chances, ...(src.chances || {}) },
@@ -1364,42 +1376,67 @@
       };
     }
 
+    function mergeCaseLists(primaryList, secondaryList, deletedSet) {
+      const map = new Map();
+      for (const c of (Array.isArray(secondaryList) ? secondaryList : [])) {
+        if (c && c.id && !deletedSet.has(String(c.id))) {
+          map.set(String(c.id), c);
+        }
+      }
+      for (const c of (Array.isArray(primaryList) ? primaryList : [])) {
+        if (c && c.id && !deletedSet.has(String(c.id))) {
+          map.set(String(c.id), c);
+        }
+      }
+      return Array.from(map.values());
+    }
+
     function readCatalogLocal() {
       const candidates = [];
+      for (const key of [CATALOG_STORAGE_KEY, "mg_v20_catalog"]) {
+        try {
+          const ls = localStorage.getItem(key);
+          if (ls) candidates.push(JSON.parse(ls));
+        } catch (_) {}
+        try {
+          if (window.sessionStorage) {
+            const ss = sessionStorage.getItem(key);
+            if (ss) candidates.push(JSON.parse(ss));
+          }
+        } catch (_) {}
+      }
       try {
-        const ls = localStorage.getItem(CATALOG_STORAGE_KEY);
-        if (ls) candidates.push(JSON.parse(ls));
-      } catch (_) {}
-      try {
-        if (window.sessionStorage) {
-          const ss = sessionStorage.getItem(CATALOG_STORAGE_KEY);
-          if (ss) candidates.push(JSON.parse(ss));
-        }
-      } catch (_) {}
-      try {
-        if (typeof window.name === "string" && window.name.startsWith("MG_V20_CAT:")) {
-          candidates.push(JSON.parse(window.name.slice("MG_V20_CAT:".length)));
+        if (typeof window.name === "string" && window.name.startsWith("MG_V21_CAT:")) {
+          candidates.push(JSON.parse(window.name.slice("MG_V21_CAT:".length)));
         }
       } catch (_) {}
 
       if (!candidates.length) return defaultCatalog();
 
       candidates.sort((a, b) => Number((b && b.rev) || 0) - Number((a && a.rev) || 0));
-      const best = candidates[0];
       const mergedDeleted = new Set();
       for (const c of candidates) {
         if (c && Array.isArray(c.deletedIds)) {
           c.deletedIds.forEach(id => id && mergedDeleted.add(String(id)));
         }
       }
-      return sanitizeCatalog({ ...best, deletedIds: Array.from(mergedDeleted) });
+
+      const best = candidates[0];
+      const otherCases = candidates.slice(1).flatMap(c => (c && Array.isArray(c.cases)) ? c.cases : []);
+      const mergedCases = mergeCaseLists(best.cases || [], otherCases, mergedDeleted);
+
+      return sanitizeCatalog({
+        ...best,
+        deletedIds: Array.from(mergedDeleted),
+        cases: mergedCases.length ? mergedCases : defaultCatalog().cases
+      });
     }
 
     function writeCatalogLocal(catObj) {
       const clean = sanitizeCatalog(catObj);
       const serialized = JSON.stringify(clean);
       try {
-        window.name = "MG_V20_CAT:" + serialized;
+        window.name = "MG_V21_CAT:" + serialized;
       } catch (_) {}
       try {
         if (window.sessionStorage) {
@@ -1446,7 +1483,7 @@
         withdrawals: []
       };
       try {
-        const raw = localStorage.getItem(USER_STORAGE_KEY);
+        const raw = localStorage.getItem(USER_STORAGE_KEY) || localStorage.getItem("mg_v20_user");
         if (!raw) return fallback;
         const p = JSON.parse(raw);
         return {
@@ -1542,7 +1579,7 @@
 
     async function commitCatalog(bumpRev = true) {
       if (bumpRev) {
-        catalog.rev = Math.max(Number(catalog.rev || 0) + 1, Date.now());
+        catalog.rev = Math.max(Number(catalog.rev || 1) + 1, Date.now());
       }
       catalog = writeCatalogLocal(catalog);
       renderCases();
@@ -1550,7 +1587,7 @@
         renderAdmin();
       }
       try {
-        await fetch(`${API_BASE}/api/request`, {
+        const resp = await fetch(`${API_BASE}/api/request`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1563,6 +1600,15 @@
             cases: catalog.cases
           })
         });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && data.ok && Array.isArray(data.cases) && data.cases.length > 0) {
+            const delSet = new Set(catalog.deletedIds || []);
+            const merged = mergeCaseLists(catalog.cases, data.cases, delSet);
+            catalog = writeCatalogLocal({ ...catalog, cases: merged });
+            renderCases();
+          }
+        }
       } catch (_) {}
     }
 
@@ -1590,16 +1636,25 @@
           saveUserState();
         }
 
-        if (Array.isArray(d.cases) && d.cases.length > 0) {
-          catalog = writeCatalogLocal({
-            rev: Math.max(Number(catalog.rev || 0), Date.now()),
-            deletedIds: catalog.deletedIds || [],
-            tonReceiver: d.tonReceiver || catalog.tonReceiver,
-            chances: { ...catalog.chances, ...(d.chances || {}) },
-            cases: d.cases
-          });
-          renderCases();
-        } else if (Array.isArray(catalog.cases) && catalog.cases.length > 0) {
+        const mergedDel = new Set([
+          ...(catalog.deletedIds || []),
+          ...(Array.isArray(d.deleted_case_ids) ? d.deleted_case_ids.map(String) : [])
+        ]);
+
+        const serverCases = Array.isArray(d.cases) ? d.cases : [];
+        const localCases = Array.isArray(catalog.cases) ? catalog.cases : [];
+        const mergedCases = mergeCaseLists(serverCases, localCases, mergedDel);
+
+        catalog = writeCatalogLocal({
+          rev: Math.max(Number(catalog.rev || 1), Number(d.catalog_rev || 1)),
+          deletedIds: Array.from(mergedDel),
+          tonReceiver: d.tonReceiver || catalog.tonReceiver,
+          chances: { ...catalog.chances, ...(d.chances || {}) },
+          cases: mergedCases.length ? mergedCases : defaultCatalog().cases
+        });
+        renderCases();
+
+        if (serverCases.length !== catalog.cases.length) {
           await commitCatalog(false);
         }
       } catch (_) {}
