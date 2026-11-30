@@ -1668,14 +1668,12 @@
     const API_BASE = TUNNEL_BASE ? TUNNEL_BASE.replace(/\/+$/, "") : (HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "");
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
-    const CATALOG_API_URL = API_BASE ? `${API_BASE}/api/get_catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v15";
-    const CASES_KEY = "mellstroy_gift_cases_v15";
-    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v15";
-    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v15";
-    const IDB_NAME = "mellstroy_gift_media_db_v15";
-    const IDB_STORE = "images";
+    const STATE_KEY = "mellstroy_gift_state_v16";
+    const CASES_KEY = "mellstroy_gift_cases_v16";
+    const DELETED_CASES_KEY = "mellstroy_gift_deleted_cases_v16";
+    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v16";
+    const MEDIA_LS_KEY = "mellstroy_gift_media_ls_v16";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1797,11 +1795,11 @@
     }
 
     const mediaCache = {};
-    let idbInstance = null;
 
     function hydrateMediaFromAllSources() {
       const keysToCheck = [
         MEDIA_LS_KEY,
+        "mellstroy_gift_media_ls_v15",
         "mellstroy_gift_media_ls_v14",
         "mellstroy_gift_media_ls_v13",
         "mellstroy_gift_media_ls_v12"
@@ -1835,12 +1833,72 @@
 
     hydrateMediaFromAllSources();
 
+    function readDeletedCaseIds() {
+      const set = new Set();
+      const keys = [DELETED_CASES_KEY, "mellstroy_gift_deleted_cases_v15"];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) {
+            arr.forEach(id => {
+              if (id) set.add(String(id));
+            });
+          }
+        } catch (_) {}
+      }
+      try {
+        if (typeof window.name === "string" && window.name.includes("MS_DEL:")) {
+          const m = window.name.match(/MS_DEL:(\[[^\]]*\])/);
+          if (m && m[1]) {
+            const arr = JSON.parse(m[1]);
+            if (Array.isArray(arr)) arr.forEach(id => id && set.add(String(id)));
+          }
+        }
+      } catch (_) {}
+      return set;
+    }
+
+    function writeDeletedCaseIds(idSet) {
+      const arr = Array.from(idSet || []);
+      try {
+        localStorage.setItem(DELETED_CASES_KEY, JSON.stringify(arr));
+      } catch (_) {}
+      try {
+        const base = typeof window.name === "string" ? window.name.replace(/\|\|MS_DEL:\[[^\]]*\]/, "") : "";
+        window.name = base + "||MS_DEL:" + JSON.stringify(arr);
+      } catch (_) {}
+    }
+
+    function markCaseAsDeleted(caseId) {
+      if (!caseId) return;
+      const set = readDeletedCaseIds();
+      set.add(String(caseId));
+      if (!Array.isArray(state.deletedCaseIds)) state.deletedCaseIds = [];
+      if (!state.deletedCaseIds.includes(String(caseId))) {
+        state.deletedCaseIds.push(String(caseId));
+      }
+      writeDeletedCaseIds(set);
+    }
+
+    function unmarkCaseDeleted(caseId) {
+      if (!caseId) return;
+      const set = readDeletedCaseIds();
+      set.delete(String(caseId));
+      if (Array.isArray(state.deletedCaseIds)) {
+        state.deletedCaseIds = state.deletedCaseIds.filter(x => String(x) !== String(caseId));
+      }
+      writeDeletedCaseIds(set);
+    }
+
     function initialState() {
       const user = detectUser();
       const now = Date.now();
       return {
         catalogCustomized: false,
         catalogRev: 0,
+        deletedCaseIds: [],
         tonReceiver: DEFAULT_TON_RECEIVER,
         user,
         balances: {
@@ -1884,41 +1942,6 @@
       };
     }
 
-    function openMediaDb() {
-      return new Promise((resolve, reject) => {
-        if (idbInstance) return resolve(idbInstance);
-        if (!window.indexedDB) return reject(new Error("no_idb"));
-        const req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(IDB_STORE)) {
-            db.createObjectStore(IDB_STORE);
-          }
-        };
-        req.onsuccess = () => {
-          idbInstance = req.result;
-          resolve(idbInstance);
-        };
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveMediaToDb(dataUrl, explicitKey = "") {
-      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image")) return "";
-      const key = explicitKey || ("img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8));
-      persistMediaToLocalStorage(key, dataUrl);
-      try {
-        const db = await openMediaDb();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(IDB_STORE, "readwrite");
-          tx.objectStore(IDB_STORE).put(dataUrl, key);
-          tx.oncomplete = resolve;
-          tx.onerror = () => reject(tx.error);
-        });
-      } catch (_) {}
-      return key;
-    }
-
     function getImgSrc(entry) {
       if (!entry) return "";
       if (entry.img && typeof entry.img === "string" && entry.img.startsWith("data:image")) {
@@ -1941,71 +1964,66 @@
       return { tier: "common", label: "Базовый" };
     }
 
-    function normalizeCasesList(rawCases) {
-      if (!Array.isArray(rawCases)) return defaultCasesList();
-      return rawCases.map((c, idx) => {
-        const cid = String(c && c.id ? c.id : ("c_" + idx + "_" + Date.now()));
-        let imgKey = String((c && c.imgKey) || "");
-        let inlineImg = "";
-        if (c && typeof c.img === "string" && c.img.startsWith("data:image")) {
-          if (!imgKey) imgKey = "cimg_" + cid;
-          inlineImg = c.img;
-          persistMediaToLocalStorage(imgKey, inlineImg);
-        } else if (imgKey && mediaCache[imgKey]) {
-          inlineImg = mediaCache[imgKey];
-        }
-
-        const rawItems = Array.isArray(c && c.items) ? c.items : [];
-        const items = rawItems.map((it, j) => {
-          const iid = String(it && it.id ? it.id : ("it_" + idx + "_" + j + "_" + Date.now()));
-          let iKey = String((it && it.imgKey) || "");
-          let itemInlineImg = "";
-          if (it && typeof it.img === "string" && it.img.startsWith("data:image")) {
-            if (!iKey) iKey = "iimg_" + iid;
-            itemInlineImg = it.img;
-            persistMediaToLocalStorage(iKey, itemInlineImg);
-          } else if (iKey && mediaCache[iKey]) {
-            itemInlineImg = mediaCache[iKey];
+    function normalizeCasesList(rawCases, deletedSet = null) {
+      if (!Array.isArray(rawCases)) return [];
+      const delSet = deletedSet || readDeletedCaseIds();
+      return rawCases
+        .filter(c => c && !delSet.has(String(c.id || "")))
+        .map((c, idx) => {
+          const cid = String(c && c.id ? c.id : ("c_" + idx + "_" + Date.now()));
+          let imgKey = String((c && c.imgKey) || "");
+          let inlineImg = "";
+          if (c && typeof c.img === "string" && c.img.startsWith("data:image")) {
+            if (!imgKey) imgKey = "cimg_" + cid;
+            inlineImg = c.img;
+            persistMediaToLocalStorage(imgKey, inlineImg);
+          } else if (imgKey && mediaCache[imgKey]) {
+            inlineImg = mediaCache[imgKey];
           }
+
+          const rawItems = Array.isArray(c && c.items) ? c.items : [];
+          const items = rawItems.map((it, j) => {
+            const iid = String(it && it.id ? it.id : ("it_" + idx + "_" + j + "_" + Date.now()));
+            let iKey = String((it && it.imgKey) || "");
+            let itemInlineImg = "";
+            if (it && typeof it.img === "string" && it.img.startsWith("data:image")) {
+              if (!iKey) iKey = "iimg_" + iid;
+              itemInlineImg = it.img;
+              persistMediaToLocalStorage(iKey, itemInlineImg);
+            } else if (iKey && mediaCache[iKey]) {
+              itemInlineImg = mediaCache[iKey];
+            }
+            return {
+              id: iid,
+              name: String((it && it.name) || "Приз"),
+              icon: String((it && it.icon) || "🎁"),
+              imgKey: iKey,
+              img: itemInlineImg,
+              value: Math.max(0, Number((it && it.value) || 0)),
+              weight: Math.max(0, Number((it && it.weight) || 10))
+            };
+          });
+
           return {
-            id: iid,
-            name: String((it && it.name) || "Приз"),
-            icon: String((it && it.icon) || "🎁"),
-            imgKey: iKey,
-            img: itemInlineImg,
-            value: Math.max(0, Number((it && it.value) || 0)),
-            weight: Math.max(0, Number((it && it.weight) || 10))
+            id: cid,
+            title: String((c && c.title) || "Кейс"),
+            icon: String((c && c.icon) || "🎁"),
+            imgKey,
+            img: inlineImg,
+            cost: Math.max(0, Number((c && c.cost) || 0)),
+            items
           };
         });
-
-        return {
-          id: cid,
-          title: String((c && c.title) || "Кейс"),
-          icon: String((c && c.icon) || "🎁"),
-          imgKey,
-          img: inlineImg,
-          cost: Math.max(0, Number((c && c.cost) || 0)),
-          items
-        };
-      });
     }
 
     function readCatalogRev() {
-      const keys = [CATALOG_REV_KEY, "mellstroy_gift_catalog_rev_v14", "mellstroy_gift_catalog_rev_v13"];
+      const keys = [CATALOG_REV_KEY, "mellstroy_gift_catalog_rev_v15", "mellstroy_gift_catalog_rev_v14"];
       for (const k of keys) {
         try {
           const v = Number(localStorage.getItem(k) || 0);
           if (v > 0) return v;
         } catch (_) {}
       }
-      try {
-        if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
-          const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
-          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-            return Number(parsed.rev || 0);
-          }
-        }
-      } catch (_) {}
       return 0;
     }
 
@@ -2017,42 +2035,51 @@
       return n;
     }
 
+    function writeWindowCasesMirror(casesArr, rev = 0) {
+      try {
+        const delPart = typeof window.name === "string" && window.name.includes("||MS_DEL:")
+          ? window.name.slice(window.name.indexOf("||MS_DEL:"))
+          : "";
+        const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: casesArr });
+        window.name = "MS_CASES:" + payload + delPart;
+      } catch (_) {}
+    }
+
     function readWindowCasesMirror() {
       try {
         if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
-          const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
-          if (Array.isArray(parsed)) return normalizeCasesList(parsed);
-          if (parsed && Array.isArray(parsed.cases)) return normalizeCasesList(parsed.cases);
+          const rawPart = window.name.slice("MS_CASES:".length).split("||MS_DEL:")[0];
+          const parsed = JSON.parse(rawPart);
+          if (Array.isArray(parsed)) return parsed;
+          if (parsed && Array.isArray(parsed.cases)) return parsed.cases;
         }
       } catch (_) {}
       return null;
     }
 
-    function writeWindowCasesMirror(casesArr, rev = 0) {
-      try {
-        const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: casesArr });
-        window.name = "MS_CASES:" + payload;
-      } catch (_) {}
-    }
-
-    function readCasesFromStorage() {
-      const caseKeys = [CASES_KEY, "mellstroy_gift_cases_v14", "mellstroy_gift_cases_v13"];
+    function readCasesFromStorage(deletedSet) {
+      const caseKeys = [CASES_KEY, "mellstroy_gift_cases_v15", "mellstroy_gift_cases_v14", "mellstroy_gift_cases_v13"];
       for (const k of caseKeys) {
         try {
           const raw = localStorage.getItem(k);
           if (raw !== null) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              return normalizeCasesList(parsed);
+              return normalizeCasesList(parsed, deletedSet);
             }
           }
         } catch (_) {}
       }
-      return readWindowCasesMirror();
+      const winList = readWindowCasesMirror();
+      if (Array.isArray(winList)) {
+        return normalizeCasesList(winList, deletedSet);
+      }
+      return null;
     }
 
     function writeCasesToStorage(casesArr, rev = 0) {
-      const clean = normalizeCasesList(casesArr);
+      const delSet = readDeletedCaseIds();
+      const clean = normalizeCasesList(casesArr, delSet);
       const nextRev = writeCatalogRev(rev || Date.now());
       writeWindowCasesMirror(clean, nextRev);
       try {
@@ -2066,8 +2093,10 @@
     function loadState() {
       const freshUser = detectUser();
       const base = initialState();
+      const deletedSet = readDeletedCaseIds();
+
       let parsed = null;
-      const stateKeys = [STATE_KEY, "mellstroy_gift_state_v14", "mellstroy_gift_state_v13"];
+      const stateKeys = [STATE_KEY, "mellstroy_gift_state_v15", "mellstroy_gift_state_v14", "mellstroy_gift_state_v13"];
       for (const k of stateKeys) {
         try {
           const raw = localStorage.getItem(k);
@@ -2078,20 +2107,32 @@
         } catch (_) {}
       }
 
-      const storedCases = readCasesFromStorage();
+      if (parsed && Array.isArray(parsed.deletedCaseIds)) {
+        parsed.deletedCaseIds.forEach(id => {
+          if (id) deletedSet.add(String(id));
+        });
+      }
+      writeDeletedCaseIds(deletedSet);
+
+      const storedCases = readCasesFromStorage(deletedSet);
       const storedRev = Math.max(Number((parsed && parsed.catalogRev) || 0), readCatalogRev());
-      const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null || storedRev > 0;
-      const resolvedCases = storedCases !== null
-        ? storedCases
-        : (parsed && Array.isArray(parsed.cases) && parsed.cases.length > 0
-            ? normalizeCasesList(parsed.cases)
-            : (hasCustomFlag ? [] : base.cases));
+      const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null || storedRev > 0 || deletedSet.size > 0;
+
+      let resolvedCases;
+      if (storedCases !== null) {
+        resolvedCases = storedCases;
+      } else if (parsed && Array.isArray(parsed.cases)) {
+        resolvedCases = normalizeCasesList(parsed.cases, deletedSet);
+      } else {
+        resolvedCases = hasCustomFlag ? [] : normalizeCasesList(base.cases, deletedSet);
+      }
 
       if (!parsed) {
         return {
           ...base,
           user: freshUser,
           cases: resolvedCases,
+          deletedCaseIds: Array.from(deletedSet),
           catalogRev: storedRev,
           catalogCustomized: hasCustomFlag
         };
@@ -2126,6 +2167,7 @@
         ...parsed,
         catalogCustomized: hasCustomFlag,
         catalogRev: storedRev,
+        deletedCaseIds: Array.from(deletedSet),
         tonReceiver: (parsed.tonReceiver && String(parsed.tonReceiver).trim())
           ? String(parsed.tonReceiver).trim()
           : DEFAULT_TON_RECEIVER,
@@ -2145,36 +2187,14 @@
     saveState();
 
     function persistCasesOnly(forceRev = 0) {
-      state.cases = normalizeCasesList(state.cases);
+      const delSet = readDeletedCaseIds();
+      state.deletedCaseIds = Array.from(delSet);
+      state.cases = normalizeCasesList(state.cases, delSet);
       state.catalogCustomized = true;
       const prevRev = Number(state.catalogRev || readCatalogRev() || 0);
       const nextRev = forceRev > prevRev ? forceRev : (prevRev + 1);
       state.catalogRev = writeCatalogRev(nextRev);
       writeCasesToStorage(state.cases, state.catalogRev);
-    }
-
-    function casesFingerprint(list) {
-      try {
-        return JSON.stringify((list || []).map(c => ({
-          id: c.id,
-          title: c.title,
-          icon: c.icon,
-          imgKey: c.imgKey || "",
-          hasImg: Boolean(c.img),
-          cost: Number(c.cost || 0),
-          items: (c.items || []).map(it => ({
-            id: it.id,
-            name: it.name,
-            icon: it.icon,
-            imgKey: it.imgKey || "",
-            hasImg: Boolean(it.img),
-            value: Number(it.value || 0),
-            weight: Number(it.weight || 0)
-          }))
-        })));
-      } catch (_) {
-        return "";
-      }
     }
 
     async function pushCatalogToServer() {
@@ -2193,82 +2213,23 @@
           }))
         }));
 
-        const res = await fetch(SAVE_CATALOG_API_URL, {
+        await fetch(SAVE_CATALOG_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             user_id: Number(state.user.id),
             has_custom_cases: true,
             catalog_rev: rev,
+            deleted_case_ids: state.deletedCaseIds || [],
             tonReceiver: state.tonReceiver,
             chances: state.chances,
             cases: payloadCases
           })
         });
-        if (!res.ok) return false;
-        const saved = await res.json().catch(() => null);
-        if (saved && typeof saved.catalog_rev === "number") {
-          state.catalogRev = writeCatalogRev(Math.max(saved.catalog_rev, rev));
-          writeCasesToStorage(state.cases, state.catalogRev);
-          saveState();
-        }
         return true;
       } catch (_) {
         return false;
       }
-    }
-
-    async function syncCatalogFromServer() {
-      if (!CATALOG_API_URL) return;
-      try {
-        const res = await fetch(`${CATALOG_API_URL}?_t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!data || !data.ok) return;
-
-        let changed = false;
-        if (data.tonReceiver && String(data.tonReceiver).trim()) {
-          state.tonReceiver = String(data.tonReceiver).trim();
-          changed = true;
-        }
-        if (data.chances && typeof data.chances === "object") {
-          state.chances = { ...state.chances, ...data.chances };
-          changed = true;
-        }
-
-        const serverRev = Number(data.catalog_rev || data.rev || 0);
-        const localRev = Number(state.catalogRev || readCatalogRev() || 0);
-        const hasServerCases = Boolean(data.has_custom_cases || serverRev > 0) && Array.isArray(data.cases);
-
-        if (state.catalogCustomized && localRev > 0) {
-          if (serverRev > localRev && hasServerCases) {
-            const incoming = normalizeCasesList(data.cases);
-            const sameList = casesFingerprint(state.cases) === casesFingerprint(incoming);
-            state.cases = incoming;
-            state.catalogRev = writeCatalogRev(serverRev);
-            writeCasesToStorage(state.cases, state.catalogRev);
-            if (!sameList) changed = true;
-          } else if (!hasServerCases || serverRev < localRev) {
-            await pushCatalogToServer();
-          }
-        } else if (hasServerCases && Array.isArray(data.cases) && data.cases.length > 0) {
-          const incoming = normalizeCasesList(data.cases);
-          const sameList = casesFingerprint(state.cases) === casesFingerprint(incoming);
-          state.cases = incoming;
-          state.catalogCustomized = true;
-          state.catalogRev = writeCatalogRev(Math.max(serverRev, localRev, 1));
-          writeCasesToStorage(state.cases, state.catalogRev);
-          if (!sameList) changed = true;
-        }
-
-        if (changed) {
-          saveState();
-          renderCases();
-          if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
-            renderAdmin();
-          }
-        }
-      } catch (_) {}
     }
 
     async function pushPlayerSyncToServer() {
@@ -2875,7 +2836,9 @@
     }
 
     function saveState() {
-      const cleanCases = normalizeCasesList(state.cases);
+      const delSet = readDeletedCaseIds();
+      state.deletedCaseIds = Array.from(delSet);
+      const cleanCases = normalizeCasesList(state.cases, delSet);
       state.cases = cleanCases;
       const rev = Number(state.catalogRev || readCatalogRev() || 0);
       writeCasesToStorage(cleanCases, rev);
@@ -2883,6 +2846,7 @@
         const compactState = {
           ...state,
           catalogRev: rev,
+          deletedCaseIds: Array.from(delSet),
           cases: cleanCases,
           inventory: (state.inventory || []).map(inv => ({
             ...inv,
@@ -4433,10 +4397,10 @@
       if (!title) return toast("Введите название кейса");
 
       const newId = "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+      unmarkCaseDeleted(newId);
       const imgKey = newCasePickedImg ? ("cimg_" + newId) : "";
       if (newCasePickedImg) {
         persistMediaToLocalStorage(imgKey, newCasePickedImg);
-        saveMediaToDb(newCasePickedImg, imgKey);
       }
 
       state.cases.push({
@@ -4568,7 +4532,6 @@
         c.imgKey = "cimg_" + c.id;
         c.img = editCasePickedImg;
         persistMediaToLocalStorage(c.imgKey, editCasePickedImg);
-        saveMediaToDb(editCasePickedImg, c.imgKey);
       } else if (!prevEl || prevEl.style.display === "none" || !prevEl.getAttribute("src")) {
         c.imgKey = "";
         c.img = "";
@@ -4585,7 +4548,8 @@
 
     async function deleteCaseEdit(cid) {
       if (!isAdminUser()) return;
-      state.cases = state.cases.filter(x => x.id !== cid);
+      markCaseAsDeleted(cid);
+      state.cases = state.cases.filter(x => String(x.id) !== String(cid));
       editCasePickedImg = "";
       persistCasesOnly(Date.now());
       saveState();
@@ -4609,7 +4573,6 @@
       const imgKey = addItemPickedImg ? ("iimg_" + newItemId) : "";
       if (addItemPickedImg) {
         persistMediaToLocalStorage(imgKey, addItemPickedImg);
-        saveMediaToDb(addItemPickedImg, imgKey);
       }
 
       if (!Array.isArray(c.items)) c.items = [];
@@ -4644,7 +4607,6 @@
         it.imgKey = "iimg_" + it.id;
         it.img = editItemPickedImgs[iid];
         persistMediaToLocalStorage(it.imgKey, editItemPickedImgs[iid]);
-        saveMediaToDb(editItemPickedImgs[iid], it.imgKey);
         delete editItemPickedImgs[iid];
       }
       persistCasesOnly(Date.now());
@@ -4704,10 +4666,7 @@
     updateDepEquivalent();
     renderWalletHistory();
     initTonConnect();
-
-    syncCatalogFromServer().then(() => {
-      refreshPlayerStateFromServer();
-    });
+    refreshPlayerStateFromServer();
 
     startNewCrashLiveRound();
     setInterval(tickCrashLive, 120);
