@@ -1664,8 +1664,8 @@
     const DEFAULT_TON_RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
 
     const HAS_HTTP_ORIGIN = /^https?:\/\//i.test(window.location.origin);
-    // Актуальный адрес туннеля server.py из Termux (localhost.run)
-    const TUNNEL_BASE = "https://9901461a96374e.app.lhr.life";
+    // Адрес туннеля из Termux (обновляйте при перезапуске туннеля)
+    const TUNNEL_BASE = "https://brochures-count-idol-sustainable.trycloudflare.com";
     const API_BASE = TUNNEL_BASE ? TUNNEL_BASE.replace(/\/+$/, "") : (HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "");
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
@@ -1867,9 +1867,9 @@
       });
     }
 
-    async function saveMediaToDb(dataUrl) {
-      if (!dataUrl) return "";
-      const key = "img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    async function saveMediaToDb(dataUrl, explicitKey = "") {
+      if (!dataUrl || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image")) return "";
+      const key = explicitKey || ("img_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8));
       mediaCache[key] = dataUrl;
       try {
         const db = await openMediaDb();
@@ -1895,7 +1895,8 @@
             const keys = keysReq.result || [];
             const vals = valsReq.result || [];
             for (let i = 0; i < keys.length; i++) {
-              mediaCache[String(keys[i])] = vals[i];
+              const k = String(keys[i]);
+              if (!mediaCache[k]) mediaCache[k] = vals[i];
             }
             resolve();
           };
@@ -1929,6 +1930,7 @@
         if (c && typeof c.img === "string" && c.img.startsWith("data:image")) {
           if (!imgKey) imgKey = "cimg_" + cid;
           mediaCache[imgKey] = c.img;
+          saveMediaToDb(c.img, imgKey);
         }
         const rawItems = Array.isArray(c && c.items) ? c.items : [];
         const items = rawItems.map((it, j) => {
@@ -1937,6 +1939,7 @@
           if (it && typeof it.img === "string" && it.img.startsWith("data:image")) {
             if (!iKey) iKey = "iimg_" + iid;
             mediaCache[iKey] = it.img;
+            saveMediaToDb(it.img, iKey);
           }
           return {
             id: iid,
@@ -2107,13 +2110,15 @@
     function persistCasesOnly(forceRev = 0) {
       state.cases = normalizeCasesList(state.cases);
       state.catalogCustomized = true;
-      state.catalogRev = writeCatalogRev(forceRev || Date.now());
+      const prevRev = Number(state.catalogRev || readCatalogRev() || 0);
+      const nextRev = forceRev > prevRev ? forceRev : (prevRev + 1);
+      state.catalogRev = writeCatalogRev(nextRev);
       writeCasesToStorage(state.cases, state.catalogRev);
     }
 
     async function pushCatalogToServer() {
-      const rev = Number(state.catalogRev || writeCatalogRev(Date.now()));
-      persistCasesOnly(rev);
+      persistCasesOnly(Date.now());
+      const rev = Number(state.catalogRev);
       saveState();
 
       if (!SAVE_CATALOG_API_URL) return false;
@@ -2132,13 +2137,21 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             user_id: Number(state.user.id),
+            has_custom_cases: true,
             catalog_rev: rev,
             tonReceiver: state.tonReceiver,
             chances: state.chances,
             cases: payloadCases
           })
         });
-        return res.ok;
+        if (!res.ok) return false;
+        const saved = await res.json().catch(() => null);
+        if (saved && typeof saved.catalog_rev === "number" && saved.catalog_rev >= rev) {
+          state.catalogRev = writeCatalogRev(saved.catalog_rev);
+          writeCasesToStorage(state.cases, state.catalogRev);
+          saveState();
+        }
+        return true;
       } catch (_) {
         return false;
       }
@@ -2164,17 +2177,16 @@
 
         const serverRev = Number(data.catalog_rev || data.rev || 0);
         const localRev = Number(state.catalogRev || readCatalogRev() || 0);
-        const hasServerCases = Boolean(data.has_custom_cases) && Array.isArray(data.cases);
+        const hasServerCases = Boolean(data.has_custom_cases || serverRev > 0) && Array.isArray(data.cases);
 
         if (hasServerCases) {
-          const serverCases = normalizeCasesList(data.cases);
-          if (serverRev >= localRev || localRev === 0) {
-            state.cases = serverCases;
+          if (serverRev >= localRev || (!state.catalogCustomized && data.cases.length > 0)) {
+            state.cases = normalizeCasesList(data.cases);
             state.catalogCustomized = true;
-            state.catalogRev = serverRev || writeCatalogRev(Date.now());
+            state.catalogRev = writeCatalogRev(Math.max(serverRev, localRev, 1));
             writeCasesToStorage(state.cases, state.catalogRev);
             changed = true;
-          } else if (localRev > serverRev) {
+          } else if (localRev > serverRev && state.catalogCustomized) {
             await pushCatalogToServer();
           }
         } else if (localRev > 0 && state.catalogCustomized) {
@@ -4374,8 +4386,8 @@
       saveState();
       renderCases();
       renderAdmin(newId);
-      await pushCatalogToServer();
-      toast("Кейс создан и сохранён");
+      const ok = await pushCatalogToServer();
+      toast(ok ? "Кейс создан и сохранён на сервере" : "Кейс сохранён локально");
     }
 
     function renderAdminCaseForm() {
@@ -4612,10 +4624,10 @@
     updateDepEquivalent();
     renderWalletHistory();
     initTonConnect();
-    refreshPlayerStateFromServer();
 
     loadAllMediaFromDb().then(async () => {
       await syncCatalogFromServer();
+      await refreshPlayerStateFromServer();
       renderCases();
       renderInv();
       if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
