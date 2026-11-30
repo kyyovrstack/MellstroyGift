@@ -1654,12 +1654,10 @@
     const API_BASE = HAS_HTTP_ORIGIN ? window.location.origin.replace(/\/+$/, "") : "";
     const BILLING_API_URL = API_BASE ? `${API_BASE}/api/request` : "";
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
-    const STATE_API_URL = API_BASE ? `${API_BASE}/api/state` : "";
 
-    const STORE_KEY = "mellstroy_gift_ton_v11";
-    const BACKUP_KEY = "mellstroy_gift_ton_v11_backup";
-    const CASES_KEY = "mellstroy_gift_cases_v11";
-    const IDB_NAME = "mellstroy_gift_media_db_v11";
+    const STATE_KEY = "mellstroy_gift_state_v12";
+    const CASES_KEY = "mellstroy_gift_cases_v12";
+    const IDB_NAME = "mellstroy_gift_media_db_v12";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1786,8 +1784,6 @@
       const now = Date.now();
       return {
         tonReceiver: DEFAULT_TON_RECEIVER,
-        catalogUpdatedAt: 0,
-        pendingCatalogSync: false,
         user,
         balances: {
           [ADMIN_ID]: 100,
@@ -1945,117 +1941,124 @@
       });
     }
 
-    function readStorageJson(key) {
+    function readWindowCasesMirror() {
       try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
-
-    function loadPersistedCases() {
-      const direct = readStorageJson(CASES_KEY);
-      if (Array.isArray(direct)) {
-        return normalizeCasesList(direct);
-      }
+        if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
+          const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
+          if (Array.isArray(parsed)) return normalizeCasesList(parsed);
+        }
+      } catch (_) {}
       return null;
     }
 
-    function savePersistedCases(casesArr) {
-      const normalized = normalizeCasesList(casesArr);
-      window.__MELLSTROY_CASES__ = normalized;
+    function writeWindowCasesMirror(casesArr) {
       try {
-        localStorage.setItem(CASES_KEY, JSON.stringify(normalized));
+        const json = JSON.stringify(casesArr);
+        if (json.length < 400000) {
+          window.name = "MS_CASES:" + json;
+        }
       } catch (_) {}
-      return normalized;
+    }
+
+    function readCasesFromStorage() {
+      try {
+        const raw = localStorage.getItem(CASES_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return normalizeCasesList(parsed);
+          }
+        }
+      } catch (_) {}
+      return readWindowCasesMirror();
+    }
+
+    function writeCasesToStorage(casesArr) {
+      const clean = normalizeCasesList(casesArr);
+      writeWindowCasesMirror(clean);
+      try {
+        localStorage.setItem(CASES_KEY, JSON.stringify(clean));
+        return true;
+      } catch (_) {
+        return false;
+      }
     }
 
     function loadState() {
       const freshUser = detectUser();
-      const p1 = readStorageJson(STORE_KEY);
-      const p2 = readStorageJson(BACKUP_KEY);
-      let parsed = p1 || p2;
-      if (p1 && p2 && Number(p2.catalogUpdatedAt || 0) > Number(p1.catalogUpdatedAt || 0)) {
-        parsed = p2;
-      }
-      if (!parsed) {
-        const base = initialState();
-        const savedCases = loadPersistedCases();
-        if (savedCases) base.cases = savedCases;
-        return base;
-      }
-
+      const base = initialState();
+      let parsed = null;
       try {
-        const base = initialState();
-        const mergedBalances = {
-          [ADMIN_ID]: 100,
-          [DEFAULT_PLAYER_ID]: 0,
-          ...(parsed.balances || {})
-        };
-        if (typeof mergedBalances[freshUser.id] !== "number") {
-          mergedBalances[freshUser.id] = freshUser.id === ADMIN_ID ? 100 : 0;
-        }
-        const mergedProfiles = {
-          ...base.playerProfiles,
-          ...(parsed.playerProfiles || {})
-        };
-        if (!mergedProfiles[String(freshUser.id)]) {
-          mergedProfiles[String(freshUser.id)] = {
-            id: freshUser.id,
-            name: freshUser.name || "Игрок",
-            registeredAt: Date.now(),
-            wagered: 0,
-            won: 0,
-            caseOpens: []
-          };
-        }
-        const savedCases = loadPersistedCases();
-        const parsedCases = savedCases
-          ? savedCases
-          : (Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : base.cases);
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) parsed = JSON.parse(raw);
+      } catch (_) {}
 
+      const storedCases = readCasesFromStorage();
+      const resolvedCases = storedCases !== null
+        ? storedCases
+        : (parsed && Array.isArray(parsed.cases) ? normalizeCasesList(parsed.cases) : base.cases);
+
+      if (!parsed) {
         return {
           ...base,
-          ...parsed,
-          catalogUpdatedAt: Number(parsed.catalogUpdatedAt || 0),
-          pendingCatalogSync: Boolean(parsed.pendingCatalogSync),
-          tonReceiver: (parsed.tonReceiver && parsed.tonReceiver.trim()) ? parsed.tonReceiver.trim() : DEFAULT_TON_RECEIVER,
-          balances: mergedBalances,
-          playerProfiles: mergedProfiles,
-          chances: { ...base.chances, ...(parsed.chances || {}) },
-          inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
-          withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
-          cases: parsedCases,
-          user: freshUser
+          user: freshUser,
+          cases: resolvedCases
         };
-      } catch {
-        return initialState();
       }
+
+      const mergedBalances = {
+        [ADMIN_ID]: 100,
+        [DEFAULT_PLAYER_ID]: 0,
+        ...(parsed.balances || {})
+      };
+      if (typeof mergedBalances[freshUser.id] !== "number") {
+        mergedBalances[freshUser.id] = freshUser.id === ADMIN_ID ? 100 : 0;
+      }
+
+      const mergedProfiles = {
+        ...base.playerProfiles,
+        ...(parsed.playerProfiles || {})
+      };
+      if (!mergedProfiles[String(freshUser.id)]) {
+        mergedProfiles[String(freshUser.id)] = {
+          id: freshUser.id,
+          name: freshUser.name || "Игрок",
+          registeredAt: Date.now(),
+          wagered: 0,
+          won: 0,
+          caseOpens: []
+        };
+      }
+
+      return {
+        ...base,
+        ...parsed,
+        tonReceiver: (parsed.tonReceiver && String(parsed.tonReceiver).trim())
+          ? String(parsed.tonReceiver).trim()
+          : DEFAULT_TON_RECEIVER,
+        balances: mergedBalances,
+        playerProfiles: mergedProfiles,
+        chances: { ...base.chances, ...(parsed.chances || {}) },
+        inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+        deposits: Array.isArray(parsed.deposits) ? parsed.deposits : [],
+        withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
+        cases: resolvedCases,
+        user: freshUser
+      };
     }
 
     let state = loadState();
     ensurePlayerProfile(state.user.id, state.user.name);
     saveState();
 
-    let lastMutationTime = 0;
-
-    function markMutation() {
-      lastMutationTime = Date.now();
-    }
-
-    function touchCatalogStamp() {
-      state.catalogUpdatedAt = Math.max(Date.now(), Number(state.catalogUpdatedAt || 0) + 1);
-      state.pendingCatalogSync = true;
-      markMutation();
+    function persistCasesOnly() {
+      state.cases = normalizeCasesList(state.cases);
+      writeCasesToStorage(state.cases);
     }
 
     async function pushCatalogToServer() {
       if (!isAdminUser() || !SAVE_CATALOG_API_URL) return false;
       try {
-        const stamp = Number(state.catalogUpdatedAt || Date.now());
-        state.catalogUpdatedAt = stamp;
-
         const payloadCases = (state.cases || []).map(c => ({
           ...c,
           img: getImgSrc(c) || "",
@@ -2072,25 +2075,11 @@
             user_id: Number(state.user.id),
             tonReceiver: state.tonReceiver,
             chances: state.chances,
-            catalogUpdatedAt: stamp,
             cases: payloadCases
           })
         });
-        if (!res.ok) {
-          state.pendingCatalogSync = true;
-          saveState();
-          return false;
-        }
-        const respJson = await res.json().catch(() => ({}));
-        if (respJson && respJson.catalogUpdatedAt) {
-          state.catalogUpdatedAt = Math.max(stamp, Number(respJson.catalogUpdatedAt));
-        }
-        state.pendingCatalogSync = false;
-        saveState();
-        return true;
+        return res.ok;
       } catch (_) {
-        state.pendingCatalogSync = true;
-        saveState();
         return false;
       }
     }
@@ -2105,22 +2094,6 @@
           inventory: state.inventory || [],
           profile: prof
         });
-      } catch (_) {}
-    }
-
-    async function syncCatalogAndBalanceFromServer() {
-      if (!STATE_API_URL) return;
-      try {
-        if (isAdminUser() && state.pendingCatalogSync) {
-          await pushCatalogToServer();
-        }
-        saveState();
-        renderTop();
-        renderCases();
-        renderInv();
-        if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
-          renderAdmin();
-        }
       } catch (_) {}
     }
 
@@ -2336,7 +2309,6 @@
       }
 
       btn.disabled = true;
-      markMutation();
       setBalOf(state.user.id, curBal - amt);
       saveState();
       renderTop();
@@ -2474,7 +2446,6 @@
             if (payBtn) payBtn.disabled = false;
 
             const credited = Number(data.credited_ton);
-            markMutation();
             if (typeof data.balance === "number") {
               setBalOf(state.user.id, Number(data.balance));
             } else {
@@ -2607,42 +2578,17 @@
     }
 
     function saveState() {
+      persistCasesOnly();
       try {
-        state.cases = savePersistedCases(state.cases);
         const compactState = {
           ...state,
-          cases: (state.cases || []).map(c => ({
-            ...c,
-            img: "",
-            items: (c.items || []).map(it => ({ ...it, img: "" }))
-          })),
+          cases: [],
           inventory: (state.inventory || []).map(inv => ({ ...inv, img: "" }))
         };
-        const serialized = JSON.stringify(compactState);
-        localStorage.setItem(STORE_KEY, serialized);
-        localStorage.setItem(BACKUP_KEY, serialized);
+        localStorage.setItem(STATE_KEY, JSON.stringify(compactState));
         return true;
-      } catch (e) {
-        try {
-          state.cases = savePersistedCases(state.cases);
-          const fallbackState = {
-            ...state,
-            deposits: (state.deposits || []).slice(0, 15),
-            withdrawals: (state.withdrawals || []).slice(0, 15),
-            inventory: (state.inventory || []).slice(0, 40).map(inv => ({ ...inv, img: "" })),
-            cases: (state.cases || []).map(c => ({
-              ...c,
-              img: "",
-              items: (c.items || []).map(it => ({ ...it, img: "" }))
-            }))
-          };
-          const s2 = JSON.stringify(fallbackState);
-          localStorage.setItem(STORE_KEY, s2);
-          localStorage.setItem(BACKUP_KEY, s2);
-          return true;
-        } catch (_) {
-          return false;
-        }
+      } catch (_) {
+        return false;
       }
     }
 
@@ -2812,7 +2758,6 @@
 
       caseSpinning = true;
       lastDroppedUid = null;
-      markMutation();
       setBalOf(state.user.id, curBal - cost);
       recordBetStat(state.user.id, cost);
 
@@ -2934,7 +2879,6 @@
       if (idx !== -1) {
         const item = state.inventory.splice(idx, 1)[0];
         const val = Number(item.value || 0);
-        markMutation();
         setBalOf(state.user.id, balOf() + val);
         recordWinStat(state.user.id, val);
         saveState();
@@ -3252,7 +3196,6 @@
       if (curBal < totalCost) return toast(`Недостаточно TON (нужно ${fmt(totalCost)})`);
 
       clearBanner();
-      markMutation();
       setBalOf(state.user.id, curBal - totalCost);
       recordBetStat(state.user.id, totalCost);
       saveState();
@@ -3307,7 +3250,6 @@
       const payout = Number((b.bet * mult).toFixed(4));
 
       if (payout > 0) {
-        markMutation();
         setBalOf(state.user.id, balOf() + payout);
         recordWinStat(state.user.id, payout);
         saveState();
@@ -3510,7 +3452,6 @@
 
       slotsSpinning = true;
       clearBanner();
-      markMutation();
       setBalOf(state.user.id, curBal - cost);
       recordBetStat(state.user.id, cost);
       saveState();
@@ -3591,7 +3532,6 @@
         const mult = matchLen > 0 ? (multByMatch[matchLen] || 2.4) : 0;
         const payout = Number((cost * mult).toFixed(4));
         if (payout > 0) {
-          markMutation();
           setBalOf(state.user.id, balOf() + payout);
           recordWinStat(state.user.id, payout);
           saveState();
@@ -3694,7 +3634,6 @@
       if (curBal < bet) return toast("Недостаточно TON");
 
       clearBanner();
-      markMutation();
       setBalOf(state.user.id, curBal - bet);
       recordBetStat(state.user.id, bet);
       saveState();
@@ -3754,7 +3693,6 @@
       if (minesStep === 0) return toast("Откройте хотя бы одну клетку");
       const mult = getMinesMultiplier(minesCountCur, minesStep);
       const payout = Number((minesBetAmt * mult).toFixed(4));
-      markMutation();
       setBalOf(state.user.id, balOf() + payout);
       recordWinStat(state.user.id, payout);
       saveState();
@@ -3856,7 +3794,6 @@
         const payout = Number((crashMyBet.amount * crashCurM).toFixed(4));
         crashMyBet.cashedOut = true;
         crashMyBet.payout = payout;
-        markMutation();
         setBalOf(state.user.id, balOf() + payout);
         recordWinStat(state.user.id, payout);
         saveState();
@@ -3879,7 +3816,6 @@
       if (bet <= 0 || isNaN(bet)) return toast("Введите сумму ставки");
       if (curBal < bet) return toast("Недостаточно TON");
 
-      markMutation();
       setBalOf(state.user.id, curBal - bet);
       recordBetStat(state.user.id, bet);
       saveState();
@@ -3928,7 +3864,6 @@
             myEntry.cashedOut = true;
             myEntry.payout = payout;
           }
-          markMutation();
           setBalOf(state.user.id, balOf() + payout);
           recordWinStat(state.user.id, payout);
           saveState();
@@ -4049,7 +3984,6 @@
       if (!item) return;
       state.inventory.splice(idx, 1);
       const val = Number(item.value || 0);
-      markMutation();
       setBalOf(state.user.id, balOf() + val);
       recordWinStat(state.user.id, val);
       saveState();
@@ -4167,7 +4101,6 @@
       if (!isAdminUser()) return;
       const addr = document.getElementById("adminTonAddress").value.trim();
       state.tonReceiver = addr || DEFAULT_TON_RECEIVER;
-      touchCatalogStamp();
       saveState();
       await pushCatalogToServer();
       toast("Адрес приёма TON сохранён");
@@ -4181,7 +4114,6 @@
         mines: clampNum(document.getElementById("chMines").value, 1, 95, 35),
         crash: clampNum(document.getElementById("chCrash").value, 1, 95, 45)
       };
-      touchCatalogStamp();
       saveState();
       if (!minesActive) initMinesIdle();
       await pushCatalogToServer();
@@ -4212,7 +4144,7 @@
       });
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
-      touchCatalogStamp();
+      persistCasesOnly();
       saveState();
       renderCases();
       renderAdmin(newId);
@@ -4332,7 +4264,7 @@
       }
 
       editCasePickedImg = "";
-      touchCatalogStamp();
+      persistCasesOnly();
       saveState();
       renderCases();
       renderAdmin(cid);
@@ -4344,7 +4276,7 @@
       if (!isAdminUser()) return;
       state.cases = state.cases.filter(x => x.id !== cid);
       editCasePickedImg = "";
-      touchCatalogStamp();
+      persistCasesOnly();
       saveState();
       renderCases();
       renderAdmin();
@@ -4375,7 +4307,7 @@
         weight
       });
       addItemPickedImg = "";
-      touchCatalogStamp();
+      persistCasesOnly();
       saveState();
       renderCases();
       renderAdminCaseForm();
@@ -4397,7 +4329,7 @@
         it.img = "";
         delete editItemPickedImgs[iid];
       }
-      touchCatalogStamp();
+      persistCasesOnly();
       saveState();
       renderCases();
       renderAdminCaseForm();
@@ -4411,7 +4343,7 @@
       if (!c) return;
       c.items = (c.items || []).filter(x => x.id !== iid);
       delete editItemPickedImgs[iid];
-      touchCatalogStamp();
+      persistCasesOnly();
       saveState();
       renderCases();
       renderAdminCaseForm();
@@ -4423,7 +4355,6 @@
       if (!isAdminUser()) return;
       const amt = Number(document.getElementById("grantAmt").value || 0);
       if (amt <= 0) return toast("Введите сумму");
-      markMutation();
       setBalOf(ADMIN_ID, balOf(ADMIN_ID) + amt);
       saveState();
       renderTop();
@@ -4457,15 +4388,11 @@
     initTonConnect();
 
     loadAllMediaFromDb().then(() => {
-      const savedCases = loadPersistedCases();
-      state.cases = normalizeCasesList(savedCases || state.cases);
-      saveState();
       renderCases();
       renderInv();
       if (isAdminUser() && document.getElementById("view-admin").style.display === "block") {
         renderAdmin();
       }
-      syncCatalogAndBalanceFromServer();
     });
 
     startNewCrashLiveRound();
