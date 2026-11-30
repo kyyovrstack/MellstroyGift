@@ -1751,6 +1751,8 @@
       const now = Date.now();
       return {
         tonReceiver: DEFAULT_TON_RECEIVER,
+        catalogUpdatedAt: 0,
+        pendingCatalogSync: false,
         user,
         balances: {
           [ADMIN_ID]: 100,
@@ -1926,11 +1928,14 @@
         return {
           ...base,
           ...parsed,
+          catalogUpdatedAt: Number(parsed.catalogUpdatedAt || 0),
+          pendingCatalogSync: Boolean(parsed.pendingCatalogSync),
           tonReceiver: (parsed.tonReceiver && parsed.tonReceiver.trim()) ? parsed.tonReceiver.trim() : DEFAULT_TON_RECEIVER,
           balances: mergedBalances,
           playerProfiles: mergedProfiles,
           chances: { ...base.chances, ...(parsed.chances || {}) },
           withdrawals: Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [],
+          cases: Array.isArray(parsed.cases) && parsed.cases.length > 0 ? parsed.cases : base.cases,
           user: freshUser
         };
       } catch {
@@ -1942,9 +1947,38 @@
     ensurePlayerProfile(state.user.id, state.user.name);
     saveState();
 
+    function touchCatalogStamp() {
+      state.catalogUpdatedAt = Date.now();
+      state.pendingCatalogSync = true;
+    }
+
+    function hydrateServerCases(serverCases) {
+      return (serverCases || []).map(c => {
+        const caseObj = { ...c };
+        if (caseObj.img && caseObj.img.startsWith("data:image")) {
+          const key = caseObj.imgKey || ("srv_c_" + caseObj.id);
+          mediaCache[key] = caseObj.img;
+          caseObj.imgKey = key;
+        }
+        caseObj.items = (caseObj.items || []).map(it => {
+          const itemObj = { ...it };
+          if (itemObj.img && itemObj.img.startsWith("data:image")) {
+            const ikey = itemObj.imgKey || ("srv_i_" + itemObj.id);
+            mediaCache[ikey] = itemObj.img;
+            itemObj.imgKey = ikey;
+          }
+          return itemObj;
+        });
+        return caseObj;
+      });
+    }
+
     async function pushCatalogToServer() {
       if (!isAdminUser()) return false;
       try {
+        const stamp = Number(state.catalogUpdatedAt || Date.now());
+        state.catalogUpdatedAt = stamp;
+
         const payloadCases = [];
         for (const c of (state.cases || [])) {
           const cImg = getImgSrc(c) || c.img || "";
@@ -1970,16 +2004,23 @@
             user_id: Number(state.user.id),
             tonReceiver: state.tonReceiver,
             chances: state.chances,
+            catalogUpdatedAt: stamp,
             cases: payloadCases
           })
         });
         if (!res.ok) {
+          state.pendingCatalogSync = true;
+          saveState();
           toast("Сервер отклонил сохранение каталога");
           return false;
         }
+        state.pendingCatalogSync = false;
+        saveState();
         return true;
       } catch (_) {
-        toast("Нет связи с server.py — проверьте порт 8081");
+        state.pendingCatalogSync = true;
+        saveState();
+        toast("Нет связи с server.py — сохранено локально");
         return false;
       }
     }
@@ -1997,6 +2038,15 @@
 
     async function syncCatalogAndBalanceFromServer() {
       try {
+        if (isAdminUser() && state.pendingCatalogSync) {
+          const pushed = await pushCatalogToServer();
+          if (pushed) {
+            renderTop();
+            renderCases();
+            return;
+          }
+        }
+
         const res = await fetch(STATE_API_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2018,23 +2068,21 @@
         if (data.chances) {
           state.chances = { ...state.chances, ...data.chances };
         }
-        if (Array.isArray(data.cases) && data.cases.length > 0) {
-          for (const c of data.cases) {
-            if (c.img && c.img.startsWith("data:image")) {
-              const key = c.imgKey || ("srv_c_" + c.id);
-              mediaCache[key] = c.img;
-              c.imgKey = key;
-            }
-            for (const it of (c.items || [])) {
-              if (it.img && it.img.startsWith("data:image")) {
-                const ikey = it.imgKey || ("srv_i_" + it.id);
-                mediaCache[ikey] = it.img;
-                it.imgKey = ikey;
-              }
-            }
+
+        const serverStamp = Number(data.catalogUpdatedAt || 0);
+        const localStamp = Number(state.catalogUpdatedAt || 0);
+        const hasServerCases = Array.isArray(data.cases) && data.cases.length > 0;
+        const hasLocalCases = Array.isArray(state.cases) && state.cases.length > 0;
+
+        if (hasServerCases && (!hasLocalCases || serverStamp >= localStamp)) {
+          state.cases = hydrateServerCases(data.cases);
+          if (serverStamp > 0) {
+            state.catalogUpdatedAt = serverStamp;
           }
-          state.cases = data.cases;
+        } else if (hasLocalCases && isAdminUser() && localStamp > serverStamp) {
+          await pushCatalogToServer();
         }
+
         if (data.profile && data.profile.id) {
           state.playerProfiles[String(data.profile.id)] = {
             ...ensurePlayerProfile(data.profile.id),
@@ -4038,16 +4086,17 @@
       renderAdminCaseForm();
     }
 
-    function saveTonAddress() {
+    async function saveTonAddress() {
       if (!isAdminUser()) return;
       const addr = document.getElementById("adminTonAddress").value.trim();
       state.tonReceiver = addr || DEFAULT_TON_RECEIVER;
+      touchCatalogStamp();
       saveState();
-      pushCatalogToServer();
+      await pushCatalogToServer();
       toast("Адрес приёма TON сохранён");
     }
 
-    function saveGameChances() {
+    async function saveGameChances() {
       if (!isAdminUser()) return;
       state.chances = {
         plinko: clampNum(document.getElementById("chPlinko").value, 1, 95, 42),
@@ -4055,8 +4104,9 @@
         mines: clampNum(document.getElementById("chMines").value, 1, 95, 35),
         crash: clampNum(document.getElementById("chCrash").value, 1, 95, 45)
       };
+      touchCatalogStamp();
       saveState();
-      pushCatalogToServer();
+      await pushCatalogToServer();
       if (!minesActive) initMinesIdle();
       toast("Шансы игр сохранены");
     }
@@ -4084,6 +4134,7 @@
       });
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
+      touchCatalogStamp();
       saveState();
       renderCases();
       renderAdmin();
@@ -4203,6 +4254,7 @@
       }
 
       editCasePickedImg = "";
+      touchCatalogStamp();
       saveState();
       renderCases();
       renderAdmin();
@@ -4214,6 +4266,7 @@
       if (!isAdminUser()) return;
       state.cases = state.cases.filter(x => x.id !== cid);
       editCasePickedImg = "";
+      touchCatalogStamp();
       saveState();
       renderCases();
       renderAdmin();
@@ -4243,6 +4296,7 @@
         weight
       });
       addItemPickedImg = "";
+      touchCatalogStamp();
       saveState();
       renderCases();
       renderAdminCaseForm();
@@ -4264,6 +4318,7 @@
         it.img = "";
         delete editItemPickedImgs[iid];
       }
+      touchCatalogStamp();
       saveState();
       renderCases();
       await pushCatalogToServer();
@@ -4276,6 +4331,7 @@
       if (!c) return;
       c.items = c.items.filter(x => x.id !== iid);
       delete editItemPickedImgs[iid];
+      touchCatalogStamp();
       saveState();
       renderCases();
       renderAdminCaseForm();
