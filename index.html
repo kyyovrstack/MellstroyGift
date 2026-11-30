@@ -1669,9 +1669,10 @@
     const SAVE_CATALOG_API_URL = API_BASE ? `${API_BASE}/api/save_catalog` : "";
     const CATALOG_API_URL = API_BASE ? `${API_BASE}/api/get_catalog` : "";
 
-    const STATE_KEY = "mellstroy_gift_state_v12";
-    const CASES_KEY = "mellstroy_gift_cases_v12";
-    const IDB_NAME = "mellstroy_gift_media_db_v12";
+    const STATE_KEY = "mellstroy_gift_state_v13";
+    const CASES_KEY = "mellstroy_gift_cases_v13";
+    const CATALOG_REV_KEY = "mellstroy_gift_catalog_rev_v13";
+    const IDB_NAME = "mellstroy_gift_media_db_v13";
     const IDB_STORE = "images";
     const SLOT_SYMBOLS = ["🐸", "🚀", "🍇", "💎", "🍭", "🧱", "👑", "⚡"];
 
@@ -1798,6 +1799,7 @@
       const now = Date.now();
       return {
         catalogCustomized: false,
+        catalogRev: 0,
         tonReceiver: DEFAULT_TON_RECEIVER,
         user,
         balances: {
@@ -1956,21 +1958,46 @@
       });
     }
 
+    function readCatalogRev() {
+      try {
+        const v = Number(localStorage.getItem(CATALOG_REV_KEY) || 0);
+        if (v > 0) return v;
+      } catch (_) {}
+      try {
+        if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
+          const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            return Number(parsed.rev || 0);
+          }
+        }
+      } catch (_) {}
+      return 0;
+    }
+
+    function writeCatalogRev(rev) {
+      const n = Math.max(1, Number(rev || Date.now()));
+      try {
+        localStorage.setItem(CATALOG_REV_KEY, String(n));
+      } catch (_) {}
+      return n;
+    }
+
     function readWindowCasesMirror() {
       try {
         if (typeof window.name === "string" && window.name.startsWith("MS_CASES:")) {
           const parsed = JSON.parse(window.name.slice("MS_CASES:".length));
           if (Array.isArray(parsed)) return normalizeCasesList(parsed);
+          if (parsed && Array.isArray(parsed.cases)) return normalizeCasesList(parsed.cases);
         }
       } catch (_) {}
       return null;
     }
 
-    function writeWindowCasesMirror(casesArr) {
+    function writeWindowCasesMirror(casesArr, rev = 0) {
       try {
-        const json = JSON.stringify(casesArr);
-        if (json.length < 1500000) {
-          window.name = "MS_CASES:" + json;
+        const payload = JSON.stringify({ rev: Number(rev || Date.now()), cases: casesArr });
+        if (payload.length < 1500000) {
+          window.name = "MS_CASES:" + payload;
         }
       } catch (_) {}
     }
@@ -1988,9 +2015,10 @@
       return readWindowCasesMirror();
     }
 
-    function writeCasesToStorage(casesArr) {
+    function writeCasesToStorage(casesArr, rev = 0) {
       const clean = normalizeCasesList(casesArr);
-      writeWindowCasesMirror(clean);
+      const nextRev = writeCatalogRev(rev || Date.now());
+      writeWindowCasesMirror(clean, nextRev);
       try {
         localStorage.setItem(CASES_KEY, JSON.stringify(clean));
         return true;
@@ -2009,6 +2037,7 @@
       } catch (_) {}
 
       const storedCases = readCasesFromStorage();
+      const storedRev = Math.max(Number((parsed && parsed.catalogRev) || 0), readCatalogRev());
       const hasCustomFlag = Boolean(parsed && parsed.catalogCustomized) || storedCases !== null;
       const resolvedCases = storedCases !== null
         ? storedCases
@@ -2021,7 +2050,8 @@
           ...base,
           user: freshUser,
           cases: resolvedCases,
-          catalogCustomized: false
+          catalogRev: storedRev,
+          catalogCustomized: hasCustomFlag
         };
       }
 
@@ -2053,6 +2083,7 @@
         ...base,
         ...parsed,
         catalogCustomized: hasCustomFlag,
+        catalogRev: storedRev,
         tonReceiver: (parsed.tonReceiver && String(parsed.tonReceiver).trim())
           ? String(parsed.tonReceiver).trim()
           : DEFAULT_TON_RECEIVER,
@@ -2071,14 +2102,19 @@
     ensurePlayerProfile(state.user.id, state.user.name);
     saveState();
 
-    function persistCasesOnly() {
+    function persistCasesOnly(forceRev = 0) {
       state.cases = normalizeCasesList(state.cases);
       state.catalogCustomized = true;
-      writeCasesToStorage(state.cases);
+      state.catalogRev = writeCatalogRev(forceRev || Date.now());
+      writeCasesToStorage(state.cases, state.catalogRev);
     }
 
     async function pushCatalogToServer() {
-      if (!isAdminUser() || !SAVE_CATALOG_API_URL) return false;
+      const rev = Number(state.catalogRev || writeCatalogRev(Date.now()));
+      persistCasesOnly(rev);
+      saveState();
+
+      if (!SAVE_CATALOG_API_URL) return false;
       try {
         const payloadCases = (state.cases || []).map(c => ({
           ...c,
@@ -2094,6 +2130,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             user_id: Number(state.user.id),
+            catalog_rev: rev,
             tonReceiver: state.tonReceiver,
             chances: state.chances,
             cases: payloadCases
@@ -2108,7 +2145,7 @@
     async function syncCatalogFromServer() {
       if (!CATALOG_API_URL) return;
       try {
-        const res = await fetch(CATALOG_API_URL, { cache: "no-store" });
+        const res = await fetch(`${CATALOG_API_URL}?_t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (!data || !data.ok) return;
@@ -2122,11 +2159,24 @@
           state.chances = { ...state.chances, ...data.chances };
           changed = true;
         }
-        if (data.has_custom_cases && Array.isArray(data.cases)) {
-          state.cases = normalizeCasesList(data.cases);
-          state.catalogCustomized = true;
-          writeCasesToStorage(state.cases);
-          changed = true;
+
+        const serverRev = Number(data.catalog_rev || data.rev || 0);
+        const localRev = Number(state.catalogRev || readCatalogRev() || 0);
+        const hasServerCases = Boolean(data.has_custom_cases) && Array.isArray(data.cases);
+
+        if (hasServerCases) {
+          const serverCases = normalizeCasesList(data.cases);
+          if (serverRev >= localRev || localRev === 0) {
+            state.cases = serverCases;
+            state.catalogCustomized = true;
+            state.catalogRev = serverRev || writeCatalogRev(Date.now());
+            writeCasesToStorage(state.cases, state.catalogRev);
+            changed = true;
+          } else if (localRev > serverRev) {
+            await pushCatalogToServer();
+          }
+        } else if (localRev > 0 && state.catalogCustomized) {
+          await pushCatalogToServer();
         }
 
         if (changed) {
@@ -2745,10 +2795,12 @@
     function saveState() {
       const cleanCases = normalizeCasesList(state.cases);
       state.cases = cleanCases;
-      writeCasesToStorage(cleanCases);
+      const rev = Number(state.catalogRev || readCatalogRev() || 0);
+      writeCasesToStorage(cleanCases, rev);
       try {
         const compactState = {
           ...state,
+          catalogRev: rev,
           cases: cleanCases.map(c => ({
             ...c,
             img: "",
@@ -4316,7 +4368,7 @@
       });
       document.getElementById("newCaseTitle").value = "";
       clearNewCaseImg();
-      persistCasesOnly();
+      persistCasesOnly(Date.now());
       saveState();
       renderCases();
       renderAdmin(newId);
@@ -4436,7 +4488,7 @@
       }
 
       editCasePickedImg = "";
-      persistCasesOnly();
+      persistCasesOnly(Date.now());
       saveState();
       renderCases();
       renderAdmin(cid);
@@ -4448,7 +4500,7 @@
       if (!isAdminUser()) return;
       state.cases = state.cases.filter(x => x.id !== cid);
       editCasePickedImg = "";
-      persistCasesOnly();
+      persistCasesOnly(Date.now());
       saveState();
       renderCases();
       renderAdmin();
@@ -4479,7 +4531,7 @@
         weight
       });
       addItemPickedImg = "";
-      persistCasesOnly();
+      persistCasesOnly(Date.now());
       saveState();
       renderCases();
       renderAdminCaseForm();
@@ -4501,7 +4553,7 @@
         it.img = "";
         delete editItemPickedImgs[iid];
       }
-      persistCasesOnly();
+      persistCasesOnly(Date.now());
       saveState();
       renderCases();
       renderAdminCaseForm();
@@ -4515,7 +4567,7 @@
       if (!c) return;
       c.items = (c.items || []).filter(x => x.id !== iid);
       delete editItemPickedImgs[iid];
-      persistCasesOnly();
+      persistCasesOnly(Date.now());
       saveState();
       renderCases();
       renderAdminCaseForm();
