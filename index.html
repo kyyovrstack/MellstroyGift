@@ -136,6 +136,15 @@
       justify-content: space-between;
     }
 
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+
     /* CASES GRID */
     .cases-grid {
       display: grid;
@@ -813,6 +822,7 @@
     <section id="sec-cases" class="section active">
       <div class="section-title">
         <span>🎁 Кейсы за TON</span>
+        <span class="sync-badge" id="syncStatus">Локально</span>
       </div>
       <div class="cases-grid" id="casesGrid"></div>
     </section>
@@ -1028,7 +1038,7 @@
         <input type="number" id="editCasePrice" step="0.1" placeholder="5">
       </div>
       <div class="form-field">
-        <label>Фото кейса (ссылка или файл)</label>
+        <label>Фото кейса (лучше прямая ссылка https://...)</label>
         <input type="text" id="editCaseImg" placeholder="https://...">
         <input type="file" accept="image/*" style="margin-top:6px; font-size:11px;" onchange="handleImageUpload(this, 'editCaseImg')">
       </div>
@@ -1055,7 +1065,7 @@
           </div>
         </div>
         <div class="form-field">
-          <label>Фото подарка (ссылка или файл)</label>
+          <label>Фото подарка (лучше прямая ссылка https://...)</label>
           <input type="text" id="giftImgInput" placeholder="URL фото подарка">
           <input type="file" accept="image/*" style="margin-top:6px; font-size:11px;" onchange="handleImageUpload(this, 'giftImgInput')">
         </div>
@@ -1087,9 +1097,15 @@
   </nav>
 
   <script>
+    // ================= SUPABASE CONFIG =================
+    // В клиент вставляется только publishable-ключ; секретный ключ в браузере не используется.
+    // Если URL твоего проекта отличается, замени SUPABASE_URL на Project URL из настроек Supabase.
+    const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_tuZ8DhQusariwnue3dIwGg_MsfnMHCj';
+    const hasSupabase = SUPABASE_URL.includes('.supabase.co') && !SUPABASE_URL.includes('YOUR_PROJECT_ID') && Boolean(SUPABASE_PUBLISHABLE_KEY);
+
     const ADMIN_ID = 5200591975;
     const tg = window.Telegram?.WebApp;
-    const hasCloudStorage = Boolean(tg?.CloudStorage);
 
     if (tg) {
       tg.ready();
@@ -1107,12 +1123,12 @@
     }
 
     const STORAGE_KEYS = {
-      balance: 'mg_ton_balance_v4',
-      inventory: 'mg_ton_inventory_v4',
-      cases: 'mg_ton_cases_v4',
-      editedFlag: 'mg_custom_cases_edited_v4',
-      chances: 'mg_game_chances_v4',
-      userBalances: 'mg_user_balances_v4'
+      balance: 'mg_ton_balance_v5',
+      inventory: 'mg_ton_inventory_v5',
+      cases: 'mg_ton_cases_cache_v5',
+      seeded: 'mg_cases_seeded_v5',
+      chances: 'mg_game_chances_v5',
+      userBalances: 'mg_user_balances_v5'
     };
 
     const defaultCases = [
@@ -1150,7 +1166,6 @@
       }
     }
 
-    let isCasesEditedByUser = localStorage.getItem(STORAGE_KEYS.editedFlag) === '1';
     let rawBal = parseFloat(localStorage.getItem(STORAGE_KEYS.balance));
     let balance = isNaN(rawBal) ? 25.0 : rawBal;
     let inventory = readJsonSafe(STORAGE_KEYS.inventory, []);
@@ -1162,88 +1177,100 @@
       crash: 55
     });
 
-    function resolveInitialCases() {
-      const fromLocal = readJsonSafe(STORAGE_KEYS.cases, null);
-      if (Array.isArray(fromLocal) && (fromLocal.length > 0 || isCasesEditedByUser)) {
-        return fromLocal;
+    const cachedCases = readJsonSafe(STORAGE_KEYS.cases, null);
+    const wasSeeded = localStorage.getItem(STORAGE_KEYS.seeded) === '1';
+    let casesData = Array.isArray(cachedCases) && (cachedCases.length > 0 || wasSeeded)
+      ? cachedCases
+      : JSON.parse(JSON.stringify(defaultCases));
+
+    function setSyncBadge(text, ok = false) {
+      const el = document.getElementById('syncStatus');
+      if (!el) return;
+      el.innerText = text;
+      el.style.color = ok ? 'var(--neon-green)' : 'var(--text-muted)';
+    }
+
+    async function sbRequest(path, method = 'GET', body = null) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+        method,
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: body ? JSON.stringify(body) : null
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || `HTTP ${res.status}`);
       }
-      return JSON.parse(JSON.stringify(defaultCases));
+      if (res.status === 204) return null;
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
     }
 
-    let casesData = resolveInitialCases();
+    async function upsertCaseToSupabase(caseObj, index = 0) {
+      if (!hasSupabase) return;
+      const row = {
+        id: Number(caseObj.id),
+        name: String(caseObj.name),
+        price: Number(caseObj.price),
+        img: String(caseObj.img),
+        gifts: Array.isArray(caseObj.gifts) ? caseObj.gifts : [],
+        sort_order: Number(caseObj.sort_order ?? (index + 1))
+      };
+      await sbRequest('cases?on_conflict=id', 'POST', row);
+    }
 
-    function cloudSetItem(key, valueStr) {
-      if (!hasCloudStorage) return;
+    async function deleteCaseFromSupabase(caseId) {
+      if (!hasSupabase) return;
+      await sbRequest(`cases?id=eq.${Number(caseId)}`, 'DELETE');
+    }
+
+    async function syncCasesFromSupabase() {
+      if (!hasSupabase) {
+        setSyncBadge('Укажи URL БД');
+        return;
+      }
+      setSyncBadge('База...');
       try {
-        if (String(valueStr).length <= 3900) {
-          tg.CloudStorage.setItem(key, String(valueStr), () => {});
+        const rows = await sbRequest('cases?select=*&order=sort_order.asc,id.asc', 'GET');
+        if (Array.isArray(rows) && rows.length > 0) {
+          casesData = rows.map(r => ({
+            id: Number(r.id),
+            name: r.name,
+            price: Number(r.price),
+            img: r.img,
+            gifts: Array.isArray(r.gifts) ? r.gifts : [],
+            sort_order: Number(r.sort_order || 0)
+          }));
+          localStorage.setItem(STORAGE_KEYS.seeded, '1');
+          localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(casesData));
+          renderCases();
+          renderAdminCases();
+          setSyncBadge('БД онлайн', true);
+        } else if (!wasSeeded) {
+          for (let i = 0; i < defaultCases.length; i++) {
+            await upsertCaseToSupabase(defaultCases[i], i);
+          }
+          localStorage.setItem(STORAGE_KEYS.seeded, '1');
+          casesData = JSON.parse(JSON.stringify(defaultCases));
+          localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(casesData));
+          renderCases();
+          renderAdminCases();
+          setSyncBadge('БД онлайн', true);
+        } else {
+          casesData = [];
+          localStorage.setItem(STORAGE_KEYS.cases, '[]');
+          renderCases();
+          renderAdminCases();
+          setSyncBadge('БД онлайн', true);
         }
-      } catch (e) {}
-    }
-
-    function syncFromCloudStorage() {
-      if (!hasCloudStorage) return;
-      try {
-        tg.CloudStorage.getItems(Object.values(STORAGE_KEYS), (err, values) => {
-          if (err || !values) return;
-          let updated = false;
-
-          if (values[STORAGE_KEYS.editedFlag] === '1') {
-            isCasesEditedByUser = true;
-            localStorage.setItem(STORAGE_KEYS.editedFlag, '1');
-          }
-
-          if (values[STORAGE_KEYS.cases] !== undefined && values[STORAGE_KEYS.cases] !== '') {
-            try {
-              const parsedCases = JSON.parse(values[STORAGE_KEYS.cases]);
-              if (Array.isArray(parsedCases) && (parsedCases.length > 0 || isCasesEditedByUser)) {
-                casesData = parsedCases;
-                localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(casesData));
-                updated = true;
-              }
-            } catch (e) {}
-          }
-
-          if (values[STORAGE_KEYS.balance] !== undefined && values[STORAGE_KEYS.balance] !== '') {
-            const cb = parseFloat(values[STORAGE_KEYS.balance]);
-            if (!isNaN(cb)) {
-              balance = cb;
-              localStorage.setItem(STORAGE_KEYS.balance, String(balance));
-              updated = true;
-            }
-          }
-
-          if (values[STORAGE_KEYS.inventory] !== undefined && values[STORAGE_KEYS.inventory] !== '') {
-            try {
-              const parsedInv = JSON.parse(values[STORAGE_KEYS.inventory]);
-              if (Array.isArray(parsedInv)) {
-                inventory = parsedInv;
-                localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify(inventory));
-                updated = true;
-              }
-            } catch (e) {}
-          }
-
-          if (values[STORAGE_KEYS.chances] !== undefined && values[STORAGE_KEYS.chances] !== '') {
-            try {
-              const parsedCh = JSON.parse(values[STORAGE_KEYS.chances]);
-              if (parsedCh && typeof parsedCh === 'object') {
-                gameChances = { ...gameChances, ...parsedCh };
-                localStorage.setItem(STORAGE_KEYS.chances, JSON.stringify(gameChances));
-                updated = true;
-              }
-            } catch (e) {}
-          }
-
-          if (updated) {
-            document.getElementById('balanceDisplay').innerText = fmtTon(balance);
-            renderCases();
-            renderAdminCases();
-            renderInventory();
-            loadChancesInputs();
-          }
-        });
-      } catch (e) {}
+      } catch (err) {
+        console.error('Supabase sync error:', err);
+        setSyncBadge('Ошибка БД');
+      }
     }
 
     function fmtTon(val) {
@@ -1251,31 +1278,18 @@
       return n.toFixed(2).replace(/\.00$/, '') + ' TON';
     }
 
-    function saveState() {
+    function saveLocalState() {
       balance = Math.max(0, +Number(balance).toFixed(4));
-      const casesStr = JSON.stringify(casesData);
-      const invStr = JSON.stringify(inventory);
-      const chancesStr = JSON.stringify(gameChances);
-      const uidBalStr = JSON.stringify(userBalancesById);
-      const editedStr = isCasesEditedByUser ? '1' : '0';
-
       try {
         localStorage.setItem(STORAGE_KEYS.balance, String(balance));
-        localStorage.setItem(STORAGE_KEYS.cases, casesStr);
-        localStorage.setItem(STORAGE_KEYS.editedFlag, editedStr);
-        localStorage.setItem(STORAGE_KEYS.inventory, invStr);
-        localStorage.setItem(STORAGE_KEYS.chances, chancesStr);
-        localStorage.setItem(STORAGE_KEYS.userBalances, uidBalStr);
+        localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(casesData));
+        localStorage.setItem(STORAGE_KEYS.seeded, '1');
+        localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify(inventory));
+        localStorage.setItem(STORAGE_KEYS.chances, JSON.stringify(gameChances));
+        localStorage.setItem(STORAGE_KEYS.userBalances, JSON.stringify(userBalancesById));
       } catch (e) {
-        showToast('Фото слишком большое — вставь ссылку на картинку');
+        showToast('Фото слишком большое — вставь ссылку https://');
       }
-
-      cloudSetItem(STORAGE_KEYS.balance, String(balance));
-      cloudSetItem(STORAGE_KEYS.cases, casesStr);
-      cloudSetItem(STORAGE_KEYS.editedFlag, editedStr);
-      cloudSetItem(STORAGE_KEYS.inventory, invStr);
-      cloudSetItem(STORAGE_KEYS.chances, chancesStr);
-
       document.getElementById('balanceDisplay').innerText = fmtTon(balance);
     }
 
@@ -1290,7 +1304,7 @@
 
     function addDemoBalance() {
       balance += 10;
-      saveState();
+      saveLocalState();
       showToast('+10 TON на баланс!');
     }
 
@@ -1307,7 +1321,10 @@
       document.getElementById('sec-' + tab).classList.add('active');
       btn.classList.add('active');
 
-      if (tab === 'cases') renderCases();
+      if (tab === 'cases') {
+        renderCases();
+        syncCasesFromSupabase();
+      }
       if (tab === 'inv') renderInventory();
       if (tab === 'admin') {
         renderAdminCases();
@@ -1346,6 +1363,10 @@
 
     function renderCases() {
       const grid = document.getElementById('casesGrid');
+      if (!casesData.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:30px;">Кейсов пока нет. Добавь их в Админ-панели.</div>';
+        return;
+      }
       grid.innerHTML = casesData.map(c => `
         <div class="case-card" onclick="openCaseModal(${c.id})">
           <img class="case-img" src="${c.img}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4213/4213958.png'">
@@ -1420,7 +1441,7 @@
       if (balance < activeCase.price) return showToast('Недостаточно TON!');
 
       balance -= activeCase.price;
-      saveState();
+      saveLocalState();
       isSpinningCase = true;
       document.getElementById('openCaseBtn').disabled = true;
 
@@ -1448,7 +1469,7 @@
         isSpinningCase = false;
         document.getElementById('openCaseBtn').disabled = false;
         inventory.unshift({ ...winGift, uid: Date.now() });
-        saveState();
+        saveLocalState();
         showToast(`🎉 Выпало: ${winGift.name} (${fmtTon(winGift.price)})`);
       }, 4200);
     }
@@ -1473,7 +1494,7 @@
       const item = inventory[index];
       balance += Number(item.price);
       inventory.splice(index, 1);
-      saveState();
+      saveLocalState();
       renderInventory();
       showToast(`Продано: +${fmtTon(item.price)}`);
     }
@@ -1483,7 +1504,7 @@
       const total = inventory.reduce((s, i) => s + Number(i.price), 0);
       balance += total;
       inventory = [];
-      saveState();
+      saveLocalState();
       renderInventory();
       showToast(`Всё продано: +${fmtTon(total)}`);
     }
@@ -1516,7 +1537,7 @@
         balance += amount;
       }
 
-      saveState();
+      saveLocalState();
       showToast(`Выдано ${fmtTon(amount)} для ID ${uid}`);
     }
 
@@ -1535,7 +1556,7 @@
         slots: clamp(document.getElementById('chanceSlotsInput').value, 45),
         crash: clamp(document.getElementById('chanceCrashInput').value, 55)
       };
-      saveState();
+      saveLocalState();
       showToast('Шансы игр сохранены!');
     }
 
@@ -1630,32 +1651,50 @@
       renderEditorGifts();
     }
 
-    function persistCurrentCaseState() {
+    async function persistCurrentCaseState() {
       const name = document.getElementById('editCaseName').value.trim() || 'Новый кейс';
       const price = parseFloat(document.getElementById('editCasePrice').value) || 5;
       const img = document.getElementById('editCaseImg').value.trim() || 'https://cdn-icons-png.flaticon.com/512/4213/4213958.png';
 
-      isCasesEditedByUser = true;
+      let targetCaseObj;
+      let targetIndex = 0;
 
       if (editingCaseId !== null) {
         const idx = casesData.findIndex(c => Number(c.id) === editingCaseId);
         if (idx !== -1) {
-          casesData[idx] = { id: editingCaseId, name, price, img, gifts: [...tempGifts] };
+          targetIndex = idx;
+          targetCaseObj = { ...casesData[idx], id: editingCaseId, name, price, img, gifts: [...tempGifts] };
+          casesData[idx] = targetCaseObj;
         } else {
-          casesData.push({ id: editingCaseId, name, price, img, gifts: [...tempGifts] });
+          targetIndex = casesData.length;
+          targetCaseObj = { id: editingCaseId, name, price, img, gifts: [...tempGifts], sort_order: Date.now() };
+          casesData.push(targetCaseObj);
         }
       } else {
         const newId = Date.now();
         editingCaseId = newId;
-        casesData.push({ id: newId, name, price, img, gifts: [...tempGifts] });
+        targetIndex = casesData.length;
+        targetCaseObj = { id: newId, name, price, img, gifts: [...tempGifts], sort_order: newId };
+        casesData.push(targetCaseObj);
       }
 
-      saveState();
+      saveLocalState();
       renderAdminCases();
       renderCases();
+
+      if (hasSupabase) {
+        try {
+          await upsertCaseToSupabase(targetCaseObj, targetIndex);
+          setSyncBadge('БД онлайн', true);
+        } catch (err) {
+          console.error('Supabase save error:', err);
+          setSyncBadge('Ошибка БД');
+          showToast('Ошибка записи в базу — проверь SUPABASE_URL и политику');
+        }
+      }
     }
 
-    function saveGiftToCurrentCase() {
+    async function saveGiftToCurrentCase() {
       const name = document.getElementById('giftNameInput').value.trim();
       const price = parseFloat(document.getElementById('giftPriceInput').value);
       const chance = parseFloat(document.getElementById('giftChanceInput').value) || 10;
@@ -1674,29 +1713,37 @@
         tempGifts.push(giftObj);
       }
 
-      persistCurrentCaseState();
+      await persistCurrentCaseState();
       clearGiftInputs();
       renderEditorGifts();
       showToast('КЕЙС СОХРАНЕН');
     }
 
-    function saveCaseChanges() {
+    async function saveCaseChanges() {
       const name = document.getElementById('editCaseName').value.trim();
       const price = parseFloat(document.getElementById('editCasePrice').value);
       if (!name || isNaN(price) || price <= 0) {
         return showToast('Заполни название и цену в TON');
       }
-      persistCurrentCaseState();
+      await persistCurrentCaseState();
       closeModal('adminEditorModal');
       showToast('КЕЙС СОХРАНЕН');
     }
 
-    function deleteCase(id) {
-      isCasesEditedByUser = true;
+    async function deleteCase(id) {
       casesData = casesData.filter(c => Number(c.id) !== Number(id));
-      saveState();
+      saveLocalState();
       renderAdminCases();
       renderCases();
+      if (hasSupabase) {
+        try {
+          await deleteCaseFromSupabase(id);
+          setSyncBadge('БД онлайн', true);
+        } catch (err) {
+          console.error('Supabase delete error:', err);
+          setSyncBadge('Ошибка БД');
+        }
+      }
       showToast('Кейс удалён');
     }
 
@@ -1708,7 +1755,7 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement('canvas');
-          const maxSize = 140;
+          const maxSize = 120;
           let w = img.width;
           let h = img.height;
           if (w > h && w > maxSize) {
@@ -1722,7 +1769,7 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.65);
           showToast('Фото загружено!');
         };
         img.src = e.target.result;
@@ -1794,7 +1841,7 @@
       if (!canvas.width || !plinkoPins.length) initPlinko();
 
       balance -= bet;
-      saveState();
+      saveLocalState();
 
       const risk = document.getElementById('plinkoRisk').value;
       const favorEdge = (Math.random() * 100) < gameChances.plinko;
@@ -1881,7 +1928,7 @@
           const mult = plinkoMultsMap[b.risk][slotIndex];
           const win = b.bet * mult;
           balance += win;
-          saveState();
+          saveLocalState();
 
           const slotEl = document.getElementById(`pslot-${slotIndex}`);
           if (slotEl) {
@@ -1945,7 +1992,7 @@
         const bet = parseFloat(document.getElementById('minesBet').value);
         if (!bet || bet <= 0 || balance < bet) return showToast('Недостаточно TON!');
         balance -= bet;
-        saveState();
+        saveLocalState();
 
         minesCurrentBet = bet;
         minesBombsCount = parseInt(document.getElementById('minesCount').value);
@@ -1971,7 +2018,7 @@
         const mult = calcMinesMult(minesRevealed, minesBombsCount);
         const win = minesCurrentBet * mult;
         balance += win;
-        saveState();
+        saveLocalState();
         minesActive = false;
         renderMinesBoard(true);
         btn.innerText = 'Начать игру';
@@ -2028,7 +2075,7 @@
       if (!bet || bet <= 0 || balance < bet) return showToast('Недостаточно TON!');
 
       balance -= bet;
-      saveState();
+      saveLocalState();
       slotsSpinning = true;
       document.getElementById('slotsSpinBtn').disabled = true;
       document.getElementById('slotsLastWin').innerText = 'Крутим барабаны...';
@@ -2087,7 +2134,7 @@
         if (mult > 0) {
           const win = bet * mult;
           balance += win;
-          saveState();
+          saveLocalState();
           document.getElementById('slotsLastWin').innerText = `🎉 Занос ${mult}x: +${fmtTon(win)}!`;
           showToast(`🎰 Занос ${mult}x! +${fmtTon(win)}`);
         } else {
@@ -2112,7 +2159,7 @@
         const bet = parseFloat(document.getElementById('crashBet').value);
         if (!bet || bet <= 0 || balance < bet) return showToast('Недостаточно TON!');
         balance -= bet;
-        saveState();
+        saveLocalState();
 
         crashBetAmount = bet;
         crashMult = 1.00;
@@ -2151,7 +2198,7 @@
         crashRunning = false;
         const win = crashBetAmount * crashMult;
         balance += win;
-        saveState();
+        saveLocalState();
         document.getElementById('crashMultDisplay').style.color = 'var(--neon-green)';
         btn.innerText = 'Запустить ракету';
         btn.classList.remove('btn-green');
@@ -2188,7 +2235,7 @@
     renderCases();
     renderMinesBoard();
     loadChancesInputs();
-    syncFromCloudStorage();
+    syncCasesFromSupabase();
   </script>
 </body>
 </html>
