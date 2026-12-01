@@ -9,7 +9,7 @@
   :root {
     --bg: #09090f;
     --panel: #12121f;
-    --panel-2: #181829;
+    --panel-2: #18182a;
     --pink: #ff007f;
     --cyan: #00f0ff;
     --purple: #8a2be2;
@@ -190,6 +190,7 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    align-items: center;
   }
   button, input, select {
     font-family: inherit;
@@ -251,9 +252,6 @@
     padding: 12px;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   }
-  .neon-card:hover {
-    border-color: rgba(0, 240, 255, 0.38);
-  }
   .media-box {
     width: 100%;
     height: 112px;
@@ -297,8 +295,8 @@
     border-radius: 12px;
     padding: 10px 12px;
     color: #fff;
-    font-size: 14px;
-    margin-bottom: 10px;
+    font-size: 13px;
+    margin-bottom: 8px;
   }
   .input-neon:focus {
     outline: none;
@@ -316,18 +314,165 @@
     line-height: 1.45;
     word-break: break-word;
   }
-  .roulette-banner {
-    background: linear-gradient(90deg, rgba(255, 0, 127, 0.22), rgba(0, 240, 255, 0.2));
-    border: 1px solid var(--cyan);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
-    border-radius: 16px;
+
+  /* ОКНО ОТКРЫТИЯ И ПРОКРУТКИ КЕЙСА */
+  .spinner-modal {
+    display: none;
+    background: linear-gradient(155deg, rgba(22, 22, 38, 0.98), rgba(11, 11, 20, 0.99));
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    box-shadow: 0 0 32px rgba(138, 43, 226, 0.28);
+    border-radius: 20px;
     padding: 14px;
-    text-align: center;
+    margin-bottom: 16px;
+  }
+  .spinner-modal.open {
+    display: block;
+  }
+  .spinner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .spinner-case-title {
     font-weight: 900;
     font-size: 15px;
-    margin-bottom: 14px;
-    display: none;
+    color: #fff;
   }
+  .spinner-close {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border-radius: 10px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .reel-viewport {
+    position: relative;
+    height: 124px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #080810;
+    border: 1px solid rgba(255, 0, 127, 0.38);
+  }
+  .reel-pointer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: linear-gradient(to bottom, var(--cyan), var(--pink), var(--cyan));
+    box-shadow: 0 0 12px var(--cyan);
+    z-index: 4;
+    pointer-events: none;
+  }
+  .reel-pointer::before {
+    content: "▼";
+    position: absolute;
+    top: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--cyan);
+    font-size: 13px;
+    text-shadow: 0 0 8px var(--cyan);
+  }
+  .reel-pointer::after {
+    content: "▲";
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--pink);
+    font-size: 13px;
+    text-shadow: 0 0 8px var(--pink);
+  }
+  .reel-track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding-left: 0;
+    will-change: transform;
+  }
+  .reel-card {
+    width: 104px;
+    min-width: 104px;
+    height: 102px;
+    margin: 0 5px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #1b1b30, #10101c);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    text-align: center;
+  }
+  .reel-card img {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    margin-bottom: 4px;
+  }
+  .reel-emoji {
+    font-size: 32px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .reel-name {
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 92px;
+  }
+  .reel-price {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--cyan);
+    margin-top: 2px;
+  }
+  .drop-result-box {
+    display: none;
+    margin-top: 12px;
+    background: linear-gradient(135deg, rgba(255, 0, 127, 0.16), rgba(0, 240, 255, 0.14));
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    border-radius: 16px;
+    padding: 12px;
+  }
+  .drop-result-box.show {
+    display: block;
+  }
+  .drop-preview {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .drop-thumb {
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #141425;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .drop-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
   .mines-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -360,6 +505,13 @@
     border-radius: 15px;
     padding: 12px;
     margin-bottom: 12px;
+  }
+  .case-slot-row {
+    background: #131324;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 9px;
+    margin-bottom: 8px;
   }
   .toast {
     position: fixed;
@@ -454,7 +606,33 @@
       </div>
     </div>
 
-    <div id="rouletteBanner" class="roulette-banner"></div>
+    <!-- ОКНО ПРОКРУТКИ И ВЫПАДЕНИЯ КЕЙСА -->
+    <div id="spinnerModal" class="spinner-modal">
+      <div class="spinner-top">
+        <div id="spinnerCaseTitle" class="spinner-case-title">Открытие кейса</div>
+        <button type="button" class="spinner-close" onclick="closeSpinner()">Закрыть</button>
+      </div>
+
+      <div class="reel-viewport" id="reelViewport">
+        <div class="reel-pointer"></div>
+        <div class="reel-track" id="reelTrack"></div>
+      </div>
+
+      <div id="dropResultBox" class="drop-result-box">
+        <div class="drop-preview">
+          <div id="dropThumb" class="drop-thumb">🎁</div>
+          <div>
+            <div style="font-size:11px; color:var(--cyan); font-weight:800;">ВЫПАЛ ПОДАРОК</div>
+            <div id="dropTitle" style="font-size:16px; font-weight:900;">Подарок</div>
+            <div id="dropPrice" style="font-size:13px; color:#ffd6eb; font-weight:800;">0.00 TON</div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-cyan" style="flex:1;" onclick="takeDroppedToInventory()">В инвентарь</button>
+          <button type="button" class="btn btn-pink" style="flex:1;" onclick="sellDroppedGift()">Продать за TON</button>
+        </div>
+      </div>
+    </div>
 
     <div class="sec-head">
       <div class="sec-title">📦 Кейсы за TON</div>
@@ -583,10 +761,10 @@
 
     <div id="adminBody">
       <div class="neon-card" style="margin-bottom:12px;">
-        <div class="card-name">+ Добавить подарок</div>
+        <div class="card-name">+ Добавить подарок в каталог</div>
         <input id="addGiftName" class="input-neon" type="text" placeholder="Название подарка">
         <input id="addGiftPrice" class="input-neon" type="number" step="0.1" min="0.1" placeholder="Цена в TON">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Фото подарка (сохраняется в памяти)</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Фото подарка</div>
         <input id="addGiftFile" class="input-neon" type="file" accept="image/*">
         <button type="button" class="btn btn-cyan" onclick="createGift()">Сохранить подарок</button>
       </div>
@@ -597,17 +775,19 @@
       </div>
 
       <div class="neon-card" style="margin-bottom:12px;">
-        <div class="card-name">+ Добавить кейс</div>
+        <div class="card-name">+ Добавить новый кейс</div>
         <input id="addCaseName" class="input-neon" type="text" placeholder="Название кейса">
         <input id="addCasePrice" class="input-neon" type="number" step="0.1" min="0.1" placeholder="Цена кейса в TON">
-        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Фото кейса (сохраняется в памяти)</div>
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Фото кейса</div>
         <input id="addCaseFile" class="input-neon" type="file" accept="image/*">
         <button type="button" class="btn btn-pink" onclick="createCase()">Создать кейс</button>
       </div>
 
       <div class="neon-card">
-        <div class="card-name">Редактировать кейсы и шансы выпадения (%)</div>
-        <div style="font-size:12px; color:var(--muted); margin:4px 0 10px 0;">Игроки шансы не видят. Здесь настраиваются проценты каждого подарка.</div>
+        <div class="card-name">Настройка кейсов и подарков внутри кейса</div>
+        <div style="font-size:12px; color:var(--muted); margin:4px 0 10px 0;">
+          Игроки шансы не видят. В каждом кейсе можно задать название, цену, фото и добавить подарки с названием, ценой, фото и шансом выпадения (%).
+        </div>
         <div id="adminCasesBox"></div>
       </div>
     </div>
@@ -625,7 +805,7 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_neon_ton_v1";
+  var KEY = "mellstroy_gift_neon_ton_v2";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
 
@@ -655,9 +835,9 @@
         price: 2.0,
         photo: "",
         items: [
-          { giftId: "g1", chance: 65 },
-          { giftId: "g2", chance: 25 },
-          { giftId: "g3", chance: 10 }
+          { id: "it1", name: "Neon Bear", price: 2.5, photo: "", chance: 60 },
+          { id: "it2", name: "Cyber Cap", price: 5.0, photo: "", chance: 28 },
+          { id: "it3", name: "Mellstroy Crown", price: 12.0, photo: "", chance: 12 }
         ]
       },
       {
@@ -666,15 +846,16 @@
         price: 8.0,
         photo: "",
         items: [
-          { giftId: "g2", chance: 50 },
-          { giftId: "g3", chance: 35 },
-          { giftId: "g4", chance: 15 }
+          { id: "it4", name: "Cyber Cap", price: 5.0, photo: "", chance: 45 },
+          { id: "it5", name: "Mellstroy Crown", price: 12.0, photo: "", chance: 35 },
+          { id: "it6", name: "Diamond Ring", price: 25.0, photo: "", chance: 20 }
         ]
       }
     ]
   };
 
   var mem = null;
+  var storageBlocked = false;
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -688,12 +869,16 @@
     }
   }
 
-  function save() {
+  function save(silent) {
     mem = clone(state);
+    if (storageBlocked) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
-      toast("Мало памяти — выбери фото меньшего размера");
+      storageBlocked = true;
+      if (!silent) {
+        toast("Фото сохранены в сессии (лимит памяти браузера)");
+      }
     }
   }
 
@@ -708,7 +893,7 @@
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(toast._t);
-    toast._t = setTimeout(function() { el.style.display = "none"; }, 2500);
+    toast._t = setTimeout(function() { el.style.display = "none"; }, 2200);
   }
 
   function esc(s) {
@@ -737,22 +922,21 @@
     r.onload = function(ev) {
       var img = new Image();
       img.onload = function() {
-        var maxW = 480, w = img.width, h = img.height;
+        var maxW = 300, w = img.width, h = img.height;
         if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
         var cv = document.createElement("canvas");
         cv.width = w; cv.height = h;
         cv.getContext("2d").drawImage(img, 0, 0, w, h);
-        cb(cv.toDataURL("image/jpeg", 0.72));
+        cb(cv.toDataURL("image/jpeg", 0.62));
       };
       img.src = ev.target.result;
     };
     r.readAsDataURL(f);
   }
 
-  function syncBalance() {
+  function syncBalanceUI() {
     state.balance = Math.max(0, round2(state.balance));
     document.getElementById("balanceText").textContent = state.balance.toFixed(2) + " TON";
-    save();
   }
 
   window.goTab = function(tab) {
@@ -769,12 +953,9 @@
     window.scrollTo(0, 0);
   };
 
-  function getGift(id) {
-    for (var i = 0; i < state.gifts.length; i++) {
-      if (state.gifts[i].id === id) return state.gifts[i];
-    }
-    return state.gifts[0] || { id: "g1", name: "Подарок", price: 1, photo: "" };
-  }
+  // КЕЙСЫ И НАСТОЯЩАЯ ПРОКРУТКА
+  var isSpinning = false;
+  var pendingDrop = null;
 
   function renderCases() {
     var box = document.getElementById("casesGrid");
@@ -791,7 +972,38 @@
     box.innerHTML = html;
   }
 
+  function getCaseItems(c) {
+    if (c && Array.isArray(c.items) && c.items.length > 0) return c.items;
+    if (state.gifts.length > 0) {
+      return state.gifts.map(function(g, idx) {
+        return { id: g.id, name: g.name, price: g.price, photo: g.photo, chance: idx === 0 ? 70 : 30 };
+      });
+    }
+    return [{ id: "def", name: "Neon Bear", price: 2.5, photo: "", chance: 100 }];
+  }
+
+  function pickByChance(items) {
+    var sum = 0;
+    for (var i = 0; i < items.length; i++) {
+      sum += Math.max(0, Number(items[i].chance) || 0);
+    }
+    if (sum <= 0) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+    var roll = Math.random() * sum;
+    var acc = 0;
+    for (var j = 0; j < items.length; j++) {
+      acc += Math.max(0, Number(items[j].chance) || 0);
+      if (roll <= acc) return items[j];
+    }
+    return items[items.length - 1];
+  }
+
   window.openCase = function(cid) {
+    if (isSpinning) {
+      toast("Кейс уже крутится");
+      return;
+    }
     var c = null;
     for (var i = 0; i < state.cases.length; i++) {
       if (state.cases[i].id === cid) c = state.cases[i];
@@ -802,39 +1014,121 @@
       toast("Не хватает TON на балансе");
       return;
     }
-    state.balance = round2(state.balance - price);
-    syncBalance();
 
-    var items = c.items && c.items.length ? c.items : [{ giftId: state.gifts[0].id, chance: 100 }];
-    var sum = 0;
-    for (var k = 0; k < items.length; k++) sum += Math.max(0, Number(items[k].chance) || 0);
-    var chosen = items[0];
-    if (sum > 0) {
-      var r = Math.random() * sum, acc = 0;
-      for (var m = 0; m < items.length; m++) {
-        acc += Math.max(0, Number(items[m].chance) || 0);
-        if (r <= acc) { chosen = items[m]; break; }
-      }
-    } else {
-      chosen = items[Math.floor(Math.random() * items.length)];
+    state.balance = round2(state.balance - price);
+    syncBalanceUI();
+    save(true);
+
+    var pool = getCaseItems(c);
+    var winner = pickByChance(pool);
+    pendingDrop = {
+      name: winner.name || "Подарок",
+      price: round2(winner.price || 1),
+      photo: winner.photo || ""
+    };
+
+    var modal = document.getElementById("spinnerModal");
+    var titleEl = document.getElementById("spinnerCaseTitle");
+    var track = document.getElementById("reelTrack");
+    var viewport = document.getElementById("reelViewport");
+    var dropBox = document.getElementById("dropResultBox");
+
+    titleEl.textContent = "Кейс: " + c.name + " (" + price.toFixed(2) + " TON)";
+    dropBox.classList.remove("show");
+    modal.classList.add("open");
+
+    var totalCards = 36;
+    var winIndex = 28;
+    var stripHtml = "";
+
+    for (var k = 0; k < totalCards; k++) {
+      var item = (k === winIndex) ? winner : pool[Math.floor(Math.random() * pool.length)];
+      var imgPart = (item.photo && item.photo.indexOf("data:image") === 0)
+        ? '<img src="' + item.photo + '" alt="">'
+        : '<div class="reel-emoji">🎁</div>';
+      stripHtml += '<div class="reel-card">' +
+        imgPart +
+        '<div class="reel-name">' + esc(item.name) + '</div>' +
+        '<div class="reel-price">' + round2(item.price).toFixed(2) + ' TON</div>' +
+      '</div>';
     }
 
-    var gift = getGift(chosen.giftId);
-    state.inventory.push({
-      uid: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 999),
-      name: gift.name,
-      price: round2(gift.price),
-      photo: gift.photo || ""
-    });
-    save();
+    track.style.transition = "none";
+    track.style.transform = "translateX(0px)";
+    track.innerHTML = stripHtml;
 
-    var banner = document.getElementById("rouletteBanner");
-    banner.style.display = "block";
-    banner.textContent = "🎉 Выпало: " + gift.name + " (" + Number(gift.price).toFixed(2) + " TON)";
-    toast("Выпало: " + gift.name);
-    renderGifts();
+    isSpinning = true;
+
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        var cardStep = 114; // 104px ширина + 5px левый + 5px правый margin
+        var cardCenter = winIndex * cardStep + 52;
+        var viewportCenter = viewport.clientWidth / 2;
+        var jitter = Math.floor((Math.random() - 0.5) * 36);
+        var targetX = Math.max(0, cardCenter - viewportCenter + jitter);
+
+        track.style.transition = "transform 3.4s cubic-bezier(0.12, 0.84, 0.22, 1)";
+        track.style.transform = "translateX(-" + targetX + "px)";
+
+        setTimeout(function() {
+          isSpinning = false;
+          showDropChoice();
+        }, 3450);
+      });
+    });
   };
 
+  function showDropChoice() {
+    if (!pendingDrop) return;
+    var box = document.getElementById("dropResultBox");
+    var thumb = document.getElementById("dropThumb");
+    var title = document.getElementById("dropTitle");
+    var price = document.getElementById("dropPrice");
+
+    if (pendingDrop.photo && pendingDrop.photo.indexOf("data:image") === 0) {
+      thumb.innerHTML = '<img src="' + pendingDrop.photo + '" alt="">';
+    } else {
+      thumb.textContent = "🎁";
+    }
+    title.textContent = pendingDrop.name;
+    price.textContent = "Стоимость: " + pendingDrop.price.toFixed(2) + " TON";
+    box.classList.add("show");
+  }
+
+  window.takeDroppedToInventory = function() {
+    if (!pendingDrop) return;
+    state.inventory.push({
+      uid: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      name: pendingDrop.name,
+      price: pendingDrop.price,
+      photo: pendingDrop.photo
+    });
+    save(true);
+    renderGifts();
+    renderProfile();
+    toast("Подарок добавлен в инвентарь");
+    closeSpinner();
+  };
+
+  window.sellDroppedGift = function() {
+    if (!pendingDrop) return;
+    var amt = round2(pendingDrop.price);
+    state.balance = round2(state.balance + amt);
+    syncBalanceUI();
+    save(true);
+    renderProfile();
+    toast("Продано за +" + amt.toFixed(2) + " TON");
+    closeSpinner();
+  };
+
+  window.closeSpinner = function() {
+    if (isSpinning) return;
+    pendingDrop = null;
+    document.getElementById("dropResultBox").classList.remove("show");
+    document.getElementById("spinnerModal").classList.remove("open");
+  };
+
+  // ПОДАРКИ И ИНВЕНТАРЬ
   function renderGifts() {
     var inv = document.getElementById("inventoryGrid");
     var iHtml = "";
@@ -857,20 +1151,23 @@
       cHtml += mediaHtml(gf.photo, "💎");
       cHtml += '<div class="card-name">' + esc(gf.name) + '</div>';
       cHtml += '<div class="card-ton">' + Number(gf.price).toFixed(2) + ' TON</div>';
-      cHtml += '<button type="button" class="btn btn-pink" style="width:100%;" onclick="buyItem(\'' + gf.id + '\')">Купить подарок</button>';
+      cHtml += '<button type="button" class="btn btn-pink" style="width:100%;" onclick="buyItem(' + g + ')">Купить подарок</button>';
       cHtml += '</div>';
     }
     cat.innerHTML = cHtml;
   }
 
-  window.buyItem = function(gid) {
-    var gf = getGift(gid);
+  window.buyItem = function(gIdx) {
+    var gf = state.gifts[gIdx];
+    if (!gf) return;
     var p = round2(gf.price);
     if (state.balance < p) { toast("Не хватает TON"); return; }
     state.balance = round2(state.balance - p);
     state.inventory.push({ uid: "inv_" + Date.now(), name: gf.name, price: p, photo: gf.photo || "" });
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     renderGifts();
+    renderProfile();
     toast("Куплено: " + gf.name);
   };
 
@@ -879,8 +1176,10 @@
     if (!it) return;
     state.balance = round2(state.balance + round2(it.price));
     state.inventory.splice(idx, 1);
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     renderGifts();
+    renderProfile();
     toast("Продано за +" + Number(it.price).toFixed(2) + " TON");
   };
 
@@ -906,7 +1205,8 @@
     var m = ms[Math.floor(Math.random() * ms.length)];
     var win = round2(b * m);
     state.balance = round2(state.balance + win);
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     var out = document.getElementById("plinkoOut");
     out.style.display = "block";
     out.textContent = "Множитель " + m + "x — начислено " + win.toFixed(2) + " TON";
@@ -924,7 +1224,8 @@
     if (a === b1 && b1 === c) win = round2(b * 10);
     else if (a === b1 || b1 === c || a === c) win = round2(b * 1.5);
     state.balance = round2(state.balance + win);
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     var out = document.getElementById("slotsOut");
     out.style.display = "block";
     out.textContent = win > 0 ? ("Выигрыш +" + win.toFixed(2) + " TON!") : ("Мимо — списано " + b.toFixed(2) + " TON");
@@ -937,7 +1238,8 @@
     var b = getBet(); if (!b) return;
     cBet = b;
     state.balance = round2(state.balance - b);
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     cCur = 1.0;
     cLim = round2(1.1 + Math.random() * 3.5);
     document.getElementById("crashStart").disabled = true;
@@ -963,7 +1265,8 @@
     clearInterval(cTimer); cTimer = null;
     var win = round2(cBet * cCur);
     state.balance = round2(state.balance + win);
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     document.getElementById("crashStart").disabled = false;
     document.getElementById("crashCash").disabled = true;
     var out = document.getElementById("crashOut");
@@ -977,7 +1280,8 @@
     var b = getBet(); if (!b) return;
     var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
     state.balance = round2(state.balance - b);
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     mActive = true; mBet = b; mOpen = 0; mBombs = [];
     while (mBombs.length < cnt) {
       var idx = Math.floor(Math.random() * 25);
@@ -1014,7 +1318,8 @@
     var win = round2(mBet * (1 + mOpen * 0.25));
     state.balance = round2(state.balance + win);
     mActive = false;
-    syncBalance();
+    syncBalanceUI();
+    save(true);
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON!";
   };
 
@@ -1027,7 +1332,7 @@
       inp.value = addr;
     }
     state.wallet = addr;
-    save();
+    save(false);
     document.getElementById("depositOut").textContent = "Кошелёк подключён: " + addr;
     toast("Кошелёк подключён");
   };
@@ -1077,7 +1382,8 @@
             }
           }
         }
-        syncBalance();
+        syncBalanceUI();
+        save(true);
         if (added > 0) {
           out.textContent = "Начислено +" + added.toFixed(2) + " TON!";
           toast("Пополнение +" + added.toFixed(2) + " TON!");
@@ -1097,7 +1403,7 @@
 
   window.toggleAdmin = function() {
     state.adminOverride = !state.adminOverride;
-    save();
+    save(true);
     renderAdmin();
     toast(hasAdmin() ? "Режим админа включён" : "Режим игрока включён");
   };
@@ -1109,11 +1415,12 @@
     if (!n || !p || p <= 0) { toast("Укажи название и цену"); return; }
     readPhoto(f, function(photo) {
       state.gifts.push({ id: "g_" + Date.now(), name: n, price: p, photo: photo });
-      save();
+      save(false);
       document.getElementById("addGiftName").value = "";
       document.getElementById("addGiftPrice").value = "";
       f.value = "";
-      renderAll();
+      renderGifts();
+      renderAdmin();
       toast("Подарок сохранён");
     });
   };
@@ -1125,8 +1432,9 @@
     if (p > 0) g.price = p;
     readPhoto(document.getElementById("gf_" + idx), function(photo) {
       if (photo) g.photo = photo;
-      save();
-      renderAll();
+      save(false);
+      renderGifts();
+      renderAdmin();
       toast("Подарок обновлён");
     });
   };
@@ -1138,44 +1446,116 @@
     if (!n || !p || p <= 0) { toast("Укажи название и цену кейса"); return; }
     readPhoto(f, function(photo) {
       var items = [];
-      for (var i = 0; i < Math.min(3, state.gifts.length); i++) {
-        items.push({ giftId: state.gifts[i].id, chance: i === 0 ? 70 : 15 });
+      for (var i = 0; i < Math.min(2, state.gifts.length); i++) {
+        var gf = state.gifts[i];
+        items.push({
+          id: "cit_" + Date.now() + "_" + i,
+          name: gf.name,
+          price: gf.price,
+          photo: gf.photo || "",
+          chance: i === 0 ? 75 : 25
+        });
       }
       state.cases.push({ id: "c_" + Date.now(), name: n, price: p, photo: photo, items: items });
-      save();
+      save(false);
       document.getElementById("addCaseName").value = "";
       document.getElementById("addCasePrice").value = "";
       f.value = "";
-      renderAll();
-      toast("Кейс сохранён");
+      renderCases();
+      renderAdmin();
+      toast("Кейс создан");
     });
   };
 
-  window.addCaseDrop = function(cIdx) {
-    var c = state.cases[cIdx]; if (!c || !state.gifts.length) return;
+  function syncCaseInputsFromDOM(cIdx) {
+    var c = state.cases[cIdx];
+    if (!c) return;
+    var cnEl = document.getElementById("cn_" + cIdx);
+    var cpEl = document.getElementById("cp_" + cIdx);
+    if (cnEl) c.name = (cnEl.value || c.name).trim();
+    if (cpEl) {
+      var p = round2(cpEl.value);
+      if (p > 0) c.price = p;
+    }
     c.items = c.items || [];
-    c.items.push({ giftId: state.gifts[0].id, chance: 10 });
-    save();
+    for (var i = 0; i < c.items.length; i++) {
+      var nameIn = document.getElementById("cin_" + cIdx + "_" + i);
+      var priceIn = document.getElementById("cip_" + cIdx + "_" + i);
+      var chanceIn = document.getElementById("cic_" + cIdx + "_" + i);
+      if (nameIn) c.items[i].name = (nameIn.value || c.items[i].name).trim();
+      if (priceIn) {
+        var ip = round2(priceIn.value);
+        if (ip >= 0) c.items[i].price = ip;
+      }
+      if (chanceIn) c.items[i].chance = Math.max(0, Number(chanceIn.value) || 0);
+    }
+  }
+
+  window.addCaseDrop = function(cIdx) {
+    var c = state.cases[cIdx];
+    if (!c) return;
+    syncCaseInputsFromDOM(cIdx);
+    var baseGift = state.gifts[0] || { name: "Новый подарок", price: 3.0, photo: "" };
+    c.items.push({
+      id: "cit_" + Date.now(),
+      name: baseGift.name,
+      price: round2(baseGift.price),
+      photo: baseGift.photo || "",
+      chance: 15
+    });
+    save(false);
+    renderAdmin();
+  };
+
+  window.removeCaseDrop = function(cIdx, itemIdx) {
+    var c = state.cases[cIdx];
+    if (!c || !Array.isArray(c.items)) return;
+    syncCaseInputsFromDOM(cIdx);
+    c.items.splice(itemIdx, 1);
+    save(false);
     renderAdmin();
   };
 
   window.saveCase = function(cIdx) {
-    var c = state.cases[cIdx]; if (!c) return;
-    c.name = (document.getElementById("cn_" + cIdx).value || c.name).trim();
-    var p = round2(document.getElementById("cp_" + cIdx).value);
-    if (p > 0) c.price = p;
-    for (var i = 0; i < c.items.length; i++) {
-      var sel = document.getElementById("cg_" + cIdx + "_" + i);
-      var ch = document.getElementById("cc_" + cIdx + "_" + i);
-      if (sel) c.items[i].giftId = sel.value;
-      if (ch) c.items[i].chance = Math.max(0, Number(ch.value) || 0);
+    var c = state.cases[cIdx];
+    if (!c) return;
+    syncCaseInputsFromDOM(cIdx);
+
+    var items = c.items || [];
+    var pendingPhotos = 0;
+
+    function finishSave() {
+      save(false);
+      renderCases();
+      renderAdmin();
+      toast("Кейс и подарки сохранены");
     }
-    readPhoto(document.getElementById("cf_" + cIdx), function(photo) {
-      if (photo) c.photo = photo;
-      save();
-      renderAll();
-      toast("Кейс и шансы сохранены");
-    });
+
+    var caseFile = document.getElementById("cf_" + cIdx);
+    if (caseFile && caseFile.files && caseFile.files[0]) {
+      pendingPhotos++;
+      readPhoto(caseFile, function(photo) {
+        if (photo) c.photo = photo;
+        if (--pendingPhotos === 0) finishSave();
+      });
+    }
+
+    for (var i = 0; i < items.length; i++) {
+      (function(idx) {
+        var fEl = document.getElementById("cif_" + cIdx + "_" + idx);
+        if (fEl && fEl.files && fEl.files[0]) {
+          pendingPhotos++;
+          readPhoto(fEl, function(photo) {
+            if (photo) items[idx].photo = photo;
+            if (--pendingPhotos === 0) finishSave();
+          });
+        }
+      })(i);
+    }
+
+    if (pendingPhotos === 0) {
+      finishSave();
+    }
   };
 
   function renderAdmin() {
@@ -1189,8 +1569,10 @@
     for (var i = 0; i < state.gifts.length; i++) {
       var g = state.gifts[i];
       gh += '<div class="admin-box">';
+      gh += '<div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Подарок #' + (i + 1) + ' — название и цена (TON)</div>';
       gh += '<input id="gn_' + i + '" class="input-neon" type="text" value="' + escAttr(g.name) + '">';
       gh += '<input id="gp_' + i + '" class="input-neon" type="number" step="0.1" value="' + g.price + '">';
+      gh += '<div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Новое фото подарка</div>';
       gh += '<input id="gf_' + i + '" class="input-neon" type="file" accept="image/*">';
       gh += '<button type="button" class="btn btn-cyan" onclick="saveGift(' + i + ')">Сохранить подарок</button>';
       gh += '</div>';
@@ -1201,26 +1583,30 @@
     for (var cIdx = 0; cIdx < state.cases.length; cIdx++) {
       var c = state.cases[cIdx];
       ch += '<div class="admin-box">';
-      ch += '<input id="cn_' + cIdx + '" class="input-neon" type="text" value="' + escAttr(c.name) + '">';
-      ch += '<input id="cp_' + cIdx + '" class="input-neon" type="number" step="0.1" value="' + c.price + '">';
+      ch += '<div style="font-size:12px; font-weight:800; color:var(--pink); margin-bottom:6px;">Кейс #' + (cIdx + 1) + '</div>';
+      ch += '<input id="cn_' + cIdx + '" class="input-neon" type="text" placeholder="Название кейса" value="' + escAttr(c.name) + '">';
+      ch += '<input id="cp_' + cIdx + '" class="input-neon" type="number" step="0.1" placeholder="Цена кейса (TON)" value="' + c.price + '">';
+      ch += '<div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Фото кейса</div>';
       ch += '<input id="cf_' + cIdx + '" class="input-neon" type="file" accept="image/*">';
-      ch += '<div style="font-size:12px; color:var(--cyan); margin-bottom:6px;">Подарки и шанс выпадения (%):</div>';
 
+      ch += '<div style="font-size:12px; color:var(--cyan); font-weight:800; margin:8px 0 6px 0;">Подарки в этом кейсе (название, цена, фото, шанс %):</div>';
       var items = c.items || [];
       for (var k = 0; k < items.length; k++) {
-        var opts = "";
-        for (var gi = 0; gi < state.gifts.length; gi++) {
-          var gf = state.gifts[gi];
-          opts += '<option value="' + gf.id + '"' + (gf.id === items[k].giftId ? " selected" : "") + '>' + esc(gf.name) + '</option>';
-        }
-        ch += '<div class="row" style="margin-bottom:8px;">';
-        ch += '<select id="cg_' + cIdx + '_' + k + '" class="input-neon" style="flex:2; margin-bottom:0;">' + opts + '</select>';
-        ch += '<input id="cc_' + cIdx + '_' + k + '" class="input-neon" style="flex:1; margin-bottom:0;" type="number" min="0" max="100" value="' + (items[k].chance || 0) + '">';
+        var it = items[k];
+        ch += '<div class="case-slot-row">';
+        ch += '<input id="cin_' + cIdx + '_' + k + '" class="input-neon" type="text" placeholder="Название подарка" value="' + escAttr(it.name) + '">';
+        ch += '<div class="row">';
+        ch += '<input id="cip_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" placeholder="Цена TON" value="' + round2(it.price) + '">';
+        ch += '<input id="cic_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" min="0" max="100" placeholder="Шанс %" value="' + (it.chance || 0) + '">';
+        ch += '</div>';
+        ch += '<div style="font-size:11px; color:var(--muted); margin-bottom:4px;">Фото подарка в кейсе</div>';
+        ch += '<input id="cif_' + cIdx + '_' + k + '" class="input-neon" type="file" accept="image/*">';
+        ch += '<button type="button" class="btn btn-dark" style="padding:7px 11px; font-size:11px;" onclick="removeCaseDrop(' + cIdx + ',' + k + ')">Удалить из кейса</button>';
         ch += '</div>';
       }
 
       ch += '<div class="row" style="margin-top:8px;">';
-      ch += '<button type="button" class="btn btn-dark" onclick="addCaseDrop(' + cIdx + ')">+ Добавить подарок</button>';
+      ch += '<button type="button" class="btn btn-dark" onclick="addCaseDrop(' + cIdx + ')">+ Добавить подарок в кейс</button>';
       ch += '<button type="button" class="btn btn-cyan" onclick="saveCase(' + cIdx + ')">Сохранить кейс</button>';
       ch += '</div></div>';
     }
@@ -1236,14 +1622,15 @@
   }
 
   window.resetState = function() {
+    storageBlocked = false;
     state = clone(BASE);
-    save();
+    save(true);
     renderAll();
     toast("Данные сброшены");
   };
 
   function renderAll() {
-    syncBalance();
+    syncBalanceUI();
     renderCases();
     renderGifts();
     renderAdmin();
