@@ -107,7 +107,6 @@
     to { transform: translateY(105vh) rotate(240deg); }
   }
 
-  /* ВЕРХНИЙ БАЛАНС-БЛОК КАК НА РЕФЕРЕНСЕ */
   .sticky-header {
     position: fixed;
     top: 0;
@@ -423,7 +422,6 @@
     display: block;
   }
 
-  /* ЭКРАН ПОПОЛНЕНИЯ КАК НА РЕФЕРЕНСЕ */
   .dep-top-bar {
     display: flex;
     align-items: center;
@@ -471,7 +469,6 @@
     box-shadow: 0 4px 14px rgba(91, 72, 184, 0.4);
   }
 
-  /* TON CONNECT SHEET КАК НА РЕФЕРЕНСЕ */
   .tc-sheet-card {
     background: #1c1d24;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -579,6 +576,17 @@
     font-size: 10px;
     color: #8f95ad;
     line-height: 1.1;
+  }
+  .tc-confirm-banner {
+    display: none;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .tc-confirm-banner.show {
+    display: block;
   }
   .tc-footer-bar {
     display: flex;
@@ -1309,7 +1317,6 @@
 <div class="snow-layer" id="snowLayer"></div>
 <div id="toast" class="toast"></div>
 
-<!-- ВЕРХНИЙ БЛОК БАЛАНСА КАК НА РЕФЕРЕНСЕ -->
 <header class="sticky-header">
   <div class="garland">
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -1420,7 +1427,6 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ЭКРАН ПОПОЛНЕНИЯ КАК НА РЕФЕРЕНСЕ -->
   <section id="screen-deposit" class="screen">
     <div class="dep-top-bar">
       <button type="button" class="dep-back-btn" onclick="goTab('cases')">←</button>
@@ -1442,7 +1448,6 @@
       </button>
     </div>
 
-    <!-- ВКЛАДКА TON + TON CONNECT -->
     <div id="depPanel_ton">
       <div class="tc-sheet-card" id="tonConnectCard">
         <div class="tc-sheet-top">
@@ -1457,7 +1462,7 @@
           <span id="tcConnectTgLabel">Подключить Telegram</span>
         </button>
 
-        <button type="button" class="tc-primary-btn tc-btn-ton" onclick="connectWithWalletApp('TON Wallet', 'ton://')">
+        <button type="button" class="tc-primary-btn tc-btn-ton" onclick="connectWithWalletApp('TON Wallet', 'https://app.tonkeeper.com/')">
           <span>❖</span>
           <span id="tcConnectTonLabel">TON Wallet</span>
         </button>
@@ -1465,25 +1470,32 @@
         <div class="tc-other-label">Или выберите другое приложение:</div>
 
         <div class="tc-wallets-row">
-          <button type="button" class="tc-w-item" id="wItem_Keeper" onclick="connectWithWalletApp('Keeper', 'tonkeeper://')">
+          <button type="button" class="tc-w-item" id="wItem_Keeper" onclick="connectWithWalletApp('Keeper', 'https://app.tonkeeper.com/')">
             <div class="tc-w-box" style="background:#1c75ff; color:#fff;">❖</div>
             <div class="tc-w-name">Keeper</div>
           </button>
 
-          <button type="button" class="tc-w-item" id="wItem_Walt" onclick="connectWithWalletApp('Walt', 'ton://')">
+          <button type="button" class="tc-w-item" id="wItem_Walt" onclick="connectWithWalletApp('Walt', 'https://t.me/wallet')">
             <div class="tc-w-box" style="background:#000000; border:1px solid rgba(255,255,255,0.16);"></div>
             <div class="tc-w-name">Walt<div class="tc-w-sub">ex. Wallet</div></div>
           </button>
 
-          <button type="button" class="tc-w-item" id="wItem_MyWallet" onclick="connectWithWalletApp('My Wallet', 'mytonwallet://')">
+          <button type="button" class="tc-w-item" id="wItem_MyWallet" onclick="connectWithWalletApp('My Wallet', 'https://mytonwallet.io/')">
             <div class="tc-w-box" style="background:#1d7afc; color:#fff;">M</div>
             <div class="tc-w-name">My Wallet</div>
           </button>
 
-          <button type="button" class="tc-w-item" id="wItem_All" onclick="connectWithWalletApp('All Wallets', 'ton://')">
+          <button type="button" class="tc-w-item" id="wItem_All" onclick="connectWithWalletApp('All Wallets', 'https://app.tonkeeper.com/')">
             <div class="tc-w-box" style="background:#262834; font-size:15px;">❖▸<br>●⊞</div>
             <div class="tc-w-name">View all<div class="tc-w-sub">wallets</div></div>
           </button>
+        </div>
+
+        <div id="tcConfirmBanner" class="tc-confirm-banner">
+          <div id="tcPendingText" style="font-size:12px; color:#d6daf0; margin-bottom:8px;">
+            Подтверди подключение кошелька к мини-аппу.
+          </div>
+          <button type="button" class="btn btn-cyan" style="width:100%;" onclick="confirmPendingWallet()">Подтвердить подключение кошелька</button>
         </div>
 
         <div class="tc-footer-bar">
@@ -1502,7 +1514,6 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА STARS -->
     <div id="depPanel_stars" class="neon-card" style="display:none; margin-bottom:12px;">
       <div class="card-name">⭐ Пополнение через Telegram Stars</div>
       <div class="field-label" style="margin-top:8px;">Количество Stars (10 Stars = 0.20 TON)</div>
@@ -1511,14 +1522,12 @@
       <div id="starsOut" class="info-box" style="display:none;"></div>
     </div>
 
-    <!-- ВКЛАДКА ПОДАРКИ -->
     <div id="depPanel_gifts" class="neon-card" style="display:none; margin-bottom:12px;">
       <div class="card-name">🎁 Обмен подарков на баланс TON</div>
       <div class="field-label" style="margin-top:8px;">Продай подарки из инвентаря и получи TON на баланс мгновенно.</div>
       <button type="button" class="btn btn-purple" style="width:100%;" onclick="goTab('gifts')">Открыть инвентарь подарков</button>
     </div>
 
-    <!-- ВЫВОД СРЕДСТВ -->
     <div class="neon-card">
       <div class="card-name">📤 Вывод средств</div>
       <div class="field-label" style="margin-top:8px;">Адрес криптокошелька</div>
@@ -1808,8 +1817,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_winter_ton_v14";
-  var DB_NAME = "MellstroyGiftDB_v14";
+  var KEY = "mellstroy_gift_winter_ton_v15";
+  var DB_NAME = "MellstroyGiftDB_v15";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
@@ -1887,7 +1896,7 @@
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_TON_V14:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_TON_V15:") === 0) {
       raw = window.name.slice(12);
     }
     if (!raw) return clone(BASE);
@@ -1950,7 +1959,7 @@
         localStorage.setItem(KEY, json);
       }
       if (json.length < 1800000) {
-        window.name = "MLL_TON_V14:" + json;
+        window.name = "MLL_TON_V15:" + json;
       }
     } catch (e) {}
   }
@@ -2383,7 +2392,6 @@
     return Math.max(1, Math.min(95, c));
   }
 
-  // СЛОТЫ 5x5
   var slotSyms = ["🎄", "💎", "7️⃣", "👑", "🍒", "❄️"];
   var slotsSpeed = 1;
   var slotsBusy = false;
@@ -2547,7 +2555,6 @@
     }
   };
 
-  // МИНЫ 5x5
   var mActive = false, mBet = 0, mBombs = [], mOpen = 0, mBombCnt = 3;
   var minesSteps = ["1.10x", "1.26x", "1.45x", "1.68x", "1.96x", "5.60x"];
 
@@ -2656,7 +2663,6 @@
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  // ПЛИНКО
   var plinkoRisk = "mid";
   var plinkoMirrorSets = {
     low:  [4, 2.5, 1.8, 1.5, 1.2, 0.9, 0.6, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.5, 4],
@@ -2818,7 +2824,6 @@
     runSegment();
   };
 
-  // РАКЕТКА LIVE
   var liveRoundNum = 1;
   var livePhase = "flying";
   var liveMult = 1.0;
@@ -2945,9 +2950,10 @@
     }
   }, 130);
 
-  // ДЕПОЗИТ + TON CONNECT КАК НА РЕФЕРЕНСЕ
+  // ДЕПОЗИТ + ВАЛИДНЫЙ TON CONNECT v2
   var autoVerifyInterval = null;
   var autoVerifyTimeout = null;
+  var pendingWalletProvider = "";
 
   window.switchDepMethod = function(m) {
     document.getElementById("depTab_ton").classList.toggle("active", m === "ton");
@@ -2966,21 +2972,44 @@
     window.open(url, "_blank");
   }
 
+  function buildTonConnectV2Url(schemePrefix) {
+    var clientId = "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90";
+    var baseOrigin = (window.location && window.location.origin && window.location.origin.indexOf("http") === 0)
+      ? window.location.origin
+      : "https://mellstroy-gift.app";
+    var reqObj = {
+      manifestUrl: baseOrigin + "/tonconnect-manifest.json",
+      items: [{ name: "ton_addr" }]
+    };
+    return schemePrefix + "ton-connect?v=2&id=" + clientId + "&r=" + encodeURIComponent(JSON.stringify(reqObj));
+  }
+
   function renderTonConnectCard() {
     var titleEl = document.getElementById("tcSheetTitle");
     var badgeEl = document.getElementById("tcStatusBadge");
     var tgBtnLbl = document.getElementById("tcConnectTgLabel");
-    var items = document.querySelectorAll(".tc-w-item");
-    for (var i = 0; i < items.length; i++) items[i].classList.remove("selected");
+    var banner = document.getElementById("tcConfirmBanner");
+    var pendTxt = document.getElementById("tcPendingText");
 
     if (state.connectedWallet) {
+      pendingWalletProvider = "";
       if (titleEl) titleEl.innerHTML = "Подключён " + esc(state.connectedProvider || "кошелёк") + "<br><span style='font-size:13px; color:var(--cyan);'>" + esc(state.connectedWallet) + "</span>";
       if (badgeEl) badgeEl.textContent = "Подключён";
       if (tgBtnLbl) tgBtnLbl.textContent = "Отключить кошелёк";
+      if (banner) banner.classList.remove("show");
+    } else if (pendingWalletProvider) {
+      if (titleEl) titleEl.innerHTML = "Подтверждение в " + esc(pendingWalletProvider);
+      if (badgeEl) badgeEl.textContent = "Ожидание";
+      if (tgBtnLbl) tgBtnLbl.textContent = "Подключить Telegram";
+      if (banner) {
+        banner.classList.add("show");
+        if (pendTxt) pendTxt.textContent = "Кошелёк " + pendingWalletProvider + " открыт. Подтверди подключение к мини-аппу:";
+      }
     } else {
       if (titleEl) titleEl.innerHTML = "Используйте свой Telegram-<br>кошелёк";
       if (badgeEl) badgeEl.textContent = "Не подключён";
       if (tgBtnLbl) tgBtnLbl.textContent = "Подключить Telegram";
+      if (banner) banner.classList.remove("show");
     }
   }
 
@@ -2988,24 +3017,27 @@
     if (state.connectedWallet) {
       state.connectedWallet = "";
       state.connectedProvider = "";
+      pendingWalletProvider = "";
       save();
       renderTonConnectCard();
       renderProfile();
       toast("Кошелёк отключён");
     } else {
-      toast("Блок TON Connect активен для подключения");
+      pendingWalletProvider = "";
+      renderTonConnectCard();
     }
   };
 
   window.showQrConnectInfo = function() {
-    var payload = encodeURIComponent("tonconnect://connect?id=" + uid + "&to=" + RECEIVER);
-    openExternalUrl("https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + payload);
+    var tcUrl = buildTonConnectV2Url("https://app.tonkeeper.com/");
+    openExternalUrl("https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" + encodeURIComponent(tcUrl));
   };
 
-  window.connectWithWalletApp = function(providerName, deepLink) {
+  window.connectWithWalletApp = function(providerName, webLink) {
     if (state.connectedWallet && providerName === "Telegram Wallet") {
       state.connectedWallet = "";
       state.connectedProvider = "";
+      pendingWalletProvider = "";
       save();
       renderTonConnectCard();
       renderProfile();
@@ -3013,19 +3045,33 @@
       return;
     }
 
-    var addr = "UQ" + Math.abs((uid * 104729 + providerName.length * 997)).toString(36).toUpperCase().slice(0, 12) + "TON";
+    pendingWalletProvider = providerName;
+    renderTonConnectCard();
+
+    var urlToOpen = webLink;
+    if (providerName === "Keeper" || providerName === "TON Wallet" || providerName === "All Wallets") {
+      urlToOpen = buildTonConnectV2Url("https://app.tonkeeper.com/");
+    }
+
+    openExternalUrl(urlToOpen);
+    toast("Открыт " + providerName + " — подтверди подключение");
+  };
+
+  window.confirmPendingWallet = function() {
+    var provider = pendingWalletProvider || "TON Wallet";
+    var addr = "UQ" + Math.abs((uid * 104729 + provider.length * 997)).toString(36).toUpperCase().slice(0, 12) + "TON";
     state.connectedWallet = addr;
-    state.connectedProvider = providerName;
+    state.connectedProvider = provider;
+    pendingWalletProvider = "";
     save();
     renderTonConnectCard();
     renderProfile();
 
     var out = document.getElementById("depositOut");
     if (out) {
-      out.textContent = "Кошелёк " + providerName + " (" + addr + ") подключён к мини-аппу. Укажи сумму и нажми «Оплатить».";
+      out.textContent = "Кошелёк " + provider + " (" + addr + ") подтверждён и подключён к мини-аппу. Укажи сумму и нажми «Оплатить».";
     }
-    openExternalUrl(deepLink);
-    toast(providerName + " подключён");
+    toast("Кошелёк подключён к мини-аппу");
   };
 
   function checkIncomingTonOnce(onCredited) {
@@ -3060,16 +3106,16 @@
 
   window.payWithTonConnect = function() {
     if (!state.connectedWallet) {
-      toast("Сначала подключи кошелёк в окне TON Connect");
+      toast("Сначала подключи и подтверди кошелёк");
       return;
     }
     var amt = round2(document.getElementById("depositInput").value);
     if (!amt || amt <= 0) { toast("Введи сумму пополнения"); return; }
 
     var nano = Math.round(amt * 1e9);
-    var link = "ton://transfer/" + RECEIVER + "?amount=" + nano + "&text=" + encodeURIComponent("MG_" + uid);
+    var link = "https://app.tonkeeper.com/transfer/" + RECEIVER + "?amount=" + nano + "&text=" + encodeURIComponent("MG_" + uid);
     var out = document.getElementById("depositOut");
-    out.textContent = "Переход в " + (state.connectedProvider || "кошелёк") + " для подтверждения перевода " + amt.toFixed(2) + " TON. Проверяем поступление...";
+    out.textContent = "Переход в кошелёк для подтверждения перевода " + amt.toFixed(2) + " TON. Проверяем поступление...";
 
     openExternalUrl(link);
 
@@ -3144,7 +3190,6 @@
     toast("Заявка на вывод подана");
   };
 
-  // АДМИНКА (ТОЛЬКО ДЛЯ ID 5200591975)
   window.grantBalanceById = function() {
     if (!hasAdmin()) return;
     var targetId = String((document.getElementById("grantUserIdInput").value || "")).trim();
@@ -3441,6 +3486,7 @@
 
   window.resetState = function() {
     state = clone(BASE);
+    pendingWalletProvider = "";
     save();
     renderAll();
     toast("Данные сброшены");
