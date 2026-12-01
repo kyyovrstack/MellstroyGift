@@ -43,7 +43,6 @@
     z-index: 0;
   }
 
-  /* ГИРЛЯНДЫ И СНЕГ */
   .garland {
     display: flex;
     justify-content: space-around;
@@ -108,7 +107,7 @@
     to { transform: translateY(105vh) rotate(240deg); }
   }
 
-  /* ВСЕГДА ВИДИМАЯ ЗАКРЕПЛЁННАЯ ШАПКА С БАЛАНСОМ */
+  /* ШАПКА БЕЗ БАЛАНСА */
   .sticky-header {
     position: fixed;
     top: 0;
@@ -158,32 +157,16 @@
     text-transform: uppercase;
     margin-top: 2px;
   }
-  .bal-pill {
-    display: flex;
-    align-items: center;
-    gap: 7px;
+  .top-dep-btn {
     background: rgba(0, 240, 255, 0.14);
     border: 1px solid rgba(0, 240, 255, 0.55);
-    box-shadow: 0 0 16px rgba(0, 240, 255, 0.24);
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 7px 12px;
     font-weight: 900;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--cyan);
     cursor: pointer;
     white-space: nowrap;
-  }
-  .bal-plus {
-    width: 20px;
-    height: 20px;
-    border-radius: 7px;
-    background: linear-gradient(135deg, var(--cyan), #0088ff);
-    color: #06080d;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 14px;
   }
 
   .app {
@@ -340,7 +323,6 @@
     margin-bottom: 9px;
   }
 
-  /* КАРТОЧКИ PLAY HUB */
   .playhub-badge {
     display: inline-flex;
     align-items: center;
@@ -467,7 +449,7 @@
     word-break: break-word;
   }
 
-  /* МОДАЛЬНЫЕ ОКНА ПОВЕРХ ВСЕГО ИНТЕРФЕЙСА */
+  /* МОДАЛЬНЫЕ ОКНА */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -500,24 +482,11 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
   .modal-title {
     font-size: 17px;
     font-weight: 900;
-  }
-  .modal-bal-strip {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(0, 240, 255, 0.09);
-    border: 1px solid rgba(0, 240, 255, 0.28);
-    border-radius: 11px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--cyan);
-    margin-bottom: 10px;
   }
   .modal-close {
     background: rgba(255, 255, 255, 0.08);
@@ -714,7 +683,7 @@
     object-fit: cover;
   }
 
-  /* СТИЛИ ИГР */
+  /* ИГРЫ */
   .ton-bet-bar {
     display: flex;
     align-items: center;
@@ -755,7 +724,7 @@
   }
   .bet-ton-val input:focus { outline: none; }
 
-  /* СЛОТЫ 5x5 */
+  /* СЛОТЫ 5x5 С ПЛАВНЫМ ВЕРТИКАЛЬНЫМ ПРОКРУТОМ ПО КОЛОНКАМ */
   .slots-5x5-board {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -765,16 +734,33 @@
     border-radius: 16px;
     padding: 9px;
     margin-bottom: 10px;
+    height: 224px;
+    overflow: hidden;
+  }
+  .slot-col-window {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 12px;
+    background: rgba(18, 22, 38, 0.72);
+  }
+  .slot-col-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    will-change: transform;
   }
   .slot-cell-5 {
-    aspect-ratio: 1 / 1;
-    border-radius: 50%;
+    width: 100%;
+    height: 64px;
+    border-radius: 12px;
     background: radial-gradient(circle at 35% 30%, #242946, #111424 75%);
     border: 1px solid rgba(255, 255, 255, 0.09);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 23px;
+    flex-shrink: 0;
   }
   .slot-cell-5.win-glow {
     border-color: var(--gold);
@@ -908,10 +894,10 @@
     box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
   }
 
-  /* ПЛИНКО: РОВНАЯ ПИРАМИДА И ЗЕРКАЛЬНЫЕ СЛОТЫ */
+  /* ПЛИНКО: ТРЕУГОЛЬНИК ИЗ ТОЧЕК И СКАТЫВАНИЕ ШАРИКА */
   .plinko-stage {
     position: relative;
-    height: 248px;
+    height: 254px;
     border-radius: 16px;
     background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.28), #080b15 80%);
     border: 1px solid rgba(0, 240, 255, 0.28);
@@ -923,7 +909,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #e9faff;
+    background: #eefbff;
     box-shadow: 0 0 6px rgba(0, 240, 255, 0.55);
     transform: translate(-50%, -50%);
   }
@@ -1142,7 +1128,7 @@
 <div class="snow-layer" id="snowLayer"></div>
 <div id="toast" class="toast"></div>
 
-<!-- ВСЕГДА ВИДИМАЯ ШАПКА С ГИРЛЯНДОЙ И БАЛАНСОМ -->
+<!-- ШАПКА БЕЗ БАЛАНСА -->
 <header class="sticky-header">
   <div class="garland">
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -1157,10 +1143,7 @@
         <div class="brand-sub">WINTER NEON TON CASINO</div>
       </div>
     </div>
-    <button type="button" class="bal-pill" onclick="goTab('deposit')">
-      <span id="balanceText">15.00 TON</span>
-      <span class="bal-plus">+</span>
-    </button>
+    <button type="button" class="top-dep-btn" onclick="goTab('deposit')">💎 Депозит / Вывод</button>
   </div>
 </header>
 
@@ -1173,7 +1156,7 @@
       </div>
       <div class="hero-tag">❄️ WINTER EDITION • TON MINI APP</div>
       <h1>Новогодний хаб <span>Mellstroy Gift</span></h1>
-      <p>Игры на TON вверху, украшенные кейсы за TON ниже. Баланс всегда закреплён сверху.</p>
+      <p>Игры на TON вверху, украшенные кейсы за TON ниже.</p>
       <div class="row">
         <button type="button" class="btn btn-cyan" onclick="goTab('deposit')">💎 Пополнить TON</button>
         <button type="button" class="btn btn-pink" onclick="scrollToCases()">🎁 К кейсам</button>
@@ -1211,7 +1194,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Слоты</div>
-          <div class="hub-tile-sub">Сетка, бонус и автоспин</div>
+          <div class="hub-tile-sub">Плавный прокрут и бонус</div>
         </div>
       </div>
 
@@ -1225,7 +1208,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Плинко</div>
-          <div class="hub-tile-sub">Зеркальные иксы от 0.3x</div>
+          <div class="hub-tile-sub">Треугольник и иксы от 0.3x</div>
         </div>
       </div>
 
@@ -1252,33 +1235,35 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ДЕПОЗИТ -->
+  <!-- ДЕПОЗИТ И ВЫВОД (БЕЗ АДРЕСА ПОЛУЧАТЕЛЯ И БЕЗ КНОПКИ ПРОВЕРКИ) -->
   <section id="screen-deposit" class="screen">
-    <div class="neon-card">
-      <div class="card-name">💎 Депозит через TON Connect</div>
+    <div class="neon-card" style="margin-bottom:12px;">
+      <div class="card-name">💎 Пополнение счёта в TON</div>
       <p style="font-size:12px; color:var(--muted); margin:6px 0 10px 0;">
-        Кошелёк получателя:<br>
-        <strong style="color:var(--cyan);">UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4</strong>
+        Укажи сумму пополнения и оплати в кошельке. Поступление проверяется автоматически, и счёт пополняется на сумму перевода.
       </p>
-
-      <div class="field-label">Ваш TON-кошелёк</div>
-      <input id="walletInput" class="input-neon" type="text" placeholder="UQ... или EQ... (или нажми Подключить)">
-      <div class="row" style="margin-bottom:12px;">
-        <button type="button" class="btn btn-purple" onclick="connectWallet()">Подключить кошелёк</button>
-        <button type="button" class="btn btn-dark" onclick="copyWallet()">Копировать адрес</button>
-      </div>
 
       <div class="field-label">Сумма пополнения (TON)</div>
       <input id="depositInput" class="input-neon" type="number" step="0.1" min="0.1" value="5">
 
-      <div class="row">
-        <button type="button" class="btn btn-cyan" onclick="payTon()">Оплатить в кошельке</button>
-        <button type="button" class="btn btn-pink" onclick="verifyTon()">Проверить поступление</button>
-      </div>
+      <button type="button" id="payTonBtn" class="btn btn-cyan" style="width:100%;" onclick="payAndAutoVerifyTon()">Оплатить в кошельке</button>
 
       <div id="depositOut" class="info-box">
-        Статус: ожидание перевода на UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4. После оплаты нажми «Проверить поступление».
+        Нажми «Оплатить в кошельке» — после оплаты запустится автопроверка зачисления.
       </div>
+    </div>
+
+    <div class="neon-card">
+      <div class="card-name">📤 Вывод средств</div>
+      <div class="field-label" style="margin-top:8px;">Адрес криптокошелька</div>
+      <input id="withdrawAddrInput" class="input-neon" type="text" placeholder="Введите TON-адрес кошелька">
+
+      <div class="field-label">Сумма вывода (TON)</div>
+      <input id="withdrawAmountInput" class="input-neon" type="number" step="0.1" min="0.1" placeholder="Например: 5">
+
+      <button type="button" class="btn btn-pink" style="width:100%;" onclick="submitWithdrawRequest()">Подать заявку</button>
+
+      <div id="withdrawOut" class="info-box" style="display:none;"></div>
     </div>
   </section>
 
@@ -1300,12 +1285,11 @@
     </div>
   </section>
 
-  <!-- АДМИНКА -->
+  <!-- АДМИНКА (ТОЛЬКО ДЛЯ ID 5200591975) -->
   <section id="screen-admin" class="screen">
     <div class="neon-card" style="margin-bottom:12px;">
-      <div class="card-name">👑 Админ-панель (ID: 5200591975)</div>
-      <div id="adminStatus" style="font-size:12px; color:var(--cyan); margin:6px 0 10px 0;"></div>
-      <button type="button" class="btn btn-purple" onclick="toggleAdmin()">Переключить режим админа / игрока</button>
+      <div class="card-name">👑 Админ-панель</div>
+      <div id="adminStatus" style="font-size:12px; color:var(--cyan); margin:6px 0 0 0;"></div>
     </div>
 
     <div id="adminBody">
@@ -1404,10 +1388,6 @@
       <div id="modalCaseTitle" class="modal-title">Кейс</div>
       <button type="button" class="modal-close" onclick="closeCaseModal()">Закрыть</button>
     </div>
-    <div class="modal-bal-strip">
-      <span>Ваш баланс</span>
-      <span class="modalBalMirror">15.00 TON</span>
-    </div>
 
     <div class="spin-banner">
       <span id="spinStageLabel">❄️ ГОТОВ К ОТКРЫТИЮ</span>
@@ -1450,10 +1430,6 @@
     <div class="modal-head">
       <div id="gameModalTitle" class="modal-title">Игра</div>
       <button type="button" class="modal-close" onclick="closeGameModal()">Закрыть</button>
-    </div>
-    <div class="modal-bal-strip">
-      <span>Ваш баланс</span>
-      <span class="modalBalMirror">15.00 TON</span>
     </div>
 
     <!-- РАКЕТКА LIVE -->
@@ -1581,8 +1557,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_winter_ton_v10";
-  var DB_NAME = "MellstroyGiftDB_v10";
+  var KEY = "mellstroy_gift_winter_ton_v11";
+  var DB_NAME = "MellstroyGiftDB_v11";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
@@ -1592,14 +1568,14 @@
     try { tg.ready(); tg.expand(); } catch (e) {}
   }
   var tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-  var uid = tgUser && tgUser.id ? Number(tgUser.id) : ADMIN_ID;
+  var hasTgUserId = !!(tgUser && tgUser.id);
+  var uid = hasTgUserId ? Number(tgUser.id) : ADMIN_ID;
 
   var BASE = {
     balance: 15.0,
     userBalances: {},
-    wallet: "",
     creditedHashes: [],
-    adminOverride: true,
+    withdrawals: [],
     gameChances: {
       crash: 55,
       slots: 45,
@@ -1640,9 +1616,8 @@
     if (!parsed || typeof parsed !== "object") return out;
     if (typeof parsed.balance === "number") out.balance = parsed.balance;
     if (parsed.userBalances && typeof parsed.userBalances === "object") out.userBalances = parsed.userBalances;
-    if (typeof parsed.wallet === "string") out.wallet = parsed.wallet;
     if (Array.isArray(parsed.creditedHashes)) out.creditedHashes = parsed.creditedHashes;
-    if (typeof parsed.adminOverride === "boolean") out.adminOverride = parsed.adminOverride;
+    if (Array.isArray(parsed.withdrawals)) out.withdrawals = parsed.withdrawals;
     if (parsed.gameChances && typeof parsed.gameChances === "object") {
       out.gameChances.crash = Number(parsed.gameChances.crash) || 55;
       out.gameChances.slots = Number(parsed.gameChances.slots) || 45;
@@ -1657,7 +1632,7 @@
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_TON_V10:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_TON_V11:") === 0) {
       raw = window.name.slice(12);
     }
     if (!raw) return clone(BASE);
@@ -1720,7 +1695,7 @@
         localStorage.setItem(KEY, json);
       }
       if (json.length < 1800000) {
-        window.name = "MLL_TON_V10:" + json;
+        window.name = "MLL_TON_V11:" + json;
       }
     } catch (e) {}
   }
@@ -1791,14 +1766,12 @@
     r.readAsDataURL(f);
   }
 
-  function syncBalanceUI() {
+  function syncBalance() {
     state.balance = Math.max(0, round2(state.balance));
-    var txt = state.balance.toFixed(2) + " TON";
-    document.getElementById("balanceText").textContent = txt;
-    var mirrors = document.querySelectorAll(".modalBalMirror");
-    for (var i = 0; i < mirrors.length; i++) {
-      mirrors[i].textContent = txt;
-    }
+  }
+
+  function hasAdmin() {
+    return uid === ADMIN_ID;
   }
 
   window.goTab = function(tab) {
@@ -1839,7 +1812,7 @@
       html += '<button type="button" class="btn btn-cyan" style="width:100%;" onclick="openCaseModal(\'' + c.id + '\')">Открыть кейс</button>';
       html += '</div>';
     }
-    box.innerHTML = html || '<div class="neon-card" style="grid-column:1/-1; color:var(--muted);">Кейсов пока нет. Добавь их в Админке.</div>';
+    box.innerHTML = html || '<div class="neon-card" style="grid-column:1/-1; color:var(--muted);">Кейсов пока нет.</div>';
   }
 
   function getCaseById(cid) {
@@ -1932,7 +1905,7 @@
     }
 
     state.balance = round2(state.balance - price);
-    syncBalanceUI();
+    syncBalance();
     save();
 
     var pool = getCaseItems(c);
@@ -2033,7 +2006,7 @@
     if (!pendingDrop) return;
     var amt = round2(pendingDrop.price);
     state.balance = round2(state.balance + amt);
-    syncBalanceUI();
+    syncBalance();
     save();
     pendingDrop = null;
     document.getElementById("dropResultBox").classList.remove("show");
@@ -2069,7 +2042,7 @@
     if (!it) return;
     state.balance = round2(state.balance + round2(it.price));
     state.inventory.splice(idx, 1);
-    syncBalanceUI();
+    syncBalance();
     save();
     renderInventory();
     renderProfile();
@@ -2092,13 +2065,12 @@
     var target = document.getElementById("gpanel-" + gameKey);
     if (target) target.style.display = "block";
     document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
-    syncBalanceUI();
     document.getElementById("gameModal").classList.add("open");
 
     if (gameKey === "slots") renderSlots5Board();
     if (gameKey === "plinko") {
       renderPlinkoBuckets();
-      setTimeout(initPlinkoPegs, 30);
+      setTimeout(initPlinkoTriangle, 30);
     }
     if (gameKey === "mines") {
       renderMinesStrip(0);
@@ -2139,21 +2111,26 @@
     return Math.max(1, Math.min(95, c));
   }
 
-  // 1. СЛОТЫ 5x5
+  // 1. СЛОТЫ 5x5 С ПЛАВНЫМ ПРОКРУТОМ ПО КОЛОНКАМ
   var slotSyms = ["🎄", "💎", "7️⃣", "👑", "🍒", "❄️"];
   var slotsSpeed = 1;
   var slotsBusy = false;
   var doubleChanceOn = false;
   var autoSpinTimer = null;
 
-  function renderSlots5Board(winIndices) {
+  function renderSlots5Board(finalGrid, winIndices) {
     var board = document.getElementById("slots5Grid");
     if (!board) return;
     var h = "";
-    for (var i = 0; i < 25; i++) {
-      var sym = slotSyms[Math.floor(Math.random() * slotSyms.length)];
-      var glow = winIndices && winIndices.indexOf(i) !== -1 ? " win-glow" : "";
-      h += '<div class="slot-cell-5' + glow + '" id="sc5_' + i + '">' + sym + '</div>';
+    for (var col = 0; col < 5; col++) {
+      h += '<div class="slot-col-window"><div class="slot-col-strip" id="scol_' + col + '" style="transform:translateY(0px);">';
+      for (var row = 0; row < 3; row++) {
+        var idx = row * 5 + col;
+        var sym = (finalGrid && finalGrid[idx]) ? finalGrid[idx] : slotSyms[(row + col) % slotSyms.length];
+        var glow = winIndices && winIndices.indexOf(idx) !== -1 ? " win-glow" : "";
+        h += '<div class="slot-cell-5' + glow + '">' + sym + '</div>';
+      }
+      h += '</div></div>';
     }
     board.innerHTML = h;
   }
@@ -2187,7 +2164,7 @@
     var cost = 10.0;
     if (state.balance < cost) { toast("Нужно 10.00 TON для бонуса"); return; }
     state.balance = round2(state.balance - cost);
-    syncBalanceUI();
+    syncBalance();
     save();
     runSlotsRound(cost, true);
   };
@@ -2197,61 +2174,88 @@
     var b = getBet(); if (!b) return;
     var extra = doubleChanceOn ? round2(b * 0.5) : 0;
     var totalCost = round2(b + extra);
-    if (state.balance < totalCost) { toast("Не хватает TON на спин + двойной шанс"); return; }
+    if (state.balance < totalCost) { toast("Не хватает TON на спин"); return; }
     state.balance = round2(state.balance - totalCost);
-    syncBalanceUI();
+    syncBalance();
     save();
     runSlotsRound(b, false);
   };
 
   function runSlotsRound(baseBet, isBonus) {
     slotsBusy = true;
-    var durMs = slotsSpeed === 3 ? 260 : (slotsSpeed === 2 ? 450 : 700);
-    var ticks = 0;
-    var iv = setInterval(function() {
-      ticks++;
-      for (var i = 0; i < 25; i++) {
-        var el = document.getElementById("sc5_" + i);
-        if (el) {
-          el.classList.remove("win-glow");
-          el.textContent = slotSyms[Math.floor(Math.random() * slotSyms.length)];
-        }
+    var effChance = getChance("slots") + (doubleChanceOn ? 22 : 0) + (isBonus ? 30 : 0);
+    var hit = (Math.random() * 100) < Math.min(95, effChance);
+
+    var targetGrid = [];
+    for (var k = 0; k < 15; k++) {
+      targetGrid.push(slotSyms[Math.floor(Math.random() * slotSyms.length)]);
+    }
+
+    var winRow = -1;
+    var winSym = slotSyms[0];
+    if (hit) {
+      winRow = Math.floor(Math.random() * 3);
+      winSym = slotSyms[Math.floor(Math.random() * 4)];
+      for (var c = 0; c < 5; c++) {
+        targetGrid[winRow * 5 + c] = winSym;
       }
-      if (ticks * 70 >= durMs) {
-        clearInterval(iv);
-        var effChance = getChance("slots") + (doubleChanceOn ? 22 : 0) + (isBonus ? 30 : 0);
-        var hit = (Math.random() * 100) < Math.min(95, effChance);
+    }
 
-        var winIndices = [];
-        var winAmount = 0;
+    var stepPx = 70;
+    var stripLen = 14;
+    var baseDur = slotsSpeed === 3 ? 650 : (slotsSpeed === 2 ? 950 : 1250);
 
-        if (hit) {
-          var row = Math.floor(Math.random() * 5);
-          var winSym = slotSyms[Math.floor(Math.random() * 4)];
-          for (var c = 0; c < 5; c++) {
-            var idx = row * 5 + c;
-            winIndices.push(idx);
-            var cell = document.getElementById("sc5_" + idx);
-            if (cell) {
-              cell.textContent = winSym;
-              cell.classList.add("win-glow");
-            }
-          }
-          var mult = isBonus ? 4.5 : (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
-          winAmount = round2(baseBet * mult);
-          state.balance = round2(state.balance + winAmount);
-          syncBalanceUI();
-          save();
-        }
-
-        var out = document.getElementById("slotsOut");
-        out.style.display = "block";
-        out.textContent = winAmount > 0
-          ? ("Линия собрана! Выигрыш +" + winAmount.toFixed(2) + " TON")
-          : ("Спин без линии — удачи в следующем раунде!");
-        slotsBusy = false;
+    for (var col = 0; col < 5; col++) {
+      var strip = document.getElementById("scol_" + col);
+      if (!strip) continue;
+      var itemsHtml = "";
+      for (var s = 0; s < stripLen; s++) {
+        var rIdx = s % 3;
+        var symVal = (s >= stripLen - 3)
+          ? targetGrid[rIdx * 5 + col]
+          : slotSyms[Math.floor(Math.random() * slotSyms.length)];
+        itemsHtml += '<div class="slot-cell-5">' + symVal + '</div>';
       }
-    }, 70);
+      strip.style.transition = "none";
+      strip.style.transform = "translateY(0px)";
+      strip.innerHTML = itemsHtml;
+    }
+
+    var maxEnd = baseDur + 4 * 140;
+    for (var col2 = 0; col2 < 5; col2++) {
+      (function(cIdx) {
+        var stripEl = document.getElementById("scol_" + cIdx);
+        if (!stripEl) return;
+        var targetY = -((stripLen - 3) * stepPx);
+        var dur = baseDur + cIdx * 140;
+        requestAnimationFrame(function() {
+          requestAnimationFrame(function() {
+            stripEl.style.transition = "transform " + dur + "ms cubic-bezier(0.14, 0.85, 0.24, 1)";
+            stripEl.style.transform = "translateY(" + targetY + "px)";
+          });
+        });
+      })(col2);
+    }
+
+    setTimeout(function() {
+      var winIndices = [];
+      var winAmount = 0;
+      if (hit && winRow !== -1) {
+        for (var wc = 0; wc < 5; wc++) winIndices.push(winRow * 5 + wc);
+        var mult = isBonus ? 4.5 : (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
+        winAmount = round2(baseBet * mult);
+        state.balance = round2(state.balance + winAmount);
+        syncBalance();
+        save();
+      }
+      renderSlots5Board(targetGrid, winIndices);
+      var out = document.getElementById("slotsOut");
+      out.style.display = "block";
+      out.textContent = winAmount > 0
+        ? ("Линия собрана! Выигрыш +" + winAmount.toFixed(2) + " TON")
+        : ("Спин без линии — попробуй ещё раз.");
+      slotsBusy = false;
+    }, maxEnd + 80);
   }
 
   window.onAutoSpinChange = function() {
@@ -2262,7 +2266,7 @@
         if (!slotsBusy && document.getElementById("gameModal").classList.contains("open")) {
           playSlots5();
         }
-      }, 1150);
+      }, 1650);
     }
   };
 
@@ -2300,7 +2304,7 @@
     var b = getBet(); if (!b) return;
     var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
     state.balance = round2(state.balance - b);
-    syncBalanceUI();
+    syncBalance();
     save();
     mActive = true; mBet = b; mOpen = 0; mBombCnt = cnt; mBombs = [];
     while (mBombs.length < cnt) {
@@ -2369,13 +2373,13 @@
     state.balance = round2(state.balance + win);
     mActive = false;
     revealAllMines(-1);
-    syncBalanceUI();
+    syncBalance();
     save();
     document.getElementById("minesWinText").textContent = "Забрано: " + win.toFixed(2) + " TON";
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  // 3. ПЛИНКО: ЗЕРКАЛЬНЫЕ ИКСЫ (0.3x В ЦЕНТРЕ) И ПЛАВНАЯ ПИРАМИДА
+  // 3. ПЛИНКО: ТРЕУГОЛЬНИК ИЗ ТОЧЕК И СКАТЫВАНИЕ ШАРИКА
   var plinkoRisk = "mid";
   var plinkoMirrorSets = {
     low:  [4, 2.5, 1.8, 1.5, 1.2, 0.9, 0.6, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.5, 4],
@@ -2404,28 +2408,35 @@
     box.innerHTML = h;
   }
 
-  // Равномерная сетка точек для плавного отскока по рядам
-  var plinkoRowsCount = 7;
-  var plinkoColsCount = 15;
+  // Треугольник из 7 рядов: в ряду r ровно (3 + r) точек по центру
+  var triRows = 7;
+  var triCoords = [];
 
-  function initPlinkoPegs() {
+  function initPlinkoTriangle() {
     var stage = document.getElementById("plinkoStage");
     if (!stage) return;
     var old = stage.querySelectorAll(".plinko-peg");
     for (var i = 0; i < old.length; i++) old[i].remove();
+    triCoords = [];
 
-    for (var r = 0; r < plinkoRowsCount; r++) {
-      var y = 24 + r * 26;
-      var colsInRow = r % 2 === 0 ? 11 : 10;
-      for (var c = 0; c < colsInRow; c++) {
-        var frac = (c + 0.5) / colsInRow;
-        var xPct = 8 + frac * 84;
+    var w = stage.clientWidth || 300;
+    var spacingX = Math.min(26, (w - 36) / (3 + triRows));
+
+    for (var r = 0; r < triRows; r++) {
+      var count = 3 + r;
+      var y = 26 + r * 25;
+      var rowPts = [];
+      for (var c = 0; c < count; c++) {
+        var offsetFromCenter = c - (count - 1) / 2;
+        var x = w / 2 + offsetFromCenter * spacingX;
         var peg = document.createElement("div");
         peg.className = "plinko-peg";
-        peg.style.left = xPct + "%";
+        peg.style.left = x + "px";
         peg.style.top = y + "px";
         stage.appendChild(peg);
+        rowPts.push({ x: x, y: y });
       }
+      triCoords.push(rowPts);
     }
   }
 
@@ -2435,9 +2446,10 @@
     var b = getBet(); if (!b) return;
     plinkoBusy = true;
     state.balance = round2(state.balance - b);
-    syncBalanceUI();
+    syncBalance();
     save();
 
+    initPlinkoTriangle();
     var arr = plinkoMirrorSets[plinkoRisk] || plinkoMirrorSets.mid;
     var centerIdx = Math.floor(arr.length / 2);
     var pChance = getChance("plinko");
@@ -2458,45 +2470,77 @@
     var ball = document.getElementById("plinkoBall");
     var stage = document.getElementById("plinkoStage");
     var w = stage.clientWidth || 300;
-    var startX = w * 0.5;
-    var targetX = w * ((bucketIdx + 0.5) / arr.length);
-    var endY = (stage.clientHeight || 248) - 42;
+    var finalSlotX = w * ((bucketIdx + 0.5) / arr.length);
+    var endY = (stage.clientHeight || 254) - 42;
+
+    // Строим путь скатывания по точкам треугольника
+    var waypoints = [{ x: w / 2, y: 8 }];
+    var dirBias = (finalSlotX - w / 2) / (w / 2);
+
+    for (var r = 0; r < triCoords.length; r++) {
+      var rowArr = triCoords[r];
+      var progress = (r + 1) / triCoords.length;
+      var desiredX = w / 2 + (finalSlotX - w / 2) * progress + (Math.random() - 0.5) * 14;
+      var bestIdx = 0;
+      var bestDist = Infinity;
+      for (var c = 0; c < rowArr.length; c++) {
+        var dist = Math.abs(rowArr[c].x - desiredX);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = c;
+        }
+      }
+      var pt = rowArr[bestIdx];
+      var rollSide = (Math.random() + dirBias * 0.25) >= 0.5 ? 6 : -6;
+      waypoints.push({ x: pt.x + rollSide, y: pt.y - 9 });
+    }
+    waypoints.push({ x: finalSlotX, y: endY });
 
     ball.style.display = "block";
-    ball.style.left = startX + "px";
-    ball.style.top = "10px";
+    ball.style.left = waypoints[0].x + "px";
+    ball.style.top = waypoints[0].y + "px";
 
-    var startTime = performance.now();
-    var duration = 2200; // медленный и плавный полёт шарика
+    var segCount = waypoints.length - 1;
+    var segDur = 290;
+    var curSeg = 0;
 
-    function step(now) {
-      var p = Math.min(1, (now - startTime) / duration);
-      var smoothY = 10 + (endY - 10) * (p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2);
-      var stepWave = Math.sin(p * Math.PI * plinkoRowsCount);
-      var hopY = -Math.abs(stepWave) * 7 * (1 - p * 0.4);
-      var swayX = stepWave * 14 * (1 - p * 0.35);
-      var baseX = startX + (targetX - startX) * p + swayX;
+    function runSegment() {
+      var p0 = waypoints[curSeg];
+      var p1 = waypoints[curSeg + 1];
+      var t0 = performance.now();
 
-      ball.style.left = baseX + "px";
-      ball.style.top = (smoothY + hopY) + "px";
+      function frame(now) {
+        var t = Math.min(1, (now - t0) / segDur);
+        var easeT = t * t;
+        var arcLift = -Math.sin(t * Math.PI) * 5;
+        var x = p0.x + (p1.x - p0.x) * t;
+        var y = p0.y + (p1.y - p0.y) * easeT + arcLift;
+        ball.style.left = x + "px";
+        ball.style.top = y + "px";
 
-      if (p < 1) {
-        requestAnimationFrame(step);
-      } else {
-        ball.style.left = targetX + "px";
-        ball.style.top = endY + "px";
-        var hitBucket = document.getElementById("pb_" + bucketIdx);
-        if (hitBucket) hitBucket.classList.add("hit");
-        state.balance = round2(state.balance + win);
-        syncBalanceUI();
-        save();
-        var out = document.getElementById("plinkoOut");
-        out.style.display = "block";
-        out.textContent = "Слот " + m + "x — начислено " + win.toFixed(2) + " TON";
-        plinkoBusy = false;
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          curSeg++;
+          if (curSeg < segCount) {
+            runSegment();
+          } else {
+            var hitBucket = document.getElementById("pb_" + bucketIdx);
+            if (hitBucket) hitBucket.classList.add("hit");
+            state.balance = round2(state.balance + win);
+            syncBalance();
+            save();
+            var out = document.getElementById("plinkoOut");
+            out.style.display = "block";
+            out.textContent = "Слот " + m + "x — начислено " + win.toFixed(2) + " TON";
+            plinkoBusy = false;
+          }
+        }
       }
+      requestAnimationFrame(frame);
     }
-    requestAnimationFrame(step);
+
+    runSegment();
   };
 
   // 4. РАКЕТКА LIVE
@@ -2541,7 +2585,7 @@
     if (livePhase !== "flying" || liveUserBet > 0) return;
     var b = getBet(); if (!b) return;
     state.balance = round2(state.balance - b);
-    syncBalanceUI();
+    syncBalance();
     save();
     liveUserBet = b;
     liveUserCashed = false;
@@ -2554,7 +2598,7 @@
     liveUserCashed = true;
     var win = round2(liveUserBet * liveMult);
     state.balance = round2(state.balance + win);
-    syncBalanceUI();
+    syncBalance();
     save();
     var out = document.getElementById("crashOut");
     out.style.display = "block";
@@ -2626,50 +2670,15 @@
     }
   }, 130);
 
-  // ДЕПОЗИТ
-  window.connectWallet = function() {
-    var inp = document.getElementById("walletInput");
-    var addr = (inp.value || "").trim();
-    if (!addr) {
-      addr = "EQDemoTonWallet11111111111111111111111111111";
-      inp.value = addr;
-    }
-    state.wallet = addr;
-    save();
-    document.getElementById("depositOut").textContent = "Кошелёк подключён: " + addr;
-    toast("Кошелёк подключён");
-  };
+  // ДЕПОЗИТ С АВТОПРОВЕРКОЙ ПОСЛЕ ОПЛАТЫ И ВЫВОД
+  var autoVerifyInterval = null;
+  var autoVerifyTimeout = null;
 
-  window.copyWallet = function() {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(RECEIVER).catch(function(){});
-    }
-    toast("Адрес скопирован");
-  };
-
-  window.payTon = function() {
-    var amt = round2(document.getElementById("depositInput").value);
-    if (!amt || amt <= 0) { toast("Введи сумму в TON"); return; }
-    var nano = Math.round(amt * 1e9);
-    var link = "ton://transfer/" + RECEIVER + "?amount=" + nano + "&text=" + encodeURIComponent("MellstroyGift_" + uid);
-    document.getElementById("depositOut").textContent =
-      "Открыт перевод на " + amt.toFixed(2) + " TON -> " + RECEIVER + ". После оплаты нажми «Проверить поступление».";
-    if (tg && tg.openLink) {
-      try { tg.openLink(link); return; } catch (e) {}
-    }
-    window.open(link, "_blank");
-  };
-
-  window.verifyTon = function() {
-    var out = document.getElementById("depositOut");
-    out.textContent = "Проверяем входящие транзакции на " + RECEIVER + "...";
+  function checkIncomingTonOnce(expectedAmount, onCredited) {
     fetch("https://toncenter.com/api/v2/getTransactions?address=" + encodeURIComponent(RECEIVER) + "&limit=15")
       .then(function(r) { return r.json(); })
       .then(function(d) {
-        if (!d || !d.ok || !Array.isArray(d.result)) {
-          out.textContent = "Не удалось прочитать транзакции. Попробуй ещё раз.";
-          return;
-        }
+        if (!d || !d.ok || !Array.isArray(d.result)) return;
         var added = 0;
         for (var i = 0; i < d.result.length; i++) {
           var tx = d.result[i];
@@ -2685,33 +2694,92 @@
             }
           }
         }
-        syncBalanceUI();
-        save();
         if (added > 0) {
-          out.textContent = "Начислено +" + added.toFixed(2) + " TON!";
-          toast("Пополнение +" + added.toFixed(2) + " TON!");
-        } else {
-          out.textContent = "Новых неподтверждённых переводов пока нет.";
+          syncBalance();
+          save();
+          renderProfile();
+          if (onCredited) onCredited(added);
         }
       })
-      .catch(function() {
-        out.textContent = "Ошибка сети при проверке TON API.";
-      });
-  };
-
-  // АДМИНКА: ВЫДАЧА БАЛАНСА ПО ID, ШАНСЫ, КЕЙСЫ И ПОДАРКИ
-  function hasAdmin() {
-    return uid === ADMIN_ID || !!state.adminOverride;
+      .catch(function() {});
   }
 
-  window.toggleAdmin = function() {
-    state.adminOverride = !state.adminOverride;
-    save();
-    renderAdmin();
-    toast(hasAdmin() ? "Режим админа включён" : "Режим игрока включён");
+  window.payAndAutoVerifyTon = function() {
+    var amt = round2(document.getElementById("depositInput").value);
+    if (!amt || amt <= 0) { toast("Введи сумму в TON"); return; }
+
+    var nano = Math.round(amt * 1e9);
+    var link = "ton://transfer/" + RECEIVER + "?amount=" + nano + "&text=" + encodeURIComponent("MG_" + uid);
+    var out = document.getElementById("depositOut");
+    out.textContent = "Открыт перевод на " + amt.toFixed(2) + " TON. Автопроверка поступления активна...";
+
+    if (tg && tg.openLink) {
+      try { tg.openLink(link); } catch (e) { window.open(link, "_blank"); }
+    } else {
+      window.open(link, "_blank");
+    }
+
+    clearInterval(autoVerifyInterval);
+    clearTimeout(autoVerifyTimeout);
+
+    var attempts = 0;
+    autoVerifyInterval = setInterval(function() {
+      attempts++;
+      checkIncomingTonOnce(amt, function(creditedTon) {
+        clearInterval(autoVerifyInterval);
+        clearTimeout(autoVerifyTimeout);
+        out.textContent = "Поступление подтверждено: счёт пополнен на +" + creditedTon.toFixed(2) + " TON.";
+        toast("Зачислено +" + creditedTon.toFixed(2) + " TON");
+      });
+      if (attempts >= 20) {
+        clearInterval(autoVerifyInterval);
+      }
+    }, 3000);
+
+    autoVerifyTimeout = setTimeout(function() {
+      clearInterval(autoVerifyInterval);
+    }, 62000);
   };
 
+  window.submitWithdrawRequest = function() {
+    var addr = (document.getElementById("withdrawAddrInput").value || "").trim();
+    var amt = round2(document.getElementById("withdrawAmountInput").value);
+    if (!addr || addr.length < 10) {
+      toast("Укажи корректный адрес кошелька");
+      return;
+    }
+    if (!amt || amt <= 0) {
+      toast("Укажи сумму вывода");
+      return;
+    }
+    if (state.balance < amt) {
+      toast("Недостаточно TON для вывода");
+      return;
+    }
+
+    state.balance = round2(state.balance - amt);
+    syncBalance();
+    state.withdrawals.push({
+      id: "wd_" + Date.now(),
+      userId: uid,
+      address: addr,
+      amount: amt,
+      createdAt: new Date().toISOString()
+    });
+    save();
+    renderProfile();
+
+    var wOut = document.getElementById("withdrawOut");
+    wOut.style.display = "block";
+    wOut.textContent = "Заявка на вывод " + amt.toFixed(2) + " TON на адрес " + addr + " подана.";
+    document.getElementById("withdrawAddrInput").value = "";
+    document.getElementById("withdrawAmountInput").value = "";
+    toast("Заявка на вывод подана");
+  };
+
+  // АДМИНКА: ТОЛЬКО ДЛЯ ID 5200591975
   window.grantBalanceById = function() {
+    if (!hasAdmin()) return;
     var targetId = String((document.getElementById("grantUserIdInput").value || "")).trim();
     var amt = round2(document.getElementById("grantAmountInput").value);
     if (!targetId) { toast("Укажи Telegram ID"); return; }
@@ -2723,7 +2791,7 @@
 
     if (String(uid) === targetId) {
       state.balance = round2(state.balance + amt);
-      syncBalanceUI();
+      syncBalance();
       renderProfile();
     }
 
@@ -2735,6 +2803,7 @@
   };
 
   window.saveGameChances = function() {
+    if (!hasAdmin()) return;
     state.gameChances = {
       crash: Math.max(1, Math.min(95, Number(document.getElementById("admChanceCrash").value) || 55)),
       slots: Math.max(1, Math.min(95, Number(document.getElementById("admChanceSlots").value) || 45)),
@@ -2746,6 +2815,7 @@
   };
 
   window.addCase = function() {
+    if (!hasAdmin()) return;
     var name = (document.getElementById("caseNameInput").value || "").trim();
     var price = round2(document.getElementById("casePriceInput").value);
     var fileInp = document.getElementById("casePhotoInput");
@@ -2773,6 +2843,7 @@
   };
 
   window.addGiftToSelectedCase = function() {
+    if (!hasAdmin()) return;
     var cid = document.getElementById("targetCaseSelect").value;
     var c = getCaseById(cid);
     if (!c) {
@@ -2833,6 +2904,7 @@
   }
 
   window.previewItemPhotoEdit = function(cIdx, k) {
+    if (!hasAdmin()) return;
     var inf = document.getElementById("ed_if_" + cIdx + "_" + k);
     var thumb = document.getElementById("ed_ithumb_" + cIdx + "_" + k);
     if (!inf || !thumb) return;
@@ -2844,6 +2916,7 @@
   };
 
   window.onEditCaseSelectChange = function() {
+    if (!hasAdmin()) return;
     var sel = document.getElementById("editCaseSelect");
     renderSelectedCaseEditor(sel.value);
   };
@@ -2900,6 +2973,7 @@
   }
 
   window.removeItemFromCase = function(cIdx, itemIdx) {
+    if (!hasAdmin()) return;
     var c = state.cases[cIdx];
     if (!c || !Array.isArray(c.items)) return;
     syncEditorFromDOM(cIdx);
@@ -2910,6 +2984,7 @@
   };
 
   window.deleteCaseByIndex = function(cIdx) {
+    if (!hasAdmin()) return;
     var c = state.cases[cIdx];
     if (!c) return;
     state.cases.splice(cIdx, 1);
@@ -2920,6 +2995,7 @@
   };
 
   window.saveEditedCase = function(cIdx) {
+    if (!hasAdmin()) return;
     var c = state.cases[cIdx];
     if (!c) return;
     syncEditorFromDOM(cIdx);
@@ -2960,8 +3036,9 @@
 
   function renderAdmin(addSelectId, editSelectId) {
     var ok = hasAdmin();
-    document.getElementById("adminStatus").textContent =
-      "ID: " + uid + " | Доступ: " + (ok ? "АДМИНИСТРАТОР" : "ИГРОК");
+    document.getElementById("adminStatus").textContent = ok
+      ? ("Доступ разрешён для ID " + ADMIN_ID)
+      : ("Доступ закрыт для ID " + uid + ". Раздел доступен только ID " + ADMIN_ID + ".");
     document.getElementById("adminBody").style.display = ok ? "block" : "none";
     if (!ok) return;
 
@@ -2993,8 +3070,8 @@
     document.getElementById("profileDetails").innerHTML =
       "Telegram ID: <b>" + uid + "</b><br>" +
       "Баланс: <b>" + state.balance.toFixed(2) + " TON</b><br>" +
-      "Кошелёк: <b>" + esc(state.wallet || "не подключён") + "</b><br>" +
-      "Подарков в инвентаре: <b>" + state.inventory.length + "</b>";
+      "Подарков в инвентаре: <b>" + state.inventory.length + "</b><br>" +
+      "Заявок на вывод: <b>" + state.withdrawals.length + "</b>";
   }
 
   window.resetState = function() {
@@ -3005,15 +3082,12 @@
   };
 
   function renderAll() {
-    syncBalanceUI();
+    syncBalance();
     renderCases();
     renderInventory();
     renderAdmin();
     renderProfile();
     updateDoubleChanceLabel();
-    if (state.wallet) {
-      document.getElementById("walletInput").value = state.wallet;
-    }
   }
 
   renderAll();
