@@ -802,7 +802,7 @@
     <div class="logo">💎 MellstroyGift</div>
     <div class="balance-box">
       <span class="balance-amount" id="balanceDisplay">25.00 TON</span>
-      <button class="btn-add-bal" onclick="addDemoBalance()" title="Пополнить тест TON">+</button>
+      <button type="button" class="btn-add-bal" onclick="addDemoBalance()" title="Пополнить тест TON">+</button>
     </div>
   </header>
 
@@ -820,10 +820,10 @@
     <!-- SECTION 2: GAMES -->
     <section id="sec-games" class="section">
       <div class="games-tabs">
-        <button class="game-tab-btn active" onclick="switchGame('plinko', this)">⚪ Plinko</button>
-        <button class="game-tab-btn" onclick="switchGame('mines', this)">💣 Mines</button>
-        <button class="game-tab-btn" onclick="switchGame('slots', this)">🎰 Slots</button>
-        <button class="game-tab-btn" onclick="switchGame('crash', this)">🚀 Crash</button>
+        <button type="button" class="game-tab-btn active" onclick="switchGame('plinko', this)">⚪ Plinko</button>
+        <button type="button" class="game-tab-btn" onclick="switchGame('mines', this)">💣 Mines</button>
+        <button type="button" class="game-tab-btn" onclick="switchGame('slots', this)">🎰 Slots</button>
+        <button type="button" class="game-tab-btn" onclick="switchGame('crash', this)">🚀 Crash</button>
       </div>
 
       <!-- PLINKO -->
@@ -1107,11 +1107,12 @@
     }
 
     const STORAGE_KEYS = {
-      balance: 'mg_ton_balance_v3',
-      inventory: 'mg_ton_inventory_v3',
-      cases: 'mg_ton_cases_v3',
-      chances: 'mg_game_chances_v3',
-      userBalances: 'mg_user_balances_v3'
+      balance: 'mg_ton_balance_v4',
+      inventory: 'mg_ton_inventory_v4',
+      cases: 'mg_ton_cases_v4',
+      editedFlag: 'mg_custom_cases_edited_v4',
+      chances: 'mg_game_chances_v4',
+      userBalances: 'mg_user_balances_v4'
     };
 
     const defaultCases = [
@@ -1149,6 +1150,7 @@
       }
     }
 
+    let isCasesEditedByUser = localStorage.getItem(STORAGE_KEYS.editedFlag) === '1';
     let rawBal = parseFloat(localStorage.getItem(STORAGE_KEYS.balance));
     let balance = isNaN(rawBal) ? 25.0 : rawBal;
     let inventory = readJsonSafe(STORAGE_KEYS.inventory, []);
@@ -1160,15 +1162,19 @@
       crash: 55
     });
 
-    let loadedCases = readJsonSafe(STORAGE_KEYS.cases, null);
-    let casesData = Array.isArray(loadedCases) && loadedCases.length > 0
-      ? loadedCases
-      : JSON.parse(JSON.stringify(defaultCases));
+    function resolveInitialCases() {
+      const fromLocal = readJsonSafe(STORAGE_KEYS.cases, null);
+      if (Array.isArray(fromLocal) && (fromLocal.length > 0 || isCasesEditedByUser)) {
+        return fromLocal;
+      }
+      return JSON.parse(JSON.stringify(defaultCases));
+    }
+
+    let casesData = resolveInitialCases();
 
     function cloudSetItem(key, valueStr) {
       if (!hasCloudStorage) return;
       try {
-        // CloudStorage поддерживает значения до ~4096 символов на ключ
         if (String(valueStr).length <= 3900) {
           tg.CloudStorage.setItem(key, String(valueStr), () => {});
         }
@@ -1182,49 +1188,54 @@
           if (err || !values) return;
           let updated = false;
 
+          if (values[STORAGE_KEYS.editedFlag] === '1') {
+            isCasesEditedByUser = true;
+            localStorage.setItem(STORAGE_KEYS.editedFlag, '1');
+          }
+
+          if (values[STORAGE_KEYS.cases] !== undefined && values[STORAGE_KEYS.cases] !== '') {
+            try {
+              const parsedCases = JSON.parse(values[STORAGE_KEYS.cases]);
+              if (Array.isArray(parsedCases) && (parsedCases.length > 0 || isCasesEditedByUser)) {
+                casesData = parsedCases;
+                localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(casesData));
+                updated = true;
+              }
+            } catch (e) {}
+          }
+
           if (values[STORAGE_KEYS.balance] !== undefined && values[STORAGE_KEYS.balance] !== '') {
             const cb = parseFloat(values[STORAGE_KEYS.balance]);
             if (!isNaN(cb)) {
               balance = cb;
+              localStorage.setItem(STORAGE_KEYS.balance, String(balance));
               updated = true;
             }
           }
 
-          if (values[STORAGE_KEYS.cases]) {
-            try {
-              const parsedCases = JSON.parse(values[STORAGE_KEYS.cases]);
-              if (Array.isArray(parsedCases) && parsedCases.length > 0) {
-                casesData = parsedCases;
-                updated = true;
-              }
-            } catch (e) {}
-          }
-
-          if (values[STORAGE_KEYS.inventory]) {
+          if (values[STORAGE_KEYS.inventory] !== undefined && values[STORAGE_KEYS.inventory] !== '') {
             try {
               const parsedInv = JSON.parse(values[STORAGE_KEYS.inventory]);
               if (Array.isArray(parsedInv)) {
                 inventory = parsedInv;
+                localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify(inventory));
                 updated = true;
               }
             } catch (e) {}
           }
 
-          if (values[STORAGE_KEYS.chances]) {
+          if (values[STORAGE_KEYS.chances] !== undefined && values[STORAGE_KEYS.chances] !== '') {
             try {
               const parsedCh = JSON.parse(values[STORAGE_KEYS.chances]);
               if (parsedCh && typeof parsedCh === 'object') {
                 gameChances = { ...gameChances, ...parsedCh };
+                localStorage.setItem(STORAGE_KEYS.chances, JSON.stringify(gameChances));
                 updated = true;
               }
             } catch (e) {}
           }
 
           if (updated) {
-            localStorage.setItem(STORAGE_KEYS.balance, String(balance));
-            localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(casesData));
-            localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify(inventory));
-            localStorage.setItem(STORAGE_KEYS.chances, JSON.stringify(gameChances));
             document.getElementById('balanceDisplay').innerText = fmtTon(balance);
             renderCases();
             renderAdminCases();
@@ -1246,19 +1257,22 @@
       const invStr = JSON.stringify(inventory);
       const chancesStr = JSON.stringify(gameChances);
       const uidBalStr = JSON.stringify(userBalancesById);
+      const editedStr = isCasesEditedByUser ? '1' : '0';
 
       try {
         localStorage.setItem(STORAGE_KEYS.balance, String(balance));
         localStorage.setItem(STORAGE_KEYS.cases, casesStr);
+        localStorage.setItem(STORAGE_KEYS.editedFlag, editedStr);
         localStorage.setItem(STORAGE_KEYS.inventory, invStr);
         localStorage.setItem(STORAGE_KEYS.chances, chancesStr);
         localStorage.setItem(STORAGE_KEYS.userBalances, uidBalStr);
       } catch (e) {
-        showToast('Лимит памяти для фото — используй ссылку на картинку');
+        showToast('Фото слишком большое — вставь ссылку на картинку');
       }
 
       cloudSetItem(STORAGE_KEYS.balance, String(balance));
       cloudSetItem(STORAGE_KEYS.cases, casesStr);
+      cloudSetItem(STORAGE_KEYS.editedFlag, editedStr);
       cloudSetItem(STORAGE_KEYS.inventory, invStr);
       cloudSetItem(STORAGE_KEYS.chances, chancesStr);
 
@@ -1342,7 +1356,7 @@
     }
 
     function openCaseModal(caseId) {
-      activeCase = casesData.find(c => c.id === caseId);
+      activeCase = casesData.find(c => Number(c.id) === Number(caseId));
       if (!activeCase || !Array.isArray(activeCase.gifts) || !activeCase.gifts.length) {
         return showToast('В этом кейсе пока нет подарков');
       }
@@ -1545,17 +1559,19 @@
     }
 
     function openCaseEditor(caseId = null) {
-      editingCaseId = caseId;
+      editingCaseId = caseId ? Number(caseId) : null;
       editingGiftIndex = null;
       document.getElementById('giftFormHeader').innerText = 'Добавить подарок в кейс';
 
-      if (caseId) {
-        const c = casesData.find(x => x.id === caseId);
-        document.getElementById('editorTitle').innerText = 'Редактировать кейс';
-        document.getElementById('editCaseName').value = c.name;
-        document.getElementById('editCasePrice').value = c.price;
-        document.getElementById('editCaseImg').value = c.img;
-        tempGifts = JSON.parse(JSON.stringify(c.gifts));
+      if (editingCaseId !== null) {
+        const c = casesData.find(x => Number(x.id) === editingCaseId);
+        if (c) {
+          document.getElementById('editorTitle').innerText = 'Редактировать кейс';
+          document.getElementById('editCaseName').value = c.name;
+          document.getElementById('editCasePrice').value = c.price;
+          document.getElementById('editCaseImg').value = c.img;
+          tempGifts = JSON.parse(JSON.stringify(c.gifts || []));
+        }
       } else {
         document.getElementById('editorTitle').innerText = 'Создать новый кейс';
         document.getElementById('editCaseName').value = '';
@@ -1619,16 +1635,21 @@
       const price = parseFloat(document.getElementById('editCasePrice').value) || 5;
       const img = document.getElementById('editCaseImg').value.trim() || 'https://cdn-icons-png.flaticon.com/512/4213/4213958.png';
 
-      if (editingCaseId) {
-        const idx = casesData.findIndex(c => c.id === editingCaseId);
+      isCasesEditedByUser = true;
+
+      if (editingCaseId !== null) {
+        const idx = casesData.findIndex(c => Number(c.id) === editingCaseId);
         if (idx !== -1) {
           casesData[idx] = { id: editingCaseId, name, price, img, gifts: [...tempGifts] };
+        } else {
+          casesData.push({ id: editingCaseId, name, price, img, gifts: [...tempGifts] });
         }
       } else {
         const newId = Date.now();
         editingCaseId = newId;
         casesData.push({ id: newId, name, price, img, gifts: [...tempGifts] });
       }
+
       saveState();
       renderAdminCases();
       renderCases();
@@ -1671,7 +1692,8 @@
     }
 
     function deleteCase(id) {
-      casesData = casesData.filter(c => c.id !== id);
+      isCasesEditedByUser = true;
+      casesData = casesData.filter(c => Number(c.id) !== Number(id));
       saveState();
       renderAdminCases();
       renderCases();
