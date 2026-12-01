@@ -42,7 +42,6 @@
     z-index: 0;
   }
 
-  /* ЗАКРЕПЛЁННАЯ ШАПКА С БАЛАНСОМ */
   .sticky-header {
     position: sticky;
     top: 0;
@@ -300,7 +299,6 @@
     word-break: break-word;
   }
 
-  /* МОДАЛЬНОЕ ОКНО КЕЙСА */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -602,7 +600,6 @@
 
 <div id="toast" class="toast"></div>
 
-<!-- ЗАКРЕПЛЁННЫЙ БАЛАНС -->
 <div class="sticky-header">
   <div class="sticky-inner">
     <div class="brand-wrap">
@@ -743,7 +740,7 @@
     </div>
   </section>
 
-  <!-- АДМИНКА (ТОЛЬКО ДОБАВЛЕНИЕ КЕЙСА И ДОБАВЛЕНИЕ ПОДАРКА В КЕЙС) -->
+  <!-- АДМИНКА -->
   <section id="screen-admin" class="screen">
     <div class="neon-card" style="margin-bottom:12px;">
       <div class="card-name">👑 Админ-панель (ID: 5200591975)</div>
@@ -752,7 +749,6 @@
     </div>
 
     <div id="adminBody">
-      <!-- 1. ДОБАВИТЬ КЕЙС -->
       <div class="neon-card" style="margin-bottom:12px;">
         <div class="card-name">📦 Добавить кейс</div>
         <div class="field-label" style="margin-top:8px;">Название кейса</div>
@@ -764,7 +760,6 @@
         <button type="button" class="btn btn-pink" onclick="addCase()">Добавить кейс</button>
       </div>
 
-      <!-- 2. ДОБАВИТЬ ПОДАРОК В ВЫБРАННЫЙ КЕЙС -->
       <div class="neon-card">
         <div class="card-name">🎁 Добавить подарок в кейс</div>
         <div class="field-label" style="margin-top:8px;">Выбери кейс</div>
@@ -788,7 +783,6 @@
   </section>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО КЕЙСА -->
 <div id="caseModal" class="modal-backdrop">
   <div class="case-modal-card">
     <div class="modal-head">
@@ -834,7 +828,9 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_neon_ton_v4";
+  var KEY = "mellstroy_gift_neon_ton_v5";
+  var DB_NAME = "MellstroyGiftDB";
+  var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
 
@@ -877,8 +873,6 @@
     ]
   };
 
-  var mem = null;
-
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
   function mergeWithBase(parsed) {
@@ -893,46 +887,76 @@
     return out;
   }
 
-  function load() {
+  function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_TON_V4:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_TON_V5:") === 0) {
       raw = window.name.slice(11);
     }
-    if (!raw) return mem ? clone(mem) : clone(BASE);
+    if (!raw) return clone(BASE);
     try {
       return mergeWithBase(JSON.parse(raw));
     } catch (e) {
-      return mem ? clone(mem) : clone(BASE);
+      return clone(BASE);
     }
   }
+
+  function openIDB(cb) {
+    if (!window.indexedDB) { cb(null); return; }
+    try {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(ev) {
+        var db = ev.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = function(ev) { cb(ev.target.result); };
+      req.onerror = function() { cb(null); };
+    } catch (e) {
+      cb(null);
+    }
+  }
+
+  function saveToIDB(obj) {
+    openIDB(function(db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(obj, KEY);
+      } catch (e) {}
+    });
+  }
+
+  function loadFromIDB(cb) {
+    openIDB(function(db) {
+      if (!db) { cb(null); return; }
+      try {
+        var tx = db.transaction(STORE_NAME, "readonly");
+        var req = tx.objectStore(STORE_NAME).get(KEY);
+        req.onsuccess = function() { cb(req.result || null); };
+        req.onerror = function() { cb(null); };
+      } catch (e) {
+        cb(null);
+      }
+    });
+  }
+
+  var state = loadSync();
 
   function save() {
-    mem = clone(state);
-    var json = JSON.stringify(state);
+    var snapshot = clone(state);
+    saveToIDB(snapshot);
     try {
-      localStorage.setItem(KEY, json);
-    } catch (e) {
-      try {
-        var slim = clone(state);
-        for (var i = 0; i < slim.cases.length; i++) {
-          if (slim.cases[i].photo && slim.cases[i].photo.length > 50000) slim.cases[i].photo = "";
-          var arr = slim.cases[i].items || [];
-          for (var j = 0; j < arr.length; j++) {
-            if (arr[j].photo && arr[j].photo.length > 50000) arr[j].photo = "";
-          }
-        }
-        localStorage.setItem(KEY, JSON.stringify(slim));
-      } catch (e2) {}
-    }
-    try {
-      if (json.length < 1800000) {
-        window.name = "MLL_TON_V4:" + json;
+      var json = JSON.stringify(snapshot);
+      if (json.length < 4000000) {
+        localStorage.setItem(KEY, json);
       }
-    } catch (e3) {}
+      if (json.length < 1800000) {
+        window.name = "MLL_TON_V5:" + json;
+      }
+    } catch (e) {}
   }
-
-  var state = load();
 
   function round2(n) {
     return Math.round(Number(n) * 100) / 100;
@@ -968,12 +992,12 @@
     r.onload = function(ev) {
       var img = new Image();
       img.onload = function() {
-        var maxW = 240, w = img.width, h = img.height;
+        var maxW = 280, w = img.width, h = img.height;
         if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
         var cv = document.createElement("canvas");
         cv.width = w; cv.height = h;
         cv.getContext("2d").drawImage(img, 0, 0, w, h);
-        cb(cv.toDataURL("image/jpeg", 0.58));
+        cb(cv.toDataURL("image/jpeg", 0.65));
       };
       img.src = ev.target.result;
     };
@@ -999,7 +1023,6 @@
     window.scrollTo(0, 0);
   };
 
-  // КЕЙСЫ И МОДАЛЬНОЕ ОКНО
   var activeCaseId = null;
   var isSpinning = false;
   var pendingDrop = null;
@@ -1218,7 +1241,6 @@
     document.getElementById("caseModal").classList.remove("open");
   };
 
-  // ИНВЕНТАРЬ
   function renderInventory() {
     var inv = document.getElementById("inventoryGrid");
     var iHtml = "";
@@ -1494,7 +1516,7 @@
       fileInp.value = "";
       renderCases();
       renderAdmin(newCase.id);
-      toast("Кейс добавлен");
+      toast("Кейс добавлен и сохранён");
     });
   };
 
@@ -1529,7 +1551,7 @@
       document.getElementById("giftPriceInput").value = "";
       document.getElementById("giftChanceInput").value = "";
       gFile.value = "";
-      toast("Подарок добавлен в кейс «" + c.name + "»");
+      toast("Подарок добавлен и сохранён в «" + c.name + "»");
     });
   };
 
@@ -1580,6 +1602,15 @@
   }
 
   renderAll();
+
+  loadFromIDB(function(idbData) {
+    if (idbData) {
+      state = mergeWithBase(idbData);
+      renderAll();
+    } else {
+      save();
+    }
+  });
 })();
 </script>
 </body>
