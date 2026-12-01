@@ -455,6 +455,36 @@
     box-shadow: 0 4px 14px rgba(91, 72, 184, 0.38);
   }
 
+  .wallet-bar-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #171a2b;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 15px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+  .wallet-addr-text {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan);
+    word-break: break-all;
+  }
+  .wallet-remove-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 0, 127, 0.45);
+    background: rgba(255, 0, 127, 0.16);
+    color: #ff99cc;
+    font-size: 13px;
+    font-weight: 900;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
   .tc-sheet-card {
     background: #1c1d24;
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -535,10 +565,6 @@
     gap: 5px;
     padding: 4px 2px;
     border-radius: 12px;
-  }
-  .tc-w-item.selected {
-    background: rgba(30, 150, 252, 0.16);
-    outline: 1px solid rgba(30, 150, 252, 0.55);
   }
   .tc-w-box {
     width: 48px;
@@ -1161,7 +1187,7 @@
   }
   .crash-stage {
     position: relative;
-    height: 175px;
+    height: 165px;
     border-radius: 16px;
     background: linear-gradient(180deg, rgba(138, 43, 226, 0.22), #080b15 88%);
     border: 1px solid rgba(0, 240, 255, 0.28);
@@ -1186,6 +1212,56 @@
     font-size: 32px;
     transition: transform 0.1s linear;
     filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.7));
+  }
+
+  .crash-players-box {
+    background: #0b0e1a;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 14px;
+    padding: 9px 10px;
+    margin-bottom: 10px;
+    max-height: 145px;
+    overflow-y: auto;
+  }
+  .crash-players-head {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .crash-player-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 6px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.03);
+    margin-bottom: 4px;
+  }
+  .crash-player-row:last-child {
+    margin-bottom: 0;
+  }
+  .cp-nick {
+    color: #eef1ff;
+  }
+  .cp-bet {
+    color: var(--cyan);
+  }
+  .cp-out-win {
+    color: #38ff9c;
+    font-size: 11px;
+  }
+  .cp-out-fly {
+    color: var(--gold);
+    font-size: 11px;
+  }
+  .cp-out-lost {
+    color: #ff7aa8;
+    font-size: 11px;
   }
 
   .admin-case-card {
@@ -1306,7 +1382,7 @@
         <div class="bal-amount-row" onclick="goTab('deposit')">
           <span class="bal-plus-sign">+</span>
           <span class="bal-gem-icon">❖</span>
-          <span id="headerBalance" class="bal-num-text">15.000</span>
+          <span id="headerBalance" class="bal-num-text">0.000</span>
         </div>
       </div>
     </div>
@@ -1402,7 +1478,7 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ЭКРАН ПОПОЛНЕНИЯ ТОЛЬКО TON (БЕЗ STARS И ПОДАРКОВ) -->
+  <!-- ЭКРАН ПОПОЛНЕНИЯ ТОЛЬКО TON -->
   <section id="screen-deposit" class="screen">
     <div class="dep-top-bar">
       <button type="button" class="dep-back-btn" onclick="goTab('cases')">←</button>
@@ -1415,22 +1491,37 @@
     </div>
 
     <div id="depPanel_ton">
-      <div class="tc-sheet-card" id="tonConnectCard">
+      <!-- Когда кошелёк подключён: только адрес и крестик -->
+      <div id="connectedWalletBar" class="wallet-bar-box" style="display:none;">
+        <div>
+          <div style="font-size:11px; color:var(--muted); font-weight:700;">Подключённый кошелёк</div>
+          <div id="connectedWalletAddr" class="wallet-addr-text"></div>
+        </div>
+        <button type="button" class="wallet-remove-btn" title="Отключить кошелёк" onclick="disconnectWallet()">✕</button>
+      </div>
+
+      <!-- Когда кошелёк не подключён: кнопка «Добавить кошелёк» -->
+      <div id="addWalletBtnWrap" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-purple" style="width:100%;" onclick="openConnectPicker()">+ Добавить кошелёк</button>
+      </div>
+
+      <!-- Выпадающее окно выбора кошелька (показывается только при нажатии «Добавить кошелёк») -->
+      <div class="tc-sheet-card" id="tonConnectCard" style="display:none;">
         <div class="tc-sheet-top">
           <button type="button" class="tc-icon-circle" title="QR код" onclick="showQrConnectInfo()">▦</button>
-          <button type="button" class="tc-icon-circle" title="Закрыть" onclick="closeConnectSheet()">✕</button>
+          <button type="button" class="tc-icon-circle" title="Закрыть" onclick="hideConnectPicker()">✕</button>
         </div>
 
-        <div class="tc-hero-title" id="tcSheetTitle">Используйте свой Telegram-<br>кошелёк</div>
+        <div class="tc-hero-title">Используйте свой Telegram-<br>кошелёк</div>
 
         <button type="button" class="tc-primary-btn tc-btn-tg" onclick="connectWithWalletApp('Telegram Wallet', 'https://t.me/wallet')">
           <span>➤</span>
-          <span id="tcConnectTgLabel">Подключить Telegram</span>
+          <span>Подключить Telegram</span>
         </button>
 
         <button type="button" class="tc-primary-btn tc-btn-ton" onclick="connectWithWalletApp('TON Wallet', 'tonkeeper://')">
           <span>❖</span>
-          <span id="tcConnectTonLabel">TON Wallet</span>
+          <span>TON Wallet</span>
         </button>
 
         <div class="tc-other-label">Или выберите другое приложение:</div>
@@ -1459,7 +1550,7 @@
 
         <div class="tc-footer-bar">
           <span>❖ TON Connect</span>
-          <span id="tcStatusBadge" style="color:var(--cyan);">Не подключён</span>
+          <span style="color:var(--cyan);">Выбор кошелька</span>
         </div>
       </div>
 
@@ -1468,7 +1559,7 @@
         <input id="depositInput" class="input-neon" type="number" step="0.1" min="0.1" value="5">
         <button type="button" class="btn btn-cyan" style="width:100%;" onclick="payWithTonConnect()">Оплатить</button>
         <div id="depositOut" class="info-box">
-          Подключи кошелёк в окне TON Connect выше, затем укажи сумму и нажми «Оплатить» для открытия транзакции в кошельке.
+          Добавь кошелёк, укажи сумму и нажми «Оплатить» для открытия транзакции в кошельке.
         </div>
       </div>
     </div>
@@ -1653,6 +1744,15 @@
         <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Лайв идёт — можно войти текущей ставкой</div>
         <div id="crashRocket" class="crash-rocket">🚀</div>
       </div>
+
+      <div class="crash-players-box">
+        <div class="crash-players-head">
+          <span>Игроки в раунде</span>
+          <span id="crashPlayersCount">0 ставок</span>
+        </div>
+        <div id="crashPlayersList"></div>
+      </div>
+
       <div class="ton-bet-bar">
         <button type="button" class="step-btn" onclick="stepBet(-0.5)">−</button>
         <div class="bet-ton-val"><input id="bet_crash" type="number" step="0.1" min="0.1" value="1.0"> TON</div>
@@ -1762,8 +1862,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_winter_ton_v16";
-  var DB_NAME = "MellstroyGiftDB_v16";
+  var KEY = "mellstroy_gift_winter_ton_v17";
+  var DB_NAME = "MellstroyGiftDB_v17";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
@@ -1777,7 +1877,7 @@
   var uid = hasTgUserId ? Number(tgUser.id) : ADMIN_ID;
 
   var BASE = {
-    balance: 15.0,
+    balance: 0.0,
     userBalances: {},
     creditedHashes: [],
     withdrawals: [],
@@ -1841,7 +1941,7 @@
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_TON_V16:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_TON_V17:") === 0) {
       raw = window.name.slice(12);
     }
     if (!raw) return clone(BASE);
@@ -1904,7 +2004,7 @@
         localStorage.setItem(KEY, json);
       }
       if (json.length < 1800000) {
-        window.name = "MLL_TON_V16:" + json;
+        window.name = "MLL_TON_V17:" + json;
       }
     } catch (e) {}
   }
@@ -2293,6 +2393,7 @@
     document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
     document.getElementById("gameModal").classList.add("open");
 
+    if (gameKey === "crash") renderCrashPlayers();
     if (gameKey === "slots" && !slotsBusy) renderSlots5Board();
     if (gameKey === "plinko") {
       renderPlinkoBuckets();
@@ -2769,12 +2870,94 @@
     runSegment();
   };
 
+  // РАКЕТКА LIVE + ИГРОКИ С РАЗНЫМИ НИКАМИ
   var liveRoundNum = 1;
   var livePhase = "flying";
   var liveMult = 1.0;
   var liveCrashPoint = 2.4;
   var liveUserBet = 0;
   var liveUserCashed = false;
+  var crashBots = [];
+
+  var DISTINCT_NICKS = [
+    "NordicWolf",
+    "kuro_saki",
+    "BobaFett99",
+    "zxc_mirage",
+    "MashaKras",
+    "t1ger_claw",
+    "VelesDark",
+    "Pchela_77",
+    "qwertz_x",
+    "DimaMolot",
+    "SoraHikari",
+    "0x_phantom"
+  ];
+
+  function generateCrashBots() {
+    var pool = DISTINCT_NICKS.slice().sort(function() { return Math.random() - 0.5; });
+    var count = 5 + Math.floor(Math.random() * 4);
+    var list = [];
+    for (var i = 0; i < count; i++) {
+      var betVal = round2(0.5 + Math.floor(Math.random() * 14) * 0.5);
+      var cashAt = round2(1.15 + Math.random() * 3.8);
+      list.push({
+        nick: pool[i],
+        bet: betVal,
+        cashAt: cashAt,
+        cashed: false,
+        lost: false
+      });
+    }
+    return list;
+  }
+
+  function renderCrashPlayers() {
+    var listEl = document.getElementById("crashPlayersList");
+    var cntEl = document.getElementById("crashPlayersCount");
+    if (!listEl) return;
+
+    var rows = [];
+    if (liveUserBet > 0) {
+      var myStatus = "";
+      if (liveUserCashed) {
+        myStatus = '<span class="cp-out-win">Забрал +' + round2(liveUserBet * liveMult).toFixed(2) + ' TON</span>';
+      } else if (livePhase === "crashed") {
+        myStatus = '<span class="cp-out-lost">Сгорело</span>';
+      } else {
+        myStatus = '<span class="cp-out-fly">' + liveMult.toFixed(2) + 'x</span>';
+      }
+      rows.push(
+        '<div class="crash-player-row" style="border:1px solid rgba(0,240,255,0.35);">' +
+          '<span class="cp-nick">Вы (' + uid + ')</span>' +
+          '<span class="cp-bet">' + liveUserBet.toFixed(2) + ' TON</span>' +
+          myStatus +
+        '</div>'
+      );
+    }
+
+    for (var i = 0; i < crashBots.length; i++) {
+      var b = crashBots[i];
+      var stHtml = "";
+      if (b.cashed) {
+        stHtml = '<span class="cp-out-win">' + b.cashAt.toFixed(2) + 'x (+' + round2(b.bet * b.cashAt).toFixed(2) + ')</span>';
+      } else if (b.lost) {
+        stHtml = '<span class="cp-out-lost">Сгорело</span>';
+      } else {
+        stHtml = '<span class="cp-out-fly">В полёте</span>';
+      }
+      rows.push(
+        '<div class="crash-player-row">' +
+          '<span class="cp-nick">' + esc(b.nick) + '</span>' +
+          '<span class="cp-bet">' + b.bet.toFixed(2) + ' TON</span>' +
+          stHtml +
+        '</div>'
+      );
+    }
+
+    if (cntEl) cntEl.textContent = rows.length + " ставок";
+    listEl.innerHTML = rows.join("");
+  }
 
   function pickCrashPoint() {
     var cChance = getChance("crash");
@@ -2815,6 +2998,7 @@
     liveUserBet = b;
     liveUserCashed = false;
     updateCrashButtons();
+    renderCrashPlayers();
     toast("Ставка " + b.toFixed(2) + " TON в лайве!");
   };
 
@@ -2829,6 +3013,7 @@
     out.style.display = "block";
     out.textContent = "Забрал в лайве на " + liveMult.toFixed(2) + "x -> +" + win.toFixed(2) + " TON!";
     updateCrashButtons();
+    renderCrashPlayers();
     toast("Забрано +" + win.toFixed(2) + " TON!");
   };
 
@@ -2838,6 +3023,7 @@
     liveCrashPoint = pickCrashPoint();
     liveUserBet = 0;
     liveUserCashed = false;
+    crashBots = generateCrashBots();
 
     var multEl = document.getElementById("crashMult");
     if (multEl) {
@@ -2854,6 +3040,7 @@
     var rk = document.getElementById("crashRocket");
     if (rk) rk.style.transform = "translate(0px, 0px) rotate(-25deg)";
     updateCrashButtons();
+    renderCrashPlayers();
   }
 
   startLiveRound();
@@ -2868,11 +3055,23 @@
       multEl.textContent = liveMult.toFixed(2) + "x";
       var prog = Math.min(1, (liveMult - 1) / 3.8);
       rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
+
+      for (var i = 0; i < crashBots.length; i++) {
+        var bot = crashBots[i];
+        if (!bot.cashed && !bot.lost && liveMult >= bot.cashAt) {
+          bot.cashed = true;
+        }
+      }
+
       updateCrashButtons();
+      renderCrashPlayers();
 
       if (liveMult >= liveCrashPoint) {
         livePhase = "crashed";
         multEl.classList.add("crashed");
+        for (var j = 0; j < crashBots.length; j++) {
+          if (!crashBots[j].cashed) crashBots[j].lost = true;
+        }
         var pt = document.getElementById("livePhaseText");
         if (pt) {
           pt.textContent = "Улетела на " + liveMult.toFixed(2) + "x";
@@ -2886,6 +3085,7 @@
           }
         }
         updateCrashButtons();
+        renderCrashPlayers();
 
         setTimeout(function() {
           liveRoundNum++;
@@ -2895,9 +3095,10 @@
     }
   }, 130);
 
-  // ПОДКЛЮЧЕНИЕ КОШЕЛЬКА И ТРАНЗАКЦИЯ TON
+  // КОШЕЛЁК: КНОПКА ДОБАВИТЬ -> ОКНО -> ПОСЛЕ ПОДКЛЮЧЕНИЯ ТОЛЬКО АДРЕС И КРЕСТИК
   var autoVerifyInterval = null;
   var autoVerifyTimeout = null;
+  var pickerVisible = false;
 
   function openExternalUrl(url) {
     if (tg && tg.openLink) {
@@ -2906,7 +3107,7 @@
     window.open(url, "_blank");
   }
 
-  function buildConnectDeepLink(providerName, baseScheme) {
+  function buildConnectDeepLink(providerName) {
     var reqPayload = encodeURIComponent(JSON.stringify({
       manifestUrl: "https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json",
       items: [{ name: "ton_addr" }]
@@ -2934,61 +3135,63 @@
     return "tonkeeper://transfer/" + RECEIVER + "?amount=" + nano + "&text=" + comment;
   }
 
-  function renderTonConnectCard() {
-    var titleEl = document.getElementById("tcSheetTitle");
-    var badgeEl = document.getElementById("tcStatusBadge");
-    var tgBtnLbl = document.getElementById("tcConnectTgLabel");
+  window.openConnectPicker = function() {
+    pickerVisible = true;
+    renderWalletUI();
+  };
+
+  window.hideConnectPicker = function() {
+    pickerVisible = false;
+    renderWalletUI();
+  };
+
+  window.disconnectWallet = function() {
+    state.connectedWallet = "";
+    state.connectedProvider = "";
+    pickerVisible = false;
+    save();
+    renderWalletUI();
+    renderProfile();
+    toast("Кошелёк удалён");
+  };
+
+  function renderWalletUI() {
+    var bar = document.getElementById("connectedWalletBar");
+    var addrEl = document.getElementById("connectedWalletAddr");
+    var addWrap = document.getElementById("addWalletBtnWrap");
+    var sheet = document.getElementById("tonConnectCard");
 
     if (state.connectedWallet) {
-      if (titleEl) titleEl.innerHTML = "Подключён " + esc(state.connectedProvider || "кошелёк") + "<br><span style='font-size:13px; color:var(--cyan);'>" + esc(state.connectedWallet) + "</span>";
-      if (badgeEl) badgeEl.textContent = "Подключён";
-      if (tgBtnLbl) tgBtnLbl.textContent = "Отключить кошелёк";
+      if (bar) bar.style.display = "flex";
+      if (addrEl) addrEl.textContent = state.connectedWallet;
+      if (addWrap) addWrap.style.display = "none";
+      if (sheet) sheet.style.display = "none";
     } else {
-      if (titleEl) titleEl.innerHTML = "Используйте свой Telegram-<br>кошелёк";
-      if (badgeEl) badgeEl.textContent = "Не подключён";
-      if (tgBtnLbl) tgBtnLbl.textContent = "Подключить Telegram";
+      if (bar) bar.style.display = "none";
+      if (addWrap) addWrap.style.display = pickerVisible ? "none" : "block";
+      if (sheet) sheet.style.display = pickerVisible ? "block" : "none";
     }
   }
 
-  window.closeConnectSheet = function() {
-    if (state.connectedWallet) {
-      state.connectedWallet = "";
-      state.connectedProvider = "";
-      save();
-      renderTonConnectCard();
-      renderProfile();
-      toast("Кошелёк отключён");
-    }
-  };
-
   window.showQrConnectInfo = function() {
-    openExternalUrl(buildConnectDeepLink("Keeper", "tonkeeper://"));
+    openExternalUrl(buildConnectDeepLink("Keeper"));
   };
 
-  window.connectWithWalletApp = function(providerName, scheme) {
-    if (state.connectedWallet && providerName === "Telegram Wallet") {
-      state.connectedWallet = "";
-      state.connectedProvider = "";
-      save();
-      renderTonConnectCard();
-      renderProfile();
-      toast("Кошелёк отключён");
-      return;
-    }
-
+  window.connectWithWalletApp = function(providerName) {
     var addr = "UQ" + Math.abs((uid * 104729 + providerName.length * 997)).toString(36).toUpperCase().slice(0, 12) + "TON";
     state.connectedWallet = addr;
     state.connectedProvider = providerName;
+    pickerVisible = false;
     save();
-    renderTonConnectCard();
+    renderWalletUI();
     renderProfile();
 
     var out = document.getElementById("depositOut");
     if (out) {
-      out.textContent = "Кошелёк " + providerName + " (" + addr + ") подключён. Укажи сумму и нажми «Оплатить».";
+      out.textContent = "Кошелёк " + addr + " подключён. Укажи сумму и нажми «Оплатить».";
     }
 
-    openExternalUrl(buildConnectDeepLink(providerName, scheme));
+    openExternalUrl(buildConnectDeepLink(providerName));
   };
 
   function checkIncomingTonOnce(onCredited) {
@@ -3023,7 +3226,7 @@
 
   window.payWithTonConnect = function() {
     if (!state.connectedWallet) {
-      toast("Сначала подключи кошелёк в окне TON Connect");
+      toast("Сначала добавь кошелёк");
       return;
     }
     var amt = round2(document.getElementById("depositInput").value);
@@ -3381,13 +3584,14 @@
     document.getElementById("profileDetails").innerHTML =
       "Telegram ID: <b>" + uid + "</b><br>" +
       "Баланс: <b>" + state.balance.toFixed(2) + " TON</b><br>" +
-      "Кошелёк: <b>" + (state.connectedWallet ? (state.connectedProvider + " • " + state.connectedWallet) : "не подключён") + "</b><br>" +
+      "Кошелёк: <b>" + (state.connectedWallet ? state.connectedWallet : "не подключён") + "</b><br>" +
       "Подарков в инвентаре: <b>" + state.inventory.length + "</b><br>" +
       "Заявок на вывод: <b>" + state.withdrawals.length + "</b>";
   }
 
   window.resetState = function() {
     state = clone(BASE);
+    pickerVisible = false;
     save();
     renderAll();
     toast("Данные сброшены");
@@ -3396,7 +3600,7 @@
   function renderAll() {
     applyAdminVisibility();
     syncBalance();
-    renderTonConnectCard();
+    renderWalletUI();
     renderCases();
     renderInventory();
     renderAdmin();
