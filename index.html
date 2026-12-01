@@ -48,7 +48,6 @@
         radial-gradient(circle at 8% 78%, rgba(16, 185, 129, 0.09), transparent 45%);
     }
 
-    /* TOP BAR */
     .topbar {
       position: sticky;
       top: 0;
@@ -140,7 +139,6 @@
       transform: scale(0.9);
     }
 
-    /* TOAST */
     .toast {
       position: fixed;
       top: 72px;
@@ -159,7 +157,6 @@
       white-space: nowrap;
     }
 
-    /* MAIN CONTAINER */
     .wrap {
       max-width: 520px;
       margin: 0 auto;
@@ -172,15 +169,14 @@
 
     .page.active {
       display: block;
-      animation: fadeUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: fadeUp 0.16s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* HERO BANNER */
     .hero-card {
       background: linear-gradient(135deg, rgba(0, 152, 234, 0.18), rgba(168, 85, 247, 0.14) 55%, rgba(18, 22, 38, 0.95));
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -241,7 +237,6 @@
       border-color: rgba(250, 204, 21, 0.35);
     }
 
-    /* CASES GRID */
     .cases-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -257,8 +252,10 @@
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      content-visibility: auto;
+      contain-intrinsic-size: 196px;
     }
 
     .case-tile:hover {
@@ -320,7 +317,6 @@
       z-index: 1;
     }
 
-    /* GAMES */
     .game-switcher {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -342,7 +338,7 @@
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
     }
 
     .g-tab.active {
@@ -444,7 +440,6 @@
       box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
     }
 
-    /* PLINKO */
     #plinkoCanvas {
       width: 100%;
       height: 292px;
@@ -472,7 +467,6 @@
       transition: transform 0.16s ease;
     }
 
-    /* MINES */
     .mines-hud {
       display: flex;
       justify-content: space-between;
@@ -519,7 +513,6 @@
       box-shadow: 0 0 18px rgba(244, 63, 94, 0.45);
     }
 
-    /* SLOTS */
     .slot-stage {
       background: linear-gradient(180deg, rgba(168, 85, 247, 0.14), var(--bg-0) 75%);
       border: 1px solid rgba(168, 85, 247, 0.32);
@@ -592,7 +585,6 @@
       border-radius: 12px;
     }
 
-    /* CRASH */
     .crash-box {
       position: relative;
       height: 214px;
@@ -621,7 +613,6 @@
       text-shadow: 0 6px 24px rgba(0, 0, 0, 0.85);
     }
 
-    /* INVENTORY */
     .sec-head {
       display: flex;
       align-items: center;
@@ -669,7 +660,6 @@
       cursor: pointer;
     }
 
-    /* ADMIN */
     .subnav {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -772,7 +762,6 @@
       margin-bottom: 7px;
     }
 
-    /* MODALS */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -909,7 +898,6 @@
       object-fit: contain;
     }
 
-    /* BOTTOM DOCK */
     .dock {
       position: fixed;
       left: 12px;
@@ -978,19 +966,17 @@
   <div class="toast" id="toast"></div>
 
   <main class="wrap">
-    <!-- CASES PAGE -->
     <section id="page-cases" class="page active">
       <div class="hero-card">
         <div>
           <div class="hero-title">Кейсы за TON</div>
           <div class="hero-desc">Открывай кейсы, забирай призы или продавай в баланс</div>
         </div>
-        <div class="status-chip" id="syncChip">Локально</div>
+        <div class="status-chip" id="syncChip">Кэш готов</div>
       </div>
       <div class="cases-grid" id="casesGrid"></div>
     </section>
 
-    <!-- GAMES PAGE -->
     <section id="page-games" class="page">
       <div class="game-switcher">
         <button type="button" class="g-tab active" onclick="switchGame('plinko', this)">Plinko</button>
@@ -999,7 +985,6 @@
         <button type="button" class="g-tab" onclick="switchGame('crash', this)">Crash</button>
       </div>
 
-      <!-- PLINKO -->
       <div id="game-plinko" class="panel">
         <canvas id="plinkoCanvas"></canvas>
         <div class="plinko-slots" id="plinkoMultipliers"></div>
@@ -1022,7 +1007,6 @@
         <button type="button" class="cta-btn" id="plinkoDropBtn" onclick="dropPlinkoBall()">Бросить шар (TON)</button>
       </div>
 
-      <!-- MINES -->
       <div id="game-mines" class="panel" style="display:none;">
         <div class="mines-hud">
           <span>След. икс: <strong id="minesNextMult" style="color:var(--green-bright)">1.12x</strong></span>
@@ -1049,7 +1033,6 @@
         <button type="button" class="cta-btn" id="minesActionBtn" onclick="handleMinesAction()">Начать игру</button>
       </div>
 
-      <!-- SLOTS -->
       <div id="game-slots" class="panel" style="display:none;">
         <div class="slot-stage">
           <div class="slot-beam"></div>
@@ -1078,7 +1061,6 @@
         <button type="button" class="cta-btn" id="slotsSpinBtn" onclick="spinSlots()">Крутить слоты</button>
       </div>
 
-      <!-- CRASH -->
       <div id="game-crash" class="panel" style="display:none;">
         <div class="crash-box">
           <canvas id="crashCanvas"></canvas>
@@ -1097,7 +1079,6 @@
       </div>
     </section>
 
-    <!-- INVENTORY PAGE -->
     <section id="page-inv" class="page">
       <div class="sec-head">
         <h2>Мои подарки</h2>
@@ -1106,7 +1087,6 @@
       <div class="inv-grid" id="invGrid"></div>
     </section>
 
-    <!-- ADMIN PAGE -->
     <section id="page-admin" class="page">
       <div class="sec-head">
         <h2>Админ-панель</h2>
@@ -1165,7 +1145,6 @@
     </section>
   </main>
 
-  <!-- CASE ROULETTE MODAL -->
   <div class="sheet-backdrop" id="caseModal">
     <div class="sheet">
       <button type="button" class="sheet-close" onclick="closeModal('caseModal')">✕</button>
@@ -1183,7 +1162,6 @@
     </div>
   </div>
 
-  <!-- ADMIN CASE EDITOR MODAL -->
   <div class="sheet-backdrop" id="adminEditorModal">
     <div class="sheet">
       <button type="button" class="sheet-close" onclick="closeModal('adminEditorModal')">✕</button>
@@ -1234,7 +1212,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <nav class="dock">
     <button type="button" class="dock-btn active" onclick="switchTab('cases', this)">
       <span class="dock-ico">🎁</span>
@@ -1255,7 +1232,6 @@
   </nav>
 
   <script>
-    // ================= SUPABASE CONFIG =================
     const SUPABASE_URL = 'https://ztjmebmpxmxtofnlboyo.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_tuZ8DhQusariwnue3dIwGg_MsfnMHCj';
     const hasSupabase = SUPABASE_URL.includes('.supabase.co') && Boolean(SUPABASE_PUBLISHABLE_KEY);
@@ -1343,10 +1319,15 @@
     }
 
     let casesData = loadInitialCases();
+    let lastSyncedSignature = JSON.stringify(casesData);
+    let hasSyncedOnce = false;
+    let minesRenderedOnce = false;
+    let chancesLoadedOnce = false;
 
     function setChip(text, mode = 'muted') {
       const el = document.getElementById('syncChip');
       if (!el) return;
+      if (el.textContent === text) return;
       el.textContent = text;
       el.className = 'status-chip' + (mode === 'online' ? ' online' : mode === 'warn' ? ' warn' : '');
     }
@@ -1382,6 +1363,7 @@
       const chancesJson = JSON.stringify(gameChances);
       const uidJson = JSON.stringify(userBalancesById);
       const modFlag = isUserModified ? '1' : '0';
+      lastSyncedSignature = casesJson;
 
       try {
         localStorage.setItem(KEYS.balance, String(balance));
@@ -1410,7 +1392,8 @@
       try {
         tg.CloudStorage.getItems(Object.values(KEYS), (err, values) => {
           if (err || !values) return;
-          let changed = false;
+          let casesChanged = false;
+          let uiChanged = false;
 
           if (values[KEYS.modified] === '1') {
             isUserModified = true;
@@ -1420,18 +1403,22 @@
           if (!hasSupabase && values[KEYS.cases]) {
             const cloudCases = parseSafe(values[KEYS.cases], null);
             if (Array.isArray(cloudCases) && (cloudCases.length > 0 || isUserModified)) {
-              casesData = cloudCases;
-              localStorage.setItem(KEYS.cases, JSON.stringify(casesData));
-              changed = true;
+              const nextSig = JSON.stringify(cloudCases);
+              if (nextSig !== JSON.stringify(casesData)) {
+                casesData = cloudCases;
+                lastSyncedSignature = nextSig;
+                localStorage.setItem(KEYS.cases, nextSig);
+                casesChanged = true;
+              }
             }
           }
 
           if (values[KEYS.balance] !== undefined && values[KEYS.balance] !== '') {
             const cb = parseFloat(values[KEYS.balance]);
-            if (Number.isFinite(cb)) {
+            if (Number.isFinite(cb) && cb !== balance) {
               balance = cb;
               localStorage.setItem(KEYS.balance, String(balance));
-              changed = true;
+              uiChanged = true;
             }
           }
 
@@ -1440,7 +1427,7 @@
             if (Array.isArray(cloudInv)) {
               inventory = cloudInv;
               localStorage.setItem(KEYS.inventory, JSON.stringify(inventory));
-              changed = true;
+              uiChanged = true;
             }
           }
 
@@ -1449,40 +1436,51 @@
             if (cloudCh && typeof cloudCh === 'object') {
               gameChances = { ...gameChances, ...cloudCh };
               localStorage.setItem(KEYS.chances, JSON.stringify(gameChances));
-              changed = true;
+              chancesLoadedOnce = false;
             }
           }
 
-          if (changed) {
+          if (uiChanged) {
             document.getElementById('balanceDisplay').textContent = fmtTon(balance);
+            if (document.getElementById('page-inv').classList.contains('active')) {
+              renderInventory();
+            }
+          }
+          if (casesChanged) {
             renderCases();
-            renderAdminCases();
-            renderInventory();
-            loadChancesInputs();
+            if (document.getElementById('page-admin').classList.contains('active')) {
+              renderAdminCases();
+            }
           }
         });
       } catch (_) {}
     }
 
-    // ================= SUPABASE REST =================
     async function sbReq(path, method = 'GET', body = null) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        method,
-        headers: {
-          'apikey': SUPABASE_PUBLISHABLE_KEY,
-          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
-        body: body ? JSON.stringify(body) : null
-      });
-      if (!res.ok) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+          method,
+          signal: controller.signal,
+          headers: {
+            'apikey': SUPABASE_PUBLISHABLE_KEY,
+            'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+          },
+          body: body ? JSON.stringify(body) : null
+        });
+        if (!res.ok) {
+          const txt = await res.text();
+          throw new Error(txt || `HTTP ${res.status}`);
+        }
+        if (res.status === 204) return null;
         const txt = await res.text();
-        throw new Error(txt || `HTTP ${res.status}`);
+        return txt ? JSON.parse(txt) : null;
+      } finally {
+        clearTimeout(timer);
       }
-      if (res.status === 204) return null;
-      const txt = await res.text();
-      return txt ? JSON.parse(txt) : null;
     }
 
     async function sbUpsertCase(caseObj, idx = 0) {
@@ -1502,16 +1500,19 @@
       await sbReq(`cases?id=eq.${Number(id)}`, 'DELETE');
     }
 
-    async function syncFromSupabase() {
+    async function syncFromSupabase(force = false) {
       if (!hasSupabase) {
-        setChip('Локально', 'muted');
+        setChip('Кэш готов', 'muted');
         return;
       }
-      setChip('Синхр...', 'muted');
+      if (hasSyncedOnce && !force) return;
+
       try {
         const rows = await sbReq('cases?select=*&order=sort_order.asc,id.asc', 'GET');
+        hasSyncedOnce = true;
+
         if (Array.isArray(rows) && rows.length > 0) {
-          casesData = rows.map(r => ({
+          const mapped = rows.map(r => ({
             id: Number(r.id),
             name: r.name,
             price: Number(r.price),
@@ -1519,10 +1520,22 @@
             gifts: Array.isArray(r.gifts) ? r.gifts : [],
             sort_order: Number(r.sort_order || 0)
           }));
+          const nextSig = JSON.stringify(mapped);
+          const changed = nextSig !== lastSyncedSignature;
+          casesData = mapped;
           isUserModified = true;
-          saveState();
-          renderCases();
-          renderAdminCases();
+          lastSyncedSignature = nextSig;
+          localStorage.setItem(KEYS.cases, nextSig);
+          localStorage.setItem(KEYS.modified, '1');
+          writeCloud(KEYS.modified, '1');
+          if (nextSig.length <= 3900) writeCloud(KEYS.cases, nextSig);
+
+          if (changed) {
+            renderCases();
+            if (document.getElementById('page-admin').classList.contains('active')) {
+              renderAdminCases();
+            }
+          }
           setChip('БД онлайн', 'online');
         } else if (!isUserModified) {
           for (let i = 0; i < defaultCases.length; i++) {
@@ -1532,15 +1545,15 @@
           isUserModified = true;
           saveState();
           renderCases();
-          renderAdminCases();
+          if (document.getElementById('page-admin').classList.contains('active')) {
+            renderAdminCases();
+          }
           setChip('БД онлайн', 'online');
         } else {
-          renderCases();
-          renderAdminCases();
           setChip('БД онлайн', 'online');
         }
       } catch (e) {
-        console.error(e);
+        hasSyncedOnce = true;
         setChip('Кэш / офлайн', 'warn');
       }
     }
@@ -1556,27 +1569,29 @@
       el.value = Math.max(0.1, +(parseFloat(el.value || 1) * factor).toFixed(2));
     }
 
-    // ================= NAVIGATION =================
     function switchTab(tab, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
       document.getElementById('page-' + tab).classList.add('active');
       btn.classList.add('active');
 
-      if (tab === 'cases') {
-        renderCases();
-        syncFromSupabase();
-      }
       if (tab === 'inv') renderInventory();
       if (tab === 'admin') {
         renderAdminCases();
-        loadChancesInputs();
+        if (!chancesLoadedOnce) {
+          loadChancesInputs();
+          chancesLoadedOnce = true;
+        }
       }
       if (tab === 'games') {
         const activeGame = document.querySelector('.g-tab.active')?.getAttribute('onclick')?.match(/'(\w+)'/)?.[1] || 'plinko';
         if (activeGame === 'plinko') {
           initPlinko();
           ensurePlinkoLoop();
+        }
+        if (activeGame === 'mines' && !minesActive && !minesRenderedOnce) {
+          renderMinesBoard();
+          minesRenderedOnce = true;
         }
         if (activeGame === 'crash') drawCrashGraph(crashMult);
       }
@@ -1592,11 +1607,13 @@
         initPlinko();
         ensurePlinkoLoop();
       }
-      if (game === 'mines' && !minesActive) renderMinesBoard();
+      if (game === 'mines' && !minesActive && !minesRenderedOnce) {
+        renderMinesBoard();
+        minesRenderedOnce = true;
+      }
       if (game === 'crash') drawCrashGraph(crashMult);
     }
 
-    // ================= CASES & ROULETTE =================
     let activeCase = null;
     let isSpinningCase = false;
     const WIN_INDEX = 30;
@@ -1610,7 +1627,7 @@
       }
       grid.innerHTML = casesData.map(c => `
         <div class="case-tile" onclick="openCaseModal(${c.id})">
-          <img class="case-thumb" src="${c.img}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4213/4213958.png'">
+          <img class="case-thumb" src="${c.img}" loading="eager" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4213/4213958.png'">
           <div class="case-label">${c.name}</div>
           <div class="price-tag">${fmtTon(c.price)}</div>
         </div>
@@ -1629,7 +1646,7 @@
 
       document.getElementById('modalCaseContents').innerHTML = activeCase.gifts.map(g => `
         <div class="drop-card">
-          <img src="${g.img}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
+          <img src="${g.img}" loading="eager" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
           <div style="font-size:11px; font-weight:800; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.name}</div>
           <div style="font-size:11px; font-weight:800; color:var(--cyan);">${fmtTon(g.price)}</div>
         </div>
@@ -1667,7 +1684,7 @@
 
       track.innerHTML = items.map((item, idx) => `
         <div class="reel-card" id="r-item-${idx}">
-          <img src="${item.img}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
+          <img src="${item.img}" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
           <span>${item.name}</span>
         </div>
       `).join('');
@@ -1708,7 +1725,6 @@
       }, 4200);
     }
 
-    // ================= INVENTORY =================
     function renderInventory() {
       const grid = document.getElementById('invGrid');
       if (!inventory.length) {
@@ -1717,7 +1733,7 @@
       }
       grid.innerHTML = inventory.map((item, idx) => `
         <div class="inv-item">
-          <img src="${item.img}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
+          <img src="${item.img}" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
           <div style="font-size:12.5px; font-weight:800; margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.name}</div>
           <button type="button" class="sell-btn" onclick="sellGift(${idx})">Продать за ${fmtTon(item.price)}</button>
         </div>
@@ -1743,7 +1759,6 @@
       showToast(`Всё продано: +${fmtTon(total)}`);
     }
 
-    // ================= ADMIN =================
     let editingCaseId = null;
     let tempGifts = [];
     let editingGiftIndex = null;
@@ -1795,7 +1810,7 @@
       list.innerHTML = casesData.map(c => `
         <div class="admin-box" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-            <img src="${c.img}" style="width:44px; height:44px; object-fit:contain; flex-shrink:0;">
+            <img src="${c.img}" decoding="async" style="width:44px; height:44px; object-fit:contain; flex-shrink:0;">
             <div style="min-width:0;">
               <div style="font-weight:800; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
               <div style="font-size:11.5px; color:var(--cyan); font-weight:700;">${fmtTon(c.price)} • Призов: ${c.gifts.length}</div>
@@ -1852,7 +1867,7 @@
       container.innerHTML = tempGifts.map((g, idx) => `
         <div class="gift-row">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <img src="${g.img}" style="width:32px; height:32px; object-fit:contain; flex-shrink:0;">
+            <img src="${g.img}" decoding="async" style="width:32px; height:32px; object-fit:contain; flex-shrink:0;">
             <div style="min-width:0;">
               <div style="font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.name}</div>
               <div style="font-size:11px; color:var(--cyan); font-weight:700;">${fmtTon(g.price)} • Вес: ${g.chance}</div>
@@ -1918,7 +1933,6 @@
           await sbUpsertCase(targetObj, targetIdx);
           setChip('БД онлайн', 'online');
         } catch (e) {
-          console.error(e);
           setChip('Кэш / офлайн', 'warn');
         }
       }
@@ -1971,7 +1985,6 @@
           await sbDeleteCase(id);
           setChip('БД онлайн', 'online');
         } catch (e) {
-          console.error(e);
           setChip('Кэш / офлайн', 'warn');
         }
       }
@@ -2007,7 +2020,6 @@
       reader.readAsDataURL(file);
     }
 
-    // ================= PLINKO =================
     const plinkoMultsMap = {
       low:  [5.6, 2.1, 1.1, 1.0, 0.5, 1.0, 1.1, 2.1, 5.6],
       med:  [13,  3.0, 1.3, 0.7, 0.4, 0.7, 1.3, 3.0, 13],
@@ -2166,7 +2178,6 @@
       }
     }
 
-    // ================= MINES =================
     let minesActive = false;
     let minesBoard = [];
     let minesRevealed = 0;
@@ -2270,7 +2281,6 @@
       document.getElementById('minesCurrentWin').textContent = fmtTon(minesCurrentBet * currMult);
     }
 
-    // ================= SLOTS =================
     const slotSymbols = ['🍒', '🍋', '🍇', '🔥', '💎', '👑'];
     let slotsSpinning = false;
 
@@ -2341,7 +2351,6 @@
       }, 1450);
     }
 
-    // ================= CRASH =================
     let crashRunning = false;
     let crashMult = 1.00;
     let crashPoint = 1.00;
@@ -2424,11 +2433,8 @@
       ctx.fillText('🚀', endX - 12, endY + 8);
     }
 
-    // INIT
     document.getElementById('balanceDisplay').textContent = fmtTon(balance);
     renderCases();
-    renderMinesBoard();
-    loadChancesInputs();
     syncFromCloud();
     syncFromSupabase();
   </script>
