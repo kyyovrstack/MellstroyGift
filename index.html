@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Mellstroy Gift — Winter Neon TON</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script src="https://unpkg.com/@tonconnect/ui@2.0.10/dist/tonconnect-ui.min.js"></script>
 <style>
   :root {
     --bg: #080a12;
@@ -456,40 +455,48 @@
     box-shadow: 0 4px 14px rgba(91, 72, 184, 0.38);
   }
 
-  .wallet-bar-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: #171a2b;
-    border: 1px solid rgba(0, 240, 255, 0.25);
+  .invoice-card {
+    background: #0b0e19;
+    border: 1px solid rgba(0, 240, 255, 0.4);
     border-radius: 15px;
-    padding: 11px 13px;
-    margin-bottom: 12px;
+    padding: 12px;
+    margin-top: 10px;
+    margin-bottom: 10px;
   }
-  .wallet-name-badge {
-    font-size: 11px;
-    color: #38ff9c;
-    font-weight: 800;
-    margin-bottom: 2px;
-  }
-  .wallet-addr-text {
+  .invoice-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
     font-size: 12px;
-    font-weight: 800;
-    color: var(--cyan);
-    word-break: break-all;
+    margin-bottom: 8px;
+    line-height: 1.35;
   }
-  .wallet-remove-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 0, 127, 0.45);
-    background: rgba(255, 0, 127, 0.16);
-    color: #ff99cc;
-    font-size: 13px;
-    font-weight: 900;
-    cursor: pointer;
+  .invoice-row:last-child {
+    margin-bottom: 0;
+  }
+  .invoice-k {
+    color: var(--muted);
+    font-weight: 700;
     flex-shrink: 0;
+  }
+  .invoice-v {
+    color: var(--cyan);
+    font-weight: 800;
+    text-align: right;
+    word-break: break-all;
+    user-select: all;
+  }
+  .auto-status-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    background: rgba(255, 209, 102, 0.14);
+    border: 1px solid rgba(255, 209, 102, 0.35);
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin-bottom: 8px;
   }
 
   .input-neon {
@@ -1370,7 +1377,7 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ЭКРАН ПОПОЛНЕНИЯ -->
+  <!-- ЭКРАН ПОПОЛНЕНИЯ: ГЕНЕРАЦИЯ СЧЁТА + АВТОПРОВЕРКА БЛОКЧЕЙНА TON -->
   <section id="screen-deposit" class="screen">
     <div class="dep-top-bar">
       <button type="button" class="dep-back-btn" onclick="goTab('cases')">←</button>
@@ -1379,29 +1386,41 @@
 
     <div class="dep-single-pill">
       <span>❖</span>
-      <span>TON</span>
+      <span>TON (Mainnet)</span>
     </div>
 
-    <div id="depPanel_ton">
-      <div id="connectedWalletBar" class="wallet-bar-box" style="display:none;">
-        <div>
-          <div id="connectedWalletName" class="wallet-name-badge">Успешное подключение</div>
-          <div id="connectedWalletAddr" class="wallet-addr-text"></div>
+    <div class="neon-card" style="margin-bottom:12px;">
+      <div class="card-name">Создать счёт на пополнение</div>
+      <div class="field-label" style="margin-top:8px;">Сколько TON пополнить</div>
+      <input id="depositAmountInput" class="input-neon" type="number" step="0.1" min="0.1" value="5" placeholder="Например: 5">
+
+      <button type="button" id="createInvoiceBtn" class="btn btn-cyan" style="width:100%;" onclick="createDepositInvoice()">
+        Создать счёт
+      </button>
+
+      <div id="invoiceCard" class="invoice-card" style="display:none;">
+        <div id="autoCheckBadge" class="auto-status-badge">⏳ Автопроверка активна (каждые 6 сек)</div>
+        <div class="invoice-row">
+          <span class="invoice-k">Адрес кошелька:</span>
+          <span id="invAddressText" class="invoice-v">UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4</span>
         </div>
-        <button type="button" class="wallet-remove-btn" title="Отключить кошелёк" onclick="disconnectWallet()">✕</button>
+        <div class="invoice-row">
+          <span class="invoice-k">Сумма к отправке:</span>
+          <span id="invAmountText" class="invoice-v">5.000 TON</span>
+        </div>
+        <div class="invoice-row">
+          <span class="invoice-k">Комментарий:</span>
+          <span id="invCommentText" class="invoice-v">—</span>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <button type="button" class="btn btn-dark" style="flex:1;" onclick="copyInvoiceAddress()">Копировать адрес</button>
+          <button type="button" id="manualCheckBtn" class="btn btn-purple" style="flex:1;" onclick="runDepositCheck(true)">Проверить сейчас</button>
+        </div>
       </div>
 
-      <div id="addWalletBtnWrap" style="margin-bottom:12px;">
-        <button type="button" class="btn btn-purple" style="width:100%;" onclick="addWallet()">+ Добавить кошелёк</button>
-      </div>
-
-      <div class="neon-card" style="margin-bottom:12px;">
-        <div class="field-label">Сумма пополнения (TON)</div>
-        <input id="depositInput" class="input-neon" type="number" step="0.1" min="0.1" value="0.2">
-        <button type="button" class="btn btn-cyan" style="width:100%;" onclick="payWithWallet()">Оплатить</button>
-        <div id="depositOut" class="info-box">
-          Нажми «+ Добавить кошелёк» и выбери Keeper — откроется Tonkeeper с запросом привязки кошелька и вернёт статус успешного подключения.
-        </div>
+      <div id="depositOut" class="info-box">
+        Укажите сумму в TON и нажмите «Создать счёт». Отправьте реальные TON на указанный адрес в своём кошельке — проверка по блокчейну запустится автоматически.
       </div>
     </div>
 
@@ -1703,25 +1722,12 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_index_v25";
-  var DB_NAME = "MellstroyGiftDB_v25";
+  var KEY = "mellstroy_gift_invoices_ton_v1";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v1";
   var STORE_NAME = "app_state";
-  var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
-  var TONCONNECT_MANIFEST_URL = "https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json";
-  var BRIDGE_URL = "https://bridge.tonapi.io/bridge";
+  var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
+  var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
   var ADMIN_ID = 5200591975;
-
-  try {
-    for (var k = 1; k <= 24; k++) {
-      localStorage.removeItem("mellstroy_gift_winter_ton_v" + k);
-      localStorage.removeItem("mellstroy_gift_zero_bal_v" + k);
-      localStorage.removeItem("mellstroy_gift_tonconnect_v" + k);
-      localStorage.removeItem("mellstroy_gift_index_v" + k);
-    }
-    if (window.name && window.name.indexOf("MLL_TON_") === 0) {
-      window.name = "";
-    }
-  } catch (e) {}
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
@@ -1729,16 +1735,14 @@
   }
   var tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
   var hasTgUserId = !!(tgUser && tgUser.id);
-  var uid = hasTgUserId ? Number(tgUser.id) : ADMIN_ID;
+  var uid = hasTgUserId ? String(tgUser.id) : String(ADMIN_ID);
 
   var BASE = {
-    balance: 0.0,
-    userBalances: {},
+    profiles: {},
     withdrawals: [],
-    connectedWallet: "",
-    connectedWalletName: "",
-    connectedWalletUniversalLink: "",
-    connectedWalletDeepLink: "",
+    creditedTxKeys: [],
+    baselineInitialized: false,
+    activeInvoice: null,
     gameChances: {
       crash: 55,
       slots: 45,
@@ -1777,13 +1781,11 @@
   function mergeWithBase(parsed) {
     var out = clone(BASE);
     if (!parsed || typeof parsed !== "object") return out;
-    if (typeof parsed.balance === "number" && !isNaN(parsed.balance)) out.balance = Math.max(0, parsed.balance);
-    if (parsed.userBalances && typeof parsed.userBalances === "object") out.userBalances = parsed.userBalances;
+    if (parsed.profiles && typeof parsed.profiles === "object") out.profiles = parsed.profiles;
     if (Array.isArray(parsed.withdrawals)) out.withdrawals = parsed.withdrawals;
-    if (typeof parsed.connectedWallet === "string") out.connectedWallet = parsed.connectedWallet;
-    if (typeof parsed.connectedWalletName === "string") out.connectedWalletName = parsed.connectedWalletName;
-    if (typeof parsed.connectedWalletUniversalLink === "string") out.connectedWalletUniversalLink = parsed.connectedWalletUniversalLink;
-    if (typeof parsed.connectedWalletDeepLink === "string") out.connectedWalletDeepLink = parsed.connectedWalletDeepLink;
+    if (Array.isArray(parsed.creditedTxKeys)) out.creditedTxKeys = parsed.creditedTxKeys;
+    if (typeof parsed.baselineInitialized === "boolean") out.baselineInitialized = parsed.baselineInitialized;
+    if (parsed.activeInvoice && typeof parsed.activeInvoice === "object") out.activeInvoice = parsed.activeInvoice;
     if (parsed.gameChances && typeof parsed.gameChances === "object") {
       out.gameChances.crash = Number(parsed.gameChances.crash) || 55;
       out.gameChances.slots = Number(parsed.gameChances.slots) || 45;
@@ -1880,12 +1882,16 @@
     return Math.round(Number(n) * 100) / 100;
   }
 
+  function round3(n) {
+    return Math.round(Number(n) * 1000) / 1000;
+  }
+
   function toast(msg) {
     var el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(toast._t);
-    toast._t = setTimeout(function() { el.style.display = "none"; }, 2600);
+    toast._t = setTimeout(function() { el.style.display = "none"; }, 2800);
   }
 
   function esc(s) {
@@ -1927,13 +1933,30 @@
   }
 
   function hasAdmin() {
-    return uid === ADMIN_ID;
+    return Number(uid) === ADMIN_ID;
+  }
+
+  function getUserBalance(userKey) {
+    var k = String(userKey);
+    if (!state.profiles || typeof state.profiles !== "object") state.profiles = {};
+    if (!state.profiles[k]) state.profiles[k] = { balance: 0.0 };
+    var val = round3(state.profiles[k].balance || 0);
+    state.profiles[k].balance = Math.max(0, val);
+    return state.profiles[k].balance;
+  }
+
+  function setUserBalance(userKey, nextVal) {
+    var k = String(userKey);
+    if (!state.profiles || typeof state.profiles !== "object") state.profiles = {};
+    if (!state.profiles[k]) state.profiles[k] = { balance: 0.0 };
+    state.profiles[k].balance = Math.max(0, round3(nextVal));
+    return state.profiles[k].balance;
   }
 
   function syncBalance() {
-    state.balance = Math.max(0, round2(state.balance));
+    var bal = getUserBalance(uid);
     var hb = document.getElementById("headerBalance");
-    if (hb) hb.textContent = state.balance.toFixed(3);
+    if (hb) hb.textContent = bal.toFixed(3);
   }
 
   function applyAdminVisibility() {
@@ -1971,6 +1994,215 @@
   window.scrollToCases = function() {
     var el = document.getElementById("casesSectionTitle");
     if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // =========================================================================
+  // СЧЁТ НА ПОПОЛНЕНИЕ + АВТОМАТИЧЕСКАЯ ПРОВЕРКА БЛОКЧЕЙНА TON
+  // =========================================================================
+  var autoDepositTimer = null;
+  var depositCheckInFlight = false;
+
+  function renderInvoiceUI() {
+    var card = document.getElementById("invoiceCard");
+    var inv = state.activeInvoice;
+    if (!card) return;
+
+    if (!inv || inv.userId !== uid || inv.status !== "pending") {
+      card.style.display = "none";
+      stopAutoDepositLoop();
+      return;
+    }
+
+    card.style.display = "block";
+    document.getElementById("invAddressText").textContent = inv.address || DEPOSIT_ADDRESS;
+    document.getElementById("invAmountText").textContent = round3(inv.amount).toFixed(3) + " TON";
+    document.getElementById("invCommentText").textContent = inv.comment || "—";
+    startAutoDepositLoop();
+  }
+
+  function startAutoDepositLoop() {
+    if (autoDepositTimer) return;
+    autoDepositTimer = setInterval(function() {
+      var inv = state.activeInvoice;
+      if (!inv || inv.userId !== uid || inv.status !== "pending") {
+        stopAutoDepositLoop();
+        return;
+      }
+      runDepositCheck(false);
+    }, 6000);
+  }
+
+  function stopAutoDepositLoop() {
+    clearInterval(autoDepositTimer);
+    autoDepositTimer = null;
+  }
+
+  window.createDepositInvoice = function() {
+    var amt = round3(document.getElementById("depositAmountInput").value);
+    if (!amt || amt <= 0) {
+      toast("Введите сумму в TON");
+      return;
+    }
+
+    var comment = "MG_" + uid + "_" + Math.floor(100000 + Math.random() * 900000);
+    state.activeInvoice = {
+      id: "inv_" + Date.now(),
+      userId: uid,
+      address: DEPOSIT_ADDRESS,
+      amount: amt,
+      comment: comment,
+      createdAt: Math.floor(Date.now() / 1000),
+      status: "pending"
+    };
+    save();
+    renderInvoiceUI();
+
+    var out = document.getElementById("depositOut");
+    if (out) {
+      out.textContent = "Счёт создан на " + amt.toFixed(3) + " TON. Отправьте эту сумму на адрес " + DEPOSIT_ADDRESS + " (комментарий: " + comment + "). Автопроверка запущена.";
+    }
+    toast("Счёт на " + amt.toFixed(3) + " TON создан");
+    runDepositCheck(true);
+  };
+
+  window.copyInvoiceAddress = function() {
+    var addr = (state.activeInvoice && state.activeInvoice.address) ? state.activeInvoice.address : DEPOSIT_ADDRESS;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(function() {
+        toast("Адрес скопирован");
+      }).catch(function() {
+        toast("Адрес: " + addr);
+      });
+    } else {
+      toast("Адрес: " + addr);
+    }
+  };
+
+  function getTxUniqueKey(tx) {
+    var txIdObj = tx && tx.transaction_id ? tx.transaction_id : {};
+    var hash = txIdObj.hash || tx.hash || "";
+    var lt = txIdObj.lt || tx.lt || "";
+    var inMsg = tx && tx.in_msg ? tx.in_msg : {};
+    var src = inMsg.source || "";
+    var val = inMsg.value || "0";
+    return String(hash) + "_" + String(lt) + "_" + String(src) + "_" + String(val);
+  }
+
+  function extractIncomingTonTx(tx) {
+    if (!tx || !tx.in_msg) return null;
+    var src = String(tx.in_msg.source || "").trim();
+    var valStr = String(tx.in_msg.value || "0").trim();
+    if (!src || src === DEPOSIT_ADDRESS) return null;
+    var nano = Number(valStr);
+    if (!isFinite(nano) || nano <= 0) return null;
+    var tons = round3(nano / 1e9);
+    if (tons <= 0) return null;
+    var messageText = String(tx.in_msg.message || "").trim();
+    var utime = Number(tx.utime || 0);
+    return {
+      tons: tons,
+      source: src,
+      message: messageText,
+      utime: utime
+    };
+  }
+
+  window.runDepositCheck = function(isManual) {
+    if (depositCheckInFlight) return;
+    var inv = state.activeInvoice;
+    if (!inv || inv.userId !== uid || inv.status !== "pending") {
+      if (isManual) toast("Сначала нажмите «Создать счёт»");
+      return;
+    }
+
+    depositCheckInFlight = true;
+    var manualBtn = document.getElementById("manualCheckBtn");
+    var out = document.getElementById("depositOut");
+    if (isManual && manualBtn) {
+      manualBtn.disabled = true;
+      manualBtn.textContent = "Проверяю...";
+    }
+
+    var url = TONCENTER_API + "?address=" + encodeURIComponent(DEPOSIT_ADDRESS) + "&limit=20&archival=false";
+
+    fetch(url)
+      .then(function(res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function(data) {
+        var txs = (data && data.ok && Array.isArray(data.result)) ? data.result : [];
+        if (!Array.isArray(state.creditedTxKeys)) {
+          state.creditedTxKeys = [];
+        }
+
+        if (!state.baselineInitialized) {
+          for (var i = 0; i < txs.length; i++) {
+            var parsedInit = extractIncomingTonTx(txs[i]);
+            if (parsedInit) {
+              var kInit = getTxUniqueKey(txs[i]);
+              if (state.creditedTxKeys.indexOf(kInit) === -1) {
+                state.creditedTxKeys.push(kInit);
+              }
+            }
+          }
+          state.baselineInitialized = true;
+          save();
+          if (out) {
+            out.textContent = "Счёт активен (" + round3(inv.amount).toFixed(3) + " TON). Отправьте перевод на " + DEPOSIT_ADDRESS + " — автопроверка ждёт поступления.";
+          }
+          return;
+        }
+
+        var matchedTx = null;
+        var matchedKey = "";
+
+        for (var j = txs.length - 1; j >= 0; j--) {
+          var tx = txs[j];
+          var parsed = extractIncomingTonTx(tx);
+          if (!parsed) continue;
+          var key = getTxUniqueKey(tx);
+          if (state.creditedTxKeys.indexOf(key) !== -1) continue;
+
+          // Проверяем реальное поступление не меньше запрошенного счёта
+          if (parsed.tons + 1e-6 >= round3(inv.amount)) {
+            matchedTx = parsed;
+            matchedKey = key;
+            break;
+          }
+        }
+
+        if (matchedTx && matchedKey) {
+          state.creditedTxKeys.push(matchedKey);
+          inv.status = "paid";
+          inv.paidAmount = matchedTx.tons;
+          var nextBal = round3(getUserBalance(uid) + matchedTx.tons);
+          setUserBalance(uid, nextBal);
+          syncBalance();
+          save();
+          renderInvoiceUI();
+          renderProfile();
+
+          if (out) {
+            out.textContent = "Пополнение подтверждено в блокчейне! Зачислено +" + matchedTx.tons.toFixed(3) + " TON. Баланс: " + nextBal.toFixed(3) + " TON.";
+          }
+          toast("Зачислено +" + matchedTx.tons.toFixed(3) + " TON!");
+        } else if (isManual && out) {
+          out.textContent = "Платёж на " + round3(inv.amount).toFixed(3) + " TON пока не найден в блокчейне. Автопроверка продолжает работать каждые 6 сек.";
+        }
+      })
+      .catch(function() {
+        if (isManual && out) {
+          out.textContent = "Временная ошибка запроса к блокчейну TON. Автопроверка повторит попытку.";
+        }
+      })
+      .finally(function() {
+        depositCheckInFlight = false;
+        if (manualBtn) {
+          manualBtn.disabled = false;
+          manualBtn.textContent = "Проверить сейчас";
+        }
+      });
   };
 
   var activeCaseId = null;
@@ -2078,12 +2310,13 @@
     var c = getCaseById(activeCaseId);
     if (!c) return;
     var price = round2(c.price);
-    if (state.balance < price) {
+    var curBal = getUserBalance(uid);
+    if (curBal < price) {
       toast("Не хватает TON на балансе");
       return;
     }
 
-    state.balance = round2(state.balance - price);
+    setUserBalance(uid, curBal - price);
     syncBalance();
     save();
 
@@ -2184,7 +2417,7 @@
   window.sellDroppedGift = function() {
     if (!pendingDrop) return;
     var amt = round2(pendingDrop.price);
-    state.balance = round2(state.balance + amt);
+    setUserBalance(uid, getUserBalance(uid) + amt);
     syncBalance();
     save();
     pendingDrop = null;
@@ -2218,7 +2451,7 @@
   window.sellItem = function(idx) {
     var it = state.inventory[idx];
     if (!it) return;
-    state.balance = round2(state.balance + round2(it.price));
+    setUserBalance(uid, getUserBalance(uid) + round2(it.price));
     state.inventory.splice(idx, 1);
     syncBalance();
     save();
@@ -2280,7 +2513,7 @@
     var inp = getGameBetInput();
     var b = round2(inp ? inp.value : 1);
     if (!b || b <= 0) { toast("Введи ставку в TON"); return null; }
-    if (state.balance < b) { toast("Недостаточно TON"); return null; }
+    if (getUserBalance(uid) < b) { toast("Недостаточно TON"); return null; }
     return b;
   }
 
@@ -2339,8 +2572,9 @@
   window.buyBonusSlots = function() {
     if (slotsBusy) return;
     var cost = 10.0;
-    if (state.balance < cost) { toast("Нужно 10.00 TON для бонуса"); return; }
-    state.balance = round2(state.balance - cost);
+    var curBal = getUserBalance(uid);
+    if (curBal < cost) { toast("Нужно 10.00 TON для бонуса"); return; }
+    setUserBalance(uid, curBal - cost);
     syncBalance();
     save();
     runSlotsRound(cost, true);
@@ -2351,8 +2585,9 @@
     var b = getBet(); if (!b) return;
     var extra = doubleChanceOn ? round2(b * 0.5) : 0;
     var totalCost = round2(b + extra);
-    if (state.balance < totalCost) { toast("Не хватает TON на спин"); return; }
-    state.balance = round2(state.balance - totalCost);
+    var curBal = getUserBalance(uid);
+    if (curBal < totalCost) { toast("Не хватает TON на спин"); return; }
+    setUserBalance(uid, curBal - totalCost);
     syncBalance();
     save();
     runSlotsRound(b, false);
@@ -2427,7 +2662,7 @@
       if (hit && winRow !== -1) {
         var mult = isBonus ? 4.5 : (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
         winAmount = round2(baseBet * mult);
-        state.balance = round2(state.balance + winAmount);
+        setUserBalance(uid, getUserBalance(uid) + winAmount);
         syncBalance();
         save();
       }
@@ -2484,7 +2719,7 @@
   window.startMines = function() {
     var b = getBet(); if (!b) return;
     var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
-    state.balance = round2(state.balance - b);
+    setUserBalance(uid, getUserBalance(uid) - b);
     syncBalance();
     save();
     mActive = true; mBet = b; mOpen = 0; mBombCnt = cnt; mBombs = [];
@@ -2551,7 +2786,7 @@
     if (!mActive || mOpen === 0) return;
     var mult = calcMinesMult(mOpen, mBombCnt);
     var win = round2(mBet * mult);
-    state.balance = round2(state.balance + win);
+    setUserBalance(uid, getUserBalance(uid) + win);
     mActive = false;
     revealAllMines(-1);
     syncBalance();
@@ -2624,7 +2859,7 @@
     if (plinkoBusy) return;
     var b = getBet(); if (!b) return;
     plinkoBusy = true;
-    state.balance = round2(state.balance - b);
+    setUserBalance(uid, getUserBalance(uid) - b);
     syncBalance();
     save();
 
@@ -2705,7 +2940,7 @@
           } else {
             var hitBucket = document.getElementById("pb_" + bucketIdx);
             if (hitBucket) hitBucket.classList.add("hit");
-            state.balance = round2(state.balance + win);
+            setUserBalance(uid, getUserBalance(uid) + win);
             syncBalance();
             save();
             var out = document.getElementById("plinkoOut");
@@ -2833,7 +3068,7 @@
   window.joinLiveCrash = function() {
     if (livePhase !== "flying" || liveUserBet > 0) return;
     var b = getBet(); if (!b) return;
-    state.balance = round2(state.balance - b);
+    setUserBalance(uid, getUserBalance(uid) - b);
     syncBalance();
     save();
     liveUserBet = b;
@@ -2847,7 +3082,7 @@
     if (livePhase !== "flying" || liveUserBet <= 0 || liveUserCashed) return;
     liveUserCashed = true;
     var win = round2(liveUserBet * liveMult);
-    state.balance = round2(state.balance + win);
+    setUserBalance(uid, getUserBalance(uid) + win);
     syncBalance();
     save();
     var out = document.getElementById("crashOut");
@@ -2936,382 +3171,6 @@
     }
   }, 130);
 
-  // =========================================================================
-  // TON CONNECT: ПРИВЯЗКА ЧЕРЕЗ TONKEEPER (TON CONNECT 2.0 + BRIDGE) И КРЕСТИК
-  // =========================================================================
-  var tonConnectUI = null;
-  var bridgePollTimer = null;
-  var activeSessionId = "";
-
-  function getReturnUrl() {
-    if (tgUser && tgUser.username) {
-      return "https://t.me/" + tgUser.username;
-    }
-    return "https://t.me";
-  }
-
-  function openExternalUrl(url) {
-    if (!url) return;
-    if (tg && typeof tg.openLink === "function") {
-      try {
-        tg.openLink(url);
-        return;
-      } catch (e) {}
-    }
-    try {
-      var a = document.createElement("a");
-      a.href = url;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (e) {
-      window.location.href = url;
-    }
-  }
-
-  function hexToUserFriendly(rawAddr, bounceable) {
-    if (!rawAddr) return "";
-    if (rawAddr.indexOf("UQ") === 0 || rawAddr.indexOf("EQ") === 0) return rawAddr;
-    var parts = rawAddr.split(":");
-    var wc = parts.length > 1 ? parseInt(parts[0], 10) : 0;
-    var hex = (parts.length > 1 ? parts[1] : parts[0]).replace(/[^0-9a-fA-F]/g, "");
-    if (hex.length !== 64) return rawAddr;
-
-    var bytes = new Uint8Array(36);
-    bytes[0] = bounceable ? 0x11 : 0x51;
-    bytes[1] = wc < 0 ? 0xff : (wc & 0xff);
-    for (var i = 0; i < 32; i++) {
-      bytes[2 + i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-    }
-
-    var crc = crc16Ccitt(bytes.subarray(0, 34));
-    bytes[34] = (crc >> 8) & 0xff;
-    bytes[35] = crc & 0xff;
-
-    var bin = "";
-    for (var j = 0; j < bytes.length; j++) {
-      bin += String.fromCharCode(bytes[j]);
-    }
-    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  }
-
-  function crc16Ccitt(buf) {
-    var crc = 0;
-    for (var i = 0; i < buf.length; i++) {
-      crc ^= buf[i] << 8;
-      for (var bit = 0; bit < 8; bit++) {
-        if ((crc & 0x8000) !== 0) {
-          crc = ((crc << 1) ^ 0x1021) & 0xffff;
-        } else {
-          crc = (crc << 1) & 0xffff;
-        }
-      }
-    }
-    return crc;
-  }
-
-  function tonToNanoStr(tonAmount) {
-    var norm = String(tonAmount).trim().replace(",", ".");
-    var parts = norm.split(".");
-    var intPart = parts[0] || "0";
-    var fracPart = ((parts[1] || "") + "000000000").slice(0, 9);
-    return (BigInt(intPart) * 1000000000n + BigInt(fracPart)).toString();
-  }
-
-  function buildCommentPayloadBase64(comment) {
-    var utf8 = new TextEncoder().encode(String(comment || ""));
-    var buf = new Uint8Array(4 + utf8.length);
-    buf.set(utf8, 4);
-    var bin = "";
-    for (var i = 0; i < buf.length; i++) {
-      bin += String.fromCharCode(buf[i]);
-    }
-    return btoa(bin);
-  }
-
-  function randomHex(byteLen) {
-    var arr = new Uint8Array(byteLen);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(arr);
-    } else {
-      for (var i = 0; i < byteLen; i++) arr[i] = Math.floor(Math.random() * 256);
-    }
-    var out = "";
-    for (var j = 0; j < arr.length; j++) {
-      out += arr[j].toString(16).padStart(2, "0");
-    }
-    return out;
-  }
-
-  function applyConnectedWallet(addr, walletName, universalLink) {
-    clearInterval(bridgePollTimer);
-    state.connectedWallet = hexToUserFriendly(addr, false);
-    state.connectedWalletName = walletName || "Tonkeeper";
-    state.connectedWalletUniversalLink = universalLink || "https://app.tonkeeper.com";
-    save();
-    renderWalletUI();
-    renderProfile();
-    forceCloseAllConnectModals();
-
-    var out = document.getElementById("depositOut");
-    if (out) {
-      out.textContent = "Успешное подключение кошелька " + state.connectedWalletName + " (" + state.connectedWallet + ").";
-    }
-    toast("Успешное подключение: " + state.connectedWalletName);
-  }
-
-  function startBridgePolling(clientIdHex) {
-    clearInterval(bridgePollTimer);
-    activeSessionId = clientIdHex;
-    var lastEventId = "";
-    var attempts = 0;
-
-    bridgePollTimer = setInterval(function() {
-      attempts++;
-      if (attempts > 120) {
-        clearInterval(bridgePollTimer);
-        return;
-      }
-      var url = BRIDGE_URL + "/events?client_id=" + encodeURIComponent(clientIdHex) + (lastEventId ? "&last_event_id=" + encodeURIComponent(lastEventId) : "");
-      fetch(url)
-        .then(function(r) { return r.ok ? r.text() : ""; })
-        .then(function(txt) {
-          if (!txt) return;
-          var lines = txt.split("\n");
-          for (var i = 0; i < lines.length; i++) {
-            var line = lines[i].trim();
-            if (line.indexOf("data:") === 0) {
-              var jsonStr = line.slice(5).trim();
-              try {
-                var evt = JSON.parse(jsonStr);
-                if (evt && evt.id) lastEventId = evt.id;
-                if (evt && evt.from) {
-                  applyConnectedWallet(evt.from, "Tonkeeper", "https://app.tonkeeper.com");
-                  return;
-                }
-              } catch (e) {}
-            }
-          }
-        })
-        .catch(function() {});
-    }, 2000);
-  }
-
-  function buildTonkeeperConnectLink() {
-    var clientId = randomHex(32);
-    var reqObj = {
-      manifestUrl: TONCONNECT_MANIFEST_URL,
-      items: [
-        { name: "ton_addr" }
-      ]
-    };
-    var params = new URLSearchParams({
-      v: "2",
-      id: clientId,
-      r: JSON.stringify(reqObj),
-      ret: getReturnUrl()
-    });
-    startBridgePolling(clientId);
-    return "https://app.tonkeeper.com/ton-connect?" + params.toString();
-  }
-
-  function forceCloseAllConnectModals() {
-    try {
-      if (tonConnectUI && typeof tonConnectUI.closeModal === "function") {
-        tonConnectUI.closeModal();
-      }
-    } catch (e) {}
-
-    var nodes = document.querySelectorAll("#tc-widget-root, [data-tc-modal], tc-root");
-    for (var i = 0; i < nodes.length; i++) {
-      var n = nodes[i];
-      if (n.shadowRoot) {
-        var backdrops = n.shadowRoot.querySelectorAll("[style*='position'], .modal, .backdrop, [class*='modal'], [class*='backdrop'], [class*='overlay']");
-        for (var j = 0; j < backdrops.length; j++) {
-          var el = backdrops[j];
-          if (el.clientWidth >= window.innerWidth * 0.7 || el.clientHeight >= window.innerHeight * 0.7) {
-            el.style.display = "none";
-            el.style.visibility = "hidden";
-            el.style.opacity = "0";
-            el.style.pointerEvents = "none";
-          }
-        }
-      }
-      if (n.id === "tc-widget-root") {
-        n.innerHTML = "";
-      }
-    }
-  }
-
-  function hookCloseButtonsAndKeeper() {
-    if (hookCloseButtonsAndKeeper._bound) return;
-    hookCloseButtonsAndKeeper._bound = true;
-
-    document.addEventListener("click", function(ev) {
-      var path = ev.composedPath ? ev.composedPath() : [];
-      var clickedText = "";
-      var isCloseLike = false;
-
-      for (var i = 0; i < path.length; i++) {
-        var el = path[i];
-        if (!el || !el.tagName) continue;
-        var tag = el.tagName.toLowerCase();
-        var aria = (el.getAttribute && (el.getAttribute("aria-label") || el.getAttribute("data-testid") || "")).toLowerCase();
-        var cls = (typeof el.className === "string" ? el.className : "").toLowerCase();
-        var txt = (el.textContent || "").trim();
-
-        if (
-          aria.indexOf("close") !== -1 ||
-          cls.indexOf("close") !== -1 ||
-          txt === "✕" ||
-          txt === "×" ||
-          txt === "X"
-        ) {
-          isCloseLike = true;
-        }
-        if (!clickedText && (tag === "button" || tag === "a" || (el.getAttribute && el.getAttribute("role") === "button"))) {
-          clickedText = txt.toLowerCase();
-        }
-      }
-
-      var hasConnectModalOpen = false;
-      var root = document.getElementById("tc-widget-root");
-      if (root && root.children.length > 0) {
-        hasConnectModalOpen = true;
-      }
-
-      if (hasConnectModalOpen && isCloseLike) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        forceCloseAllConnectModals();
-        return;
-      }
-
-      if (hasConnectModalOpen && (clickedText === "keeper" || clickedText.indexOf("keeper") === 0 || clickedText === "tonkeeper")) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        var link = buildTonkeeperConnectLink();
-        var out = document.getElementById("depositOut");
-        if (out) {
-          out.textContent = "Открываю Tonkeeper для подтверждения привязки кошелька...";
-        }
-        openExternalUrl(link);
-      }
-    }, true);
-  }
-
-  function renderWalletUI() {
-    var bar = document.getElementById("connectedWalletBar");
-    var nameEl = document.getElementById("connectedWalletName");
-    var addrEl = document.getElementById("connectedWalletAddr");
-    var addWrap = document.getElementById("addWalletBtnWrap");
-
-    if (state.connectedWallet) {
-      if (bar) bar.style.display = "flex";
-      if (nameEl) {
-        nameEl.textContent = "Успешное подключение • " + (state.connectedWalletName || "Tonkeeper");
-      }
-      if (addrEl) addrEl.textContent = state.connectedWallet;
-      if (addWrap) addWrap.style.display = "none";
-    } else {
-      if (bar) bar.style.display = "none";
-      if (addWrap) addWrap.style.display = "block";
-    }
-  }
-
-  function initTonConnectUI() {
-    hookCloseButtonsAndKeeper();
-    if (!window.TON_CONNECT_UI || !window.TON_CONNECT_UI.TonConnectUI || tonConnectUI) return;
-    try {
-      tonConnectUI = new window.TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: TONCONNECT_MANIFEST_URL,
-        actionsConfiguration: {
-          twaReturnUrl: getReturnUrl()
-        }
-      });
-
-      tonConnectUI.onStatusChange(function(wallet) {
-        if (wallet && wallet.account && wallet.account.address) {
-          var wName = (wallet.device && wallet.device.appName) || wallet.name || "TON Кошелёк";
-          applyConnectedWallet(wallet.account.address, wName, "https://app.tonkeeper.com");
-        }
-      });
-    } catch (e) {}
-  }
-
-  initTonConnectUI();
-
-  window.addWallet = function() {
-    if (!tonConnectUI) initTonConnectUI();
-    if (tonConnectUI) {
-      tonConnectUI.openModal().catch(function() {
-        openExternalUrl(buildTonkeeperConnectLink());
-      });
-    } else {
-      openExternalUrl(buildTonkeeperConnectLink());
-    }
-  };
-
-  window.disconnectWallet = function() {
-    clearInterval(bridgePollTimer);
-    if (tonConnectUI && tonConnectUI.connected) {
-      tonConnectUI.disconnect().catch(function() {});
-    }
-    state.connectedWallet = "";
-    state.connectedWalletName = "";
-    state.connectedWalletUniversalLink = "";
-    state.connectedWalletDeepLink = "";
-    save();
-    renderWalletUI();
-    renderProfile();
-    toast("Кошелёк отвязан");
-  };
-
-  window.payWithWallet = function() {
-    var amt = round2(document.getElementById("depositInput").value);
-    if (!amt || amt <= 0) {
-      toast("Введи сумму пополнения");
-      return;
-    }
-
-    var nanoStr = tonToNanoStr(amt);
-    var comment = "MG_" + Math.floor(1000000000 + Math.random() * 9000000000);
-    var transferLink = "https://app.tonkeeper.com/transfer/" + RECEIVER + "?amount=" + nanoStr + "&text=" + encodeURIComponent(comment);
-
-    var out = document.getElementById("depositOut");
-    if (out) {
-      out.textContent = "Открываю " + (state.connectedWalletName || "Tonkeeper") + " для отправки " + amt.toFixed(2) + " TON (" + comment + ")...";
-    }
-
-    if (tonConnectUI && tonConnectUI.wallet) {
-      tonConnectUI.sendTransaction({
-        validUntil: Math.floor(Date.now() / 1000) + 300,
-        messages: [
-          {
-            address: RECEIVER,
-            amount: nanoStr,
-            payload: buildCommentPayloadBase64(comment)
-          }
-        ]
-      }).then(function() {
-        state.balance = round2(state.balance + amt);
-        syncBalance();
-        save();
-        renderProfile();
-        if (out) {
-          out.textContent = "Транзакция подтверждена: баланс пополнен на +" + amt.toFixed(2) + " TON (" + comment + ").";
-        }
-        toast("Баланс пополнен на +" + amt.toFixed(2) + " TON");
-      }).catch(function() {
-        openExternalUrl(transferLink);
-      });
-    } else {
-      openExternalUrl(transferLink);
-    }
-  };
-
   window.submitWithdrawRequest = function() {
     var addr = (document.getElementById("withdrawAddrInput").value || "").trim();
     var amt = round2(document.getElementById("withdrawAmountInput").value);
@@ -3323,12 +3182,13 @@
       toast("Укажи сумму вывода");
       return;
     }
-    if (state.balance < amt) {
+    var curBal = getUserBalance(uid);
+    if (curBal < amt) {
       toast("Недостаточно TON для вывода");
       return;
     }
 
-    state.balance = round2(state.balance - amt);
+    setUserBalance(uid, curBal - amt);
     syncBalance();
     state.withdrawals.push({
       id: "wd_" + Date.now(),
@@ -3351,16 +3211,14 @@
   window.grantBalanceById = function() {
     if (!hasAdmin()) return;
     var targetId = String((document.getElementById("grantUserIdInput").value || "")).trim();
-    var amt = round2(document.getElementById("grantAmountInput").value);
+    var amt = round3(document.getElementById("grantAmountInput").value);
     if (!targetId) { toast("Укажи Telegram ID"); return; }
     if (!amt || amt <= 0) { toast("Укажи сумму в TON"); return; }
 
-    var prevForId = round2(state.userBalances[targetId] || 0);
-    var nextForId = round2(prevForId + amt);
-    state.userBalances[targetId] = nextForId;
+    var nextForTarget = round3(getUserBalance(targetId) + amt);
+    setUserBalance(targetId, nextForTarget);
 
     if (String(uid) === targetId) {
-      state.balance = round2(state.balance + amt);
       syncBalance();
       renderProfile();
     }
@@ -3368,7 +3226,7 @@
     save();
     var out = document.getElementById("grantOut");
     out.style.display = "block";
-    out.textContent = "ID " + targetId + ": начислено +" + amt.toFixed(2) + " TON (теперь " + nextForId.toFixed(2) + " TON).";
+    out.textContent = "ID " + targetId + ": начислено +" + amt.toFixed(3) + " TON (баланс этого ID: " + nextForTarget.toFixed(3) + " TON).";
     toast("Выдано +" + amt.toFixed(2) + " TON для ID " + targetId);
   };
 
@@ -3606,7 +3464,7 @@
 
   function renderAdmin(addSelectId, editSelectId) {
     if (!hasAdmin()) return;
-    document.getElementById("adminStatus").textContent = "Доступ разрешён для ID " + ADMIN_ID;
+    document.getElementById("adminStatus").textContent = "Доступ разрешён для ID " + ADMIN_ID + " • Текущий ID: " + uid;
     document.getElementById("adminBody").style.display = "block";
 
     document.getElementById("admChanceCrash").value = getChance("crash");
@@ -3634,18 +3492,17 @@
   }
 
   function renderProfile() {
-    var walletLabel = state.connectedWallet
-      ? ((state.connectedWalletName ? state.connectedWalletName + " — " : "") + state.connectedWallet)
-      : "не подключён";
+    var bal = getUserBalance(uid);
     document.getElementById("profileDetails").innerHTML =
-      "Telegram ID: <b>" + uid + "</b><br>" +
-      "Баланс: <b>" + state.balance.toFixed(2) + " TON</b><br>" +
-      "Кошелёк: <b>" + esc(walletLabel) + "</b><br>" +
+      "Telegram ID: <b>" + esc(uid) + "</b><br>" +
+      "Баланс аккаунта: <b>" + bal.toFixed(3) + " TON</b><br>" +
+      "Адрес пополнения: <b>" + esc(DEPOSIT_ADDRESS) + "</b><br>" +
       "Подарков в инвентаре: <b>" + state.inventory.length + "</b><br>" +
       "Заявок на вывод: <b>" + state.withdrawals.length + "</b>";
   }
 
   window.resetState = function() {
+    stopAutoDepositLoop();
     state = clone(BASE);
     save();
     renderAll();
@@ -3655,7 +3512,7 @@
   function renderAll() {
     applyAdminVisibility();
     syncBalance();
-    renderWalletUI();
+    renderInvoiceUI();
     renderCases();
     renderInventory();
     renderAdmin();
