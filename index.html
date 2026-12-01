@@ -1703,8 +1703,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_index_v23";
-  var DB_NAME = "MellstroyGiftDB_v23";
+  var KEY = "mellstroy_gift_index_v24";
+  var DB_NAME = "MellstroyGiftDB_v24";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCONNECT_MANIFEST_URL = "https://ton-connect.github.io/demo-dapp-with-react-ui/tonconnect-manifest.json";
@@ -1712,7 +1712,7 @@
   var ADMIN_ID = 5200591975;
 
   try {
-    for (var k = 1; k <= 22; k++) {
+    for (var k = 1; k <= 23; k++) {
       localStorage.removeItem("mellstroy_gift_winter_ton_v" + k);
       localStorage.removeItem("mellstroy_gift_zero_bal_v" + k);
       localStorage.removeItem("mellstroy_gift_tonconnect_v" + k);
@@ -2942,6 +2942,7 @@
   var tonConnectUI = null;
   var knownWalletsMap = {};
   var pendingConnectWalletName = "";
+  var fallbackOpenTimer = null;
 
   function getReturnUrl() {
     if (tgUser && tgUser.username) {
@@ -2959,7 +2960,13 @@
       } catch (e) {}
     }
     try {
-      window.open(url, "_blank", "noopener,noreferrer");
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     } catch (e) {
       window.location.href = url;
     }
@@ -3057,7 +3064,7 @@
     };
   }
 
-  function triggerDirectWalletConnect(labelText) {
+  function launchWalletForConnect(labelText) {
     var lower = (labelText || "").toLowerCase();
     var matched = knownWalletsMap[lower] || null;
 
@@ -3070,7 +3077,15 @@
       };
     }
 
-    pendingConnectWalletName = (matched && matched.name) || labelText || "Кошелёк";
+    pendingConnectWalletName = (matched && matched.name) || labelText || "Tonkeeper";
+    var fallbackUrl = (matched && (matched.universal_link || matched.universalLink)) || "https://app.tonkeeper.com/ton-connect";
+
+    clearTimeout(fallbackOpenTimer);
+    fallbackOpenTimer = setTimeout(function() {
+      if (!state.connectedWallet) {
+        openExternalUrl(fallbackUrl);
+      }
+    }, 450);
 
     if (tonConnectUI && typeof tonConnectUI.connectWallet === "function" && matched) {
       var connectArg = {};
@@ -3086,20 +3101,19 @@
         var res = tonConnectUI.connectWallet(connectArg);
         if (res && typeof res.then === "function") {
           res.then(function(link) {
+            clearTimeout(fallbackOpenTimer);
             if (typeof link === "string" && link) {
               openExternalUrl(link);
+            } else {
+              openExternalUrl(fallbackUrl);
             }
           }).catch(function() {
-            var fallbackUrl = matched.universal_link || matched.universalLink || "https://app.tonkeeper.com/ton-connect";
+            clearTimeout(fallbackOpenTimer);
             openExternalUrl(fallbackUrl);
           });
-          return;
         }
       } catch (e) {}
     }
-
-    var fallback = (matched && (matched.universal_link || matched.universalLink)) || "https://app.tonkeeper.com/ton-connect";
-    openExternalUrl(fallback);
   }
 
   function hookWalletModalClicks() {
@@ -3109,7 +3123,7 @@
     document.addEventListener("click", function(ev) {
       var target = ev.target;
       if (!target) return;
-      var itemEl = target.closest && target.closest("button, a, [role='button'], li, div");
+      var itemEl = target.closest && target.closest("button, a, [role='button']");
       if (!itemEl) return;
 
       var rawText = (itemEl.textContent || "").trim();
@@ -3127,11 +3141,9 @@
         lower === "tonkeeper" ||
         lower.indexOf("tonkeeper") === 0
       ) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        triggerDirectWalletConnect(rawText);
+        launchWalletForConnect(rawText);
       }
-    }, true);
+    }, false);
   }
 
   function renderWalletUI() {
@@ -3159,6 +3171,7 @@
 
     uiInstance.onStatusChange(function(wallet) {
       if (wallet && wallet.account && wallet.account.address) {
+        clearTimeout(fallbackOpenTimer);
         var meta = resolveWalletMeta(wallet);
         state.connectedWallet = hexToUserFriendly(wallet.account.address, false);
         state.connectedWalletName = meta.name;
@@ -3227,7 +3240,7 @@
   window.addWallet = function() {
     if (!tonConnectUI) initTonConnectUI();
     if (!tonConnectUI) {
-      toast("TON Connect не загружен");
+      openExternalUrl("https://app.tonkeeper.com/ton-connect");
       return;
     }
     tonConnectUI.openModal().catch(function() {
@@ -3255,11 +3268,6 @@
       toast("Введи сумму пополнения");
       return;
     }
-    if (!tonConnectUI) initTonConnectUI();
-    if (!tonConnectUI) {
-      toast("TON Connect не загружен");
-      return;
-    }
 
     var nanoStr = tonToNanoStr(amt);
     var comment = "MG_" + Math.floor(1000000000 + Math.random() * 9000000000);
@@ -3274,42 +3282,50 @@
       ]
     };
 
-    var launchConnectedWalletApp = function() {
-      var link = state.connectedWalletUniversalLink || state.connectedWalletDeepLink || "https://app.tonkeeper.com/transfer/" + RECEIVER + "?amount=" + nanoStr + "&text=" + encodeURIComponent(comment);
-      openExternalUrl(link);
-    };
+    var transferLink = "https://app.tonkeeper.com/transfer/" + RECEIVER + "?amount=" + nanoStr + "&text=" + encodeURIComponent(comment);
 
     var executeSend = function() {
       var out = document.getElementById("depositOut");
       if (out) {
         out.textContent = "Переход в " + (state.connectedWalletName || "кошелёк") + " для подтверждения транзакции на " + amt.toFixed(2) + " TON...";
       }
-      launchConnectedWalletApp();
 
-      tonConnectUI.sendTransaction(tx).then(function() {
-        state.balance = round2(state.balance + amt);
-        syncBalance();
-        save();
-        renderProfile();
-        if (out) {
-          out.textContent = "Транзакция подтверждена: баланс пополнен на +" + amt.toFixed(2) + " TON (" + comment + ").";
-        }
-        toast("Баланс пополнен на +" + amt.toFixed(2) + " TON");
-      }).catch(function() {
-        if (out) {
-          out.textContent = "Транзакция не подтверждена или отменена.";
-        }
-        toast("Транзакция не подтверждена");
-      });
+      if (!tonConnectUI) initTonConnectUI();
+      if (tonConnectUI && tonConnectUI.wallet) {
+        clearTimeout(fallbackOpenTimer);
+        fallbackOpenTimer = setTimeout(function() {
+          openExternalUrl(state.connectedWalletUniversalLink || state.connectedWalletDeepLink || transferLink);
+        }, 450);
+
+        tonConnectUI.sendTransaction(tx).then(function() {
+          clearTimeout(fallbackOpenTimer);
+          state.balance = round2(state.balance + amt);
+          syncBalance();
+          save();
+          renderProfile();
+          if (out) {
+            out.textContent = "Транзакция подтверждена: баланс пополнен на +" + amt.toFixed(2) + " TON (" + comment + ").";
+          }
+          toast("Баланс пополнен на +" + amt.toFixed(2) + " TON");
+        }).catch(function() {
+          clearTimeout(fallbackOpenTimer);
+          openExternalUrl(transferLink);
+        });
+      } else {
+        openExternalUrl(transferLink);
+      }
     };
 
-    if (!tonConnectUI.wallet) {
+    if (!tonConnectUI) initTonConnectUI();
+    if (tonConnectUI && !tonConnectUI.wallet) {
       tonConnectUI.openModal().then(function() {
         if (tonConnectUI.wallet) {
           try { tonConnectUI.closeModal(); } catch (e) {}
           executeSend();
         }
-      }).catch(function() {});
+      }).catch(function() {
+        openExternalUrl(transferLink);
+      });
     } else {
       executeSend();
     }
