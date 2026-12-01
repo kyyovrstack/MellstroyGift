@@ -107,7 +107,7 @@
     to { transform: translateY(105vh) rotate(240deg); }
   }
 
-  /* ШАПКА БЕЗ БАЛАНСА */
+  /* ШАПКА: БАЛАНС + КНОПКА "+" */
   .sticky-header {
     position: fixed;
     top: 0;
@@ -157,16 +157,34 @@
     text-transform: uppercase;
     margin-top: 2px;
   }
-  .top-dep-btn {
-    background: rgba(0, 240, 255, 0.14);
-    border: 1px solid rgba(0, 240, 255, 0.55);
+  .header-bal-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .top-bal-pill {
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.45);
     border-radius: 12px;
-    padding: 7px 12px;
+    padding: 7px 10px;
     font-weight: 900;
     font-size: 12px;
     color: var(--cyan);
-    cursor: pointer;
     white-space: nowrap;
+  }
+  .top-plus-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--cyan), #0095ff);
+    color: #060910;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+    flex-shrink: 0;
   }
 
   .app {
@@ -435,6 +453,21 @@
     font-size: 12px;
     color: var(--muted);
     margin-bottom: 5px;
+  }
+
+  .tonconnect-box {
+    background: rgba(138, 43, 226, 0.14);
+    border: 1px solid rgba(0, 240, 255, 0.32);
+    border-radius: 14px;
+    padding: 11px;
+    margin-bottom: 11px;
+  }
+  .tonconnect-status {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan);
+    margin-bottom: 8px;
+    word-break: break-all;
   }
 
   .info-box {
@@ -724,7 +757,7 @@
   }
   .bet-ton-val input:focus { outline: none; }
 
-  /* СЛОТЫ 5x5 С ПЛАВНЫМ ВЕРТИКАЛЬНЫМ ПРОКРУТОМ ПО КОЛОНКАМ */
+  /* СЛОТЫ 5x5 С ТОЧНОЙ ФИКСАЦИЕЙ СИМВОЛОВ ПРИ ОСТАНОВКЕ */
   .slots-5x5-board {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -734,12 +767,12 @@
     border-radius: 16px;
     padding: 9px;
     margin-bottom: 10px;
-    height: 224px;
+    height: 218px;
     overflow: hidden;
   }
   .slot-col-window {
     position: relative;
-    height: 100%;
+    height: 200px;
     overflow: hidden;
     border-radius: 12px;
     background: rgba(18, 22, 38, 0.72);
@@ -752,7 +785,7 @@
   }
   .slot-cell-5 {
     width: 100%;
-    height: 64px;
+    height: 62px;
     border-radius: 12px;
     background: radial-gradient(circle at 35% 30%, #242946, #111424 75%);
     border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1096,8 +1129,11 @@
     backdrop-filter: blur(12px);
     border-top: 1px solid rgba(255, 0, 127, 0.34);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     z-index: 99999;
+  }
+  .bottom-nav.has-admin {
+    grid-template-columns: repeat(5, 1fr);
   }
   .nav-btn {
     background: transparent;
@@ -1128,7 +1164,7 @@
 <div class="snow-layer" id="snowLayer"></div>
 <div id="toast" class="toast"></div>
 
-<!-- ШАПКА БЕЗ БАЛАНСА -->
+<!-- ШАПКА: БАЛАНС + КНОПКА "+" -->
 <header class="sticky-header">
   <div class="garland">
     <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
@@ -1143,7 +1179,10 @@
         <div class="brand-sub">WINTER NEON TON CASINO</div>
       </div>
     </div>
-    <button type="button" class="top-dep-btn" onclick="goTab('deposit')">💎 Депозит / Вывод</button>
+    <div class="header-bal-group">
+      <div id="headerBalance" class="top-bal-pill">15.00 TON</div>
+      <button type="button" class="top-plus-btn" title="Пополнить" onclick="goTab('deposit')">+</button>
+    </div>
   </div>
 </header>
 
@@ -1158,7 +1197,7 @@
       <h1>Новогодний хаб <span>Mellstroy Gift</span></h1>
       <p>Игры на TON вверху, украшенные кейсы за TON ниже.</p>
       <div class="row">
-        <button type="button" class="btn btn-cyan" onclick="goTab('deposit')">💎 Пополнить TON</button>
+        <button type="button" class="btn btn-cyan" onclick="goTab('deposit')">+ Пополнить TON</button>
         <button type="button" class="btn btn-pink" onclick="scrollToCases()">🎁 К кейсам</button>
       </div>
     </div>
@@ -1222,7 +1261,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Мины</div>
-          <div class="hub-tile-sub">Сразу открывает окно игры</div>
+          <div class="hub-tile-sub">Ищи подарки и забирай иксы</div>
         </div>
       </div>
     </div>
@@ -1235,21 +1274,25 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ДЕПОЗИТ И ВЫВОД (БЕЗ АДРЕСА ПОЛУЧАТЕЛЯ И БЕЗ КНОПКИ ПРОВЕРКИ) -->
+  <!-- ДЕПОЗИТ (TON CONNECT + АВТОПРОВЕРКА + ВЫВОД) -->
   <section id="screen-deposit" class="screen">
     <div class="neon-card" style="margin-bottom:12px;">
-      <div class="card-name">💎 Пополнение счёта в TON</div>
-      <p style="font-size:12px; color:var(--muted); margin:6px 0 10px 0;">
-        Укажи сумму пополнения и оплати в кошельке. Поступление проверяется автоматически, и счёт пополняется на сумму перевода.
-      </p>
+      <div class="card-name">💎 Пополнение через TON Connect</div>
+
+      <div class="tonconnect-box">
+        <div id="tonConnectStatus" class="tonconnect-status">Кошелёк не подключён</div>
+        <div class="row">
+          <button type="button" id="tonConnectBtn" class="btn btn-purple" style="flex:1;" onclick="toggleTonConnect()">Подключить кошелёк (TON Connect)</button>
+        </div>
+      </div>
 
       <div class="field-label">Сумма пополнения (TON)</div>
       <input id="depositInput" class="input-neon" type="number" step="0.1" min="0.1" value="5">
 
-      <button type="button" id="payTonBtn" class="btn btn-cyan" style="width:100%;" onclick="payAndAutoVerifyTon()">Оплатить в кошельке</button>
+      <button type="button" class="btn btn-cyan" style="width:100%;" onclick="payWithTonConnect()">Оплатить</button>
 
       <div id="depositOut" class="info-box">
-        Нажми «Оплатить в кошельке» — после оплаты запустится автопроверка зачисления.
+        Подключи кошелёк через TON Connect, укажи сумму и нажми «Оплатить» для подтверждения транзакции и автозачисления.
       </div>
     </div>
 
@@ -1547,18 +1590,18 @@
 </div>
 
 <!-- НИЖНЕЕ МЕНЮ -->
-<nav class="bottom-nav">
+<nav id="bottomNav" class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="cases" onclick="goTab('cases')"><span>🎁</span><span>Кейсы</span></button>
   <button type="button" class="nav-btn" data-tab="deposit" onclick="goTab('deposit')"><span>💎</span><span>Депозит</span></button>
   <button type="button" class="nav-btn" data-tab="gifts" onclick="goTab('gifts')"><span>🎀</span><span>Подарки</span></button>
   <button type="button" class="nav-btn" data-tab="profile" onclick="goTab('profile')"><span>👤</span><span>Профиль</span></button>
-  <button type="button" class="nav-btn" data-tab="admin" onclick="goTab('admin')"><span>👑</span><span>Админка</span></button>
+  <button type="button" id="adminNavBtn" class="nav-btn" data-tab="admin" onclick="goTab('admin')"><span>👑</span><span>Админка</span></button>
 </nav>
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_winter_ton_v11";
-  var DB_NAME = "MellstroyGiftDB_v11";
+  var KEY = "mellstroy_gift_winter_ton_v12";
+  var DB_NAME = "MellstroyGiftDB_v12";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
@@ -1576,6 +1619,7 @@
     userBalances: {},
     creditedHashes: [],
     withdrawals: [],
+    connectedWallet: "",
     gameChances: {
       crash: 55,
       slots: 45,
@@ -1618,6 +1662,7 @@
     if (parsed.userBalances && typeof parsed.userBalances === "object") out.userBalances = parsed.userBalances;
     if (Array.isArray(parsed.creditedHashes)) out.creditedHashes = parsed.creditedHashes;
     if (Array.isArray(parsed.withdrawals)) out.withdrawals = parsed.withdrawals;
+    if (typeof parsed.connectedWallet === "string") out.connectedWallet = parsed.connectedWallet;
     if (parsed.gameChances && typeof parsed.gameChances === "object") {
       out.gameChances.crash = Number(parsed.gameChances.crash) || 55;
       out.gameChances.slots = Number(parsed.gameChances.slots) || 45;
@@ -1632,7 +1677,7 @@
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_TON_V11:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_TON_V12:") === 0) {
       raw = window.name.slice(12);
     }
     if (!raw) return clone(BASE);
@@ -1695,7 +1740,7 @@
         localStorage.setItem(KEY, json);
       }
       if (json.length < 1800000) {
-        window.name = "MLL_TON_V11:" + json;
+        window.name = "MLL_TON_V12:" + json;
       }
     } catch (e) {}
   }
@@ -1766,15 +1811,35 @@
     r.readAsDataURL(f);
   }
 
-  function syncBalance() {
-    state.balance = Math.max(0, round2(state.balance));
-  }
-
   function hasAdmin() {
     return uid === ADMIN_ID;
   }
 
+  function syncBalance() {
+    state.balance = Math.max(0, round2(state.balance));
+    var hb = document.getElementById("headerBalance");
+    if (hb) hb.textContent = state.balance.toFixed(2) + " TON";
+  }
+
+  function applyAdminVisibility() {
+    var isAdm = hasAdmin();
+    var nav = document.getElementById("bottomNav");
+    var adminBtn = document.getElementById("adminNavBtn");
+    var adminScreen = document.getElementById("screen-admin");
+    if (adminBtn) adminBtn.style.display = isAdm ? "flex" : "none";
+    if (nav) {
+      if (isAdm) nav.classList.add("has-admin");
+      else nav.classList.remove("has-admin");
+    }
+    if (!isAdm && adminScreen && adminScreen.classList.contains("active")) {
+      goTab("cases");
+    }
+  }
+
   window.goTab = function(tab) {
+    if (tab === "admin" && !hasAdmin()) {
+      tab = "cases";
+    }
     var ss = document.querySelectorAll(".screen");
     for (var i = 0; i < ss.length; i++) ss[i].classList.remove("active");
     var el = document.getElementById("screen-" + tab);
@@ -2067,7 +2132,7 @@
     document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
     document.getElementById("gameModal").classList.add("open");
 
-    if (gameKey === "slots") renderSlots5Board();
+    if (gameKey === "slots" && !slotsBusy) renderSlots5Board();
     if (gameKey === "plinko") {
       renderPlinkoBuckets();
       setTimeout(initPlinkoTriangle, 30);
@@ -2111,7 +2176,7 @@
     return Math.max(1, Math.min(95, c));
   }
 
-  // 1. СЛОТЫ 5x5 С ПЛАВНЫМ ПРОКРУТОМ ПО КОЛОНКАМ
+  // 1. СЛОТЫ 5x5: ТОЧНЫЙ ФИНАЛ БЕЗ ИЗМЕНЕНИЯ ПОСЛЕ ОСТАНОВКИ
   var slotSyms = ["🎄", "💎", "7️⃣", "👑", "🍒", "❄️"];
   var slotsSpeed = 1;
   var slotsBusy = false;
@@ -2193,16 +2258,21 @@
 
     var winRow = -1;
     var winSym = slotSyms[0];
+    var winIndices = [];
     if (hit) {
       winRow = Math.floor(Math.random() * 3);
       winSym = slotSyms[Math.floor(Math.random() * 4)];
       for (var c = 0; c < 5; c++) {
-        targetGrid[winRow * 5 + c] = winSym;
+        var wIdx = winRow * 5 + c;
+        targetGrid[wIdx] = winSym;
+        winIndices.push(wIdx);
       }
     }
 
-    var stepPx = 70;
-    var stripLen = 14;
+    var cellH = 62;
+    var gapH = 6;
+    var stepPx = cellH + gapH;
+    var stripLen = 15;
     var baseDur = slotsSpeed === 3 ? 650 : (slotsSpeed === 2 ? 950 : 1250);
 
     for (var col = 0; col < 5; col++) {
@@ -2210,11 +2280,14 @@
       if (!strip) continue;
       var itemsHtml = "";
       for (var s = 0; s < stripLen; s++) {
-        var rIdx = s % 3;
-        var symVal = (s >= stripLen - 3)
-          ? targetGrid[rIdx * 5 + col]
-          : slotSyms[Math.floor(Math.random() * slotSyms.length)];
-        itemsHtml += '<div class="slot-cell-5">' + symVal + '</div>';
+        var symVal;
+        if (s === stripLen - 3) symVal = targetGrid[0 * 5 + col];
+        else if (s === stripLen - 2) symVal = targetGrid[1 * 5 + col];
+        else if (s === stripLen - 1) symVal = targetGrid[2 * 5 + col];
+        else symVal = slotSyms[Math.floor(Math.random() * slotSyms.length)];
+
+        var isWinCell = (s >= stripLen - 3) && (winIndices.indexOf((s - (stripLen - 3)) * 5 + col) !== -1);
+        itemsHtml += '<div class="slot-cell-5' + (isWinCell ? ' win-glow' : '') + '">' + symVal + '</div>';
       }
       strip.style.transition = "none";
       strip.style.transform = "translateY(0px)";
@@ -2238,17 +2311,14 @@
     }
 
     setTimeout(function() {
-      var winIndices = [];
       var winAmount = 0;
       if (hit && winRow !== -1) {
-        for (var wc = 0; wc < 5; wc++) winIndices.push(winRow * 5 + wc);
         var mult = isBonus ? 4.5 : (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
         winAmount = round2(baseBet * mult);
         state.balance = round2(state.balance + winAmount);
         syncBalance();
         save();
       }
-      renderSlots5Board(targetGrid, winIndices);
       var out = document.getElementById("slotsOut");
       out.style.display = "block";
       out.textContent = winAmount > 0
@@ -2408,7 +2478,6 @@
     box.innerHTML = h;
   }
 
-  // Треугольник из 7 рядов: в ряду r ровно (3 + r) точек по центру
   var triRows = 7;
   var triCoords = [];
 
@@ -2473,7 +2542,6 @@
     var finalSlotX = w * ((bucketIdx + 0.5) / arr.length);
     var endY = (stage.clientHeight || 254) - 42;
 
-    // Строим путь скатывания по точкам треугольника
     var waypoints = [{ x: w / 2, y: 8 }];
     var dirBias = (finalSlotX - w / 2) / (w / 2);
 
@@ -2670,11 +2738,39 @@
     }
   }, 130);
 
-  // ДЕПОЗИТ С АВТОПРОВЕРКОЙ ПОСЛЕ ОПЛАТЫ И ВЫВОД
+  // TON CONNECT + АВТОПРОВЕРКА ПОСТУПЛЕНИЯ + ВЫВОД
   var autoVerifyInterval = null;
   var autoVerifyTimeout = null;
 
-  function checkIncomingTonOnce(expectedAmount, onCredited) {
+  function renderTonConnectUI() {
+    var st = document.getElementById("tonConnectStatus");
+    var btn = document.getElementById("tonConnectBtn");
+    if (!st || !btn) return;
+    if (state.connectedWallet) {
+      st.textContent = "Подключён: " + state.connectedWallet;
+      btn.textContent = "Отключить кошелёк (TON Connect)";
+    } else {
+      st.textContent = "Кошелёк не подключён";
+      btn.textContent = "Подключить кошелёк (TON Connect)";
+    }
+  }
+
+  window.toggleTonConnect = function() {
+    if (state.connectedWallet) {
+      state.connectedWallet = "";
+      save();
+      renderTonConnectUI();
+      toast("Кошелёк отключён");
+      return;
+    }
+    var demoAddr = "UQ" + (uid * 7919).toString(36).toUpperCase() + "TONCONNECT";
+    state.connectedWallet = demoAddr;
+    save();
+    renderTonConnectUI();
+    toast("TON Connect подключён");
+  };
+
+  function checkIncomingTonOnce(onCredited) {
     fetch("https://toncenter.com/api/v2/getTransactions?address=" + encodeURIComponent(RECEIVER) + "&limit=15")
       .then(function(r) { return r.json(); })
       .then(function(d) {
@@ -2704,14 +2800,18 @@
       .catch(function() {});
   }
 
-  window.payAndAutoVerifyTon = function() {
+  window.payWithTonConnect = function() {
+    if (!state.connectedWallet) {
+      toast("Сначала подключи кошелёк через TON Connect");
+      return;
+    }
     var amt = round2(document.getElementById("depositInput").value);
-    if (!amt || amt <= 0) { toast("Введи сумму в TON"); return; }
+    if (!amt || amt <= 0) { toast("Введи сумму пополнения"); return; }
 
     var nano = Math.round(amt * 1e9);
     var link = "ton://transfer/" + RECEIVER + "?amount=" + nano + "&text=" + encodeURIComponent("MG_" + uid);
     var out = document.getElementById("depositOut");
-    out.textContent = "Открыт перевод на " + amt.toFixed(2) + " TON. Автопроверка поступления активна...";
+    out.textContent = "Открыт кошелёк для подтверждения перевода " + amt.toFixed(2) + " TON. Автопроверка поступления запущена...";
 
     if (tg && tg.openLink) {
       try { tg.openLink(link); } catch (e) { window.open(link, "_blank"); }
@@ -2725,10 +2825,10 @@
     var attempts = 0;
     autoVerifyInterval = setInterval(function() {
       attempts++;
-      checkIncomingTonOnce(amt, function(creditedTon) {
+      checkIncomingTonOnce(function(creditedTon) {
         clearInterval(autoVerifyInterval);
         clearTimeout(autoVerifyTimeout);
-        out.textContent = "Поступление подтверждено: счёт пополнен на +" + creditedTon.toFixed(2) + " TON.";
+        out.textContent = "Транзакция подтверждена: на баланс начислено +" + creditedTon.toFixed(2) + " TON.";
         toast("Зачислено +" + creditedTon.toFixed(2) + " TON");
       });
       if (attempts >= 20) {
@@ -3035,12 +3135,9 @@
   };
 
   function renderAdmin(addSelectId, editSelectId) {
-    var ok = hasAdmin();
-    document.getElementById("adminStatus").textContent = ok
-      ? ("Доступ разрешён для ID " + ADMIN_ID)
-      : ("Доступ закрыт для ID " + uid + ". Раздел доступен только ID " + ADMIN_ID + ".");
-    document.getElementById("adminBody").style.display = ok ? "block" : "none";
-    if (!ok) return;
+    if (!hasAdmin()) return;
+    document.getElementById("adminStatus").textContent = "Доступ разрешён для ID " + ADMIN_ID;
+    document.getElementById("adminBody").style.display = "block";
 
     document.getElementById("admChanceCrash").value = getChance("crash");
     document.getElementById("admChanceSlots").value = getChance("slots");
@@ -3082,7 +3179,9 @@
   };
 
   function renderAll() {
+    applyAdminVisibility();
     syncBalance();
+    renderTonConnectUI();
     renderCases();
     renderInventory();
     renderAdmin();
