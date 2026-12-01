@@ -47,15 +47,15 @@
   .garland {
     display: flex;
     justify-content: space-around;
-    padding: 4px 10px 2px 10px;
-    background: rgba(10, 12, 22, 0.9);
+    padding: 4px 10px 3px 10px;
+    background: rgba(10, 12, 22, 0.92);
     border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
   .bulb {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    animation: blinkBulb 1.6s infinite alternate;
+    animation: blinkBulb 1.5s infinite alternate;
   }
   .bulb:nth-child(4n+1) { background: var(--pink); box-shadow: 0 0 8px var(--pink); animation-delay: 0s; }
   .bulb:nth-child(4n+2) { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation-delay: 0.35s; }
@@ -63,7 +63,32 @@
   .bulb:nth-child(4n+4) { background: #38ff9c; box-shadow: 0 0 8px #38ff9c; animation-delay: 1.05s; }
   @keyframes blinkBulb {
     0% { opacity: 0.35; transform: scale(0.85); }
-    100% { opacity: 1; transform: scale(1.15); }
+    100% { opacity: 1; transform: scale(1.18); }
+  }
+
+  /* ГИРЛЯНДЫ НА УГЛАХ КЕЙСОВ */
+  .corner-garland {
+    position: absolute;
+    top: -4px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .corner-garland .bulb {
+    width: 6px;
+    height: 6px;
+  }
+  .corner-tinsel {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    font-size: 13px;
+    pointer-events: none;
+    z-index: 4;
+    filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.7));
   }
 
   .snow-layer {
@@ -167,12 +192,14 @@
   }
 
   .hero {
+    position: relative;
     background: linear-gradient(135deg, rgba(255, 0, 127, 0.19), rgba(138, 43, 226, 0.24) 55%, rgba(0, 240, 255, 0.14));
     border: 1px solid rgba(255, 0, 127, 0.44);
     box-shadow: 0 8px 28px rgba(255, 0, 127, 0.14);
     border-radius: 20px;
     padding: 16px;
     margin-bottom: 16px;
+    overflow: hidden;
   }
   .hero-tag {
     display: inline-block;
@@ -253,11 +280,12 @@
   .sec-head {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
+    gap: 8px;
     margin: 18px 0 10px 0;
   }
   .sec-title {
-    font-size: 17px;
+    font-size: 18px;
     font-weight: 900;
   }
   .sec-hint {
@@ -270,11 +298,13 @@
     gap: 12px;
   }
   .neon-card {
+    position: relative;
     background: linear-gradient(160deg, rgba(24, 28, 48, 0.95), rgba(13, 16, 28, 0.98));
     border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 18px;
     padding: 13px;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    overflow: hidden;
   }
   .media-box {
     width: 100%;
@@ -305,6 +335,82 @@
     font-weight: 900;
     font-size: 13px;
     margin-bottom: 9px;
+  }
+
+  /* ВИТРИНА ИГР В СТИЛЕ КАРТОЧЕК */
+  .playhub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(90deg, rgba(255, 0, 127, 0.22), rgba(0, 240, 255, 0.2));
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--cyan);
+  }
+  .hub-tile {
+    position: relative;
+    border-radius: 18px;
+    padding: 14px 13px;
+    min-height: 128px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    transition: transform 0.14s ease;
+  }
+  .hub-tile:active {
+    transform: scale(0.96);
+  }
+  .hub-tile-rocket {
+    background: linear-gradient(135deg, #2b1866, #69145a 60%, #ff007f);
+  }
+  .hub-tile-slots {
+    background: linear-gradient(135deg, #7c1858, #c72464 65%, #ff7a59);
+  }
+  .hub-tile-plinko {
+    background: linear-gradient(135deg, #3a197a, #6c2bd9 65%, #00c6ff);
+  }
+  .hub-tile-mines {
+    background: linear-gradient(135deg, #0b3c8c, #0077ff 65%, #00e5ff);
+  }
+  .hub-tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .hub-chip {
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+  }
+  .hub-art {
+    font-size: 34px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  }
+  .hub-tile-title {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-top: 8px;
+  }
+  .hub-tile-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.88);
+    margin-top: 3px;
   }
 
   .screen {
@@ -358,7 +464,7 @@
     word-break: break-word;
   }
 
-  /* МОДАЛЬНОЕ ОКНО КЕЙСА */
+  /* МОДАЛЬНЫЕ ОКНА (КЕЙС И ИГРЫ) */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -375,6 +481,7 @@
     display: flex;
   }
   .case-modal-card {
+    position: relative;
     width: 100%;
     max-width: 480px;
     background: linear-gradient(160deg, #1b1f36, #0d101d);
@@ -591,25 +698,7 @@
     object-fit: cover;
   }
 
-  /* PLAY HUB: МИНЫ, ПЛИНКО, СЛОТЫ, РАКЕТКА (ЛАЙВ) */
-  .playhub-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: linear-gradient(90deg, rgba(255, 0, 127, 0.22), rgba(0, 240, 255, 0.2));
-    border: 1px solid rgba(0, 240, 255, 0.4);
-    border-radius: 999px;
-    padding: 4px 10px;
-    font-size: 11px;
-    font-weight: 900;
-    color: var(--cyan);
-  }
-  .games-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
+  /* ВНУТРИ МОДАЛЬНОГО ОКНА ИГР */
   .mines-hud {
     display: flex;
     justify-content: space-between;
@@ -650,7 +739,7 @@
 
   .plinko-stage {
     position: relative;
-    height: 190px;
+    height: 205px;
     border-radius: 16px;
     background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.26), #080b15 76%);
     border: 1px solid rgba(0, 240, 255, 0.25);
@@ -662,7 +751,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.78);
     box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
     transform: translate(-50%, -50%);
   }
@@ -715,14 +804,14 @@
     margin: 10px 0;
   }
   .slot-reel {
-    height: 78px;
+    height: 82px;
     border-radius: 12px;
     background: linear-gradient(180deg, #171c32, #0d101e);
     border: 1px solid rgba(0, 240, 255, 0.24);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 34px;
+    font-size: 36px;
     font-weight: 900;
   }
   .slot-reel.locked {
@@ -736,10 +825,10 @@
     align-items: center;
     font-size: 11px;
     font-weight: 800;
-    margin-top: 6px;
+    margin-bottom: 6px;
   }
   .live-pill {
-    background: rgba(255, 0, 127, 0.22);
+    background: rgba(255, 0, 127, 0.24);
     border: 1px solid var(--pink);
     color: #ff99cc;
     border-radius: 999px;
@@ -749,16 +838,16 @@
   }
   .crash-stage {
     position: relative;
-    height: 168px;
+    height: 175px;
     border-radius: 16px;
-    background: linear-gradient(180deg, rgba(138, 43, 226, 0.2), #080b15 88%);
+    background: linear-gradient(180deg, rgba(138, 43, 226, 0.22), #080b15 88%);
     border: 1px solid rgba(0, 240, 255, 0.28);
     overflow: hidden;
     margin: 10px 0;
     padding: 12px;
   }
   .crash-mult-big {
-    font-size: 32px;
+    font-size: 34px;
     font-weight: 900;
     color: var(--cyan);
     text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
@@ -791,6 +880,31 @@
     padding: 9px;
     margin-bottom: 8px;
   }
+  .admin-item-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .admin-item-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    background: #0b0e1a;
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .admin-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
 
   .toast {
     position: fixed;
@@ -811,7 +925,7 @@
     text-align: center;
   }
 
-  /* НИЖНЕЕ МЕНЮ (5 ВКЛАДОК) */
+  /* НИЖНЕЕ МЕНЮ */
   .bottom-nav {
     position: fixed;
     left: 0;
@@ -876,102 +990,88 @@
 </div>
 
 <div class="app">
-  <!-- ГЛАВНАЯ: КЕЙСЫ + PLAY HUB -->
+  <!-- ГЛАВНАЯ: КЕЙСЫ + ВИТРИНА ИГР -->
   <section id="screen-cases" class="screen active">
     <div class="hero">
+      <div class="corner-garland">
+        <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+      </div>
       <div class="hero-tag">❄️ WINTER EDITION • TON MINI APP</div>
       <h1>Новогодний кейс-хаб <span>Mellstroy Gift</span></h1>
-      <p>Крути праздничные кейсы, забирай подарки в инвентарь или продавай за TON и играй в Play Hub.</p>
+      <p>Открывай украшенные кейсы, забирай подарки в инвентарь или продавай за TON и запускай игры из витрины.</p>
       <div class="row">
         <button type="button" class="btn btn-cyan" onclick="goTab('deposit')">💎 Пополнить TON</button>
-        <button type="button" class="btn btn-pink" onclick="scrollToPlayHub()">🎯 В Play Hub</button>
+        <button type="button" class="btn btn-pink" onclick="scrollToGames()">🎮 Игры</button>
       </div>
     </div>
 
     <div class="sec-head">
-      <div class="sec-title">🎁 Кейсы за TON</div>
+      <div class="sec-title">🎄 Кейсы за TON</div>
       <div class="sec-hint">Нажми на кейс</div>
     </div>
     <div id="casesGrid" class="grid-2"></div>
 
-    <!-- PLAY HUB -->
-    <div id="playHubSection" class="sec-head">
-      <div class="sec-title">🎮 Play Hub</div>
-      <span class="playhub-badge">❄️ LIVE & ARCADE</span>
+    <!-- ВИТРИНА ИГР (ОТКРЫВАЮТСЯ ПРИ НАЖАТИИ) -->
+    <div id="gamesHubTitle" class="sec-head">
+      <div class="sec-title">🎮 Игры</div>
+      <span class="playhub-badge">❄️ PLAY HUB</span>
     </div>
 
-    <div class="neon-card" style="margin-bottom:14px;">
-      <div class="field-label">Ставка для игр (TON)</div>
-      <div class="row">
-        <input id="betInput" class="input-neon" style="flex:1; margin-bottom:0;" type="number" step="0.1" min="0.1" value="1">
-        <button type="button" class="btn btn-dark" onclick="setBet(1)">1 TON</button>
-        <button type="button" class="btn btn-dark" onclick="setBet(5)">5 TON</button>
-      </div>
-    </div>
-
-    <div class="games-stack">
-      <!-- 1. МИНЫ -->
-      <div class="neon-card">
-        <div class="card-name">💣 Мины (5×5)</div>
-        <div class="field-label" style="margin-top:6px;">Количество мин (1–20)</div>
-        <input id="minesCount" class="input-neon" type="number" min="1" max="20" value="3">
-        <div class="row">
-          <button type="button" class="btn btn-purple" style="flex:1;" onclick="startMines()">Новая игра</button>
-          <button type="button" class="btn btn-cyan" style="flex:1;" onclick="cashoutMines()">Забрать</button>
+    <div class="grid-2">
+      <div class="hub-tile hub-tile-rocket" onclick="openGameModal('crash')">
+        <div class="corner-garland">
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
-        <div class="mines-hud">
-          <span id="minesMultText">Множитель: 1.00x</span>
-          <span id="minesWinText" style="color:var(--cyan);">К выводу: 0.00 TON</span>
+        <div class="hub-tile-top">
+          <span class="hub-chip">LIVE</span>
+          <span class="hub-art">🚀</span>
         </div>
-        <div id="minesGrid" class="mines-grid"></div>
-        <div id="minesOut" class="info-box" style="display:none;"></div>
+        <div>
+          <div class="hub-tile-title">Ракетка</div>
+          <div class="hub-tile-sub">Лайв-полёт и забор x</div>
+        </div>
       </div>
 
-      <!-- 2. ПЛИНКО -->
-      <div class="neon-card">
-        <div class="card-name">❄️ Плинко</div>
-        <div class="plinko-stage" id="plinkoStage">
-          <div class="plinko-ball" id="plinkoBall"></div>
-          <div class="plinko-buckets">
-            <div class="plinko-bucket" id="pb_0">0.4x</div>
-            <div class="plinko-bucket" id="pb_1">1.2x</div>
-            <div class="plinko-bucket" id="pb_2">2.5x</div>
-            <div class="plinko-bucket" id="pb_3">5.0x</div>
-          </div>
+      <div class="hub-tile hub-tile-slots" onclick="openGameModal('slots')">
+        <div class="corner-garland">
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
-        <button type="button" class="btn btn-cyan" style="width:100%;" onclick="playPlinko()">Бросить снежный шар</button>
-        <div id="plinkoOut" class="info-box" style="display:none;"></div>
+        <div class="hub-tile-top">
+          <span class="hub-chip">777</span>
+          <span class="hub-art">🎰</span>
+        </div>
+        <div>
+          <div class="hub-tile-title">Слоты</div>
+          <div class="hub-tile-sub">Лови комбо до 15x</div>
+        </div>
       </div>
 
-      <!-- 3. СЛОТЫ -->
-      <div class="neon-card">
-        <div class="card-name">🎰 Новогодние слоты</div>
-        <div class="slots-machine">
-          <div class="slot-reel" id="slot_0">🎄</div>
-          <div class="slot-reel" id="slot_1">💎</div>
-          <div class="slot-reel" id="slot_2">7️⃣</div>
+      <div class="hub-tile hub-tile-plinko" onclick="openGameModal('plinko')">
+        <div class="corner-garland">
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
-        <button type="button" class="btn btn-pink" style="width:100%;" onclick="playSlots()">Крутить барабаны</button>
-        <div id="slotsOut" class="info-box" style="display:none;"></div>
+        <div class="hub-tile-top">
+          <span class="hub-chip">SNOW</span>
+          <span class="hub-art">❄️</span>
+        </div>
+        <div>
+          <div class="hub-tile-title">Плинко</div>
+          <div class="hub-tile-sub">Снежный шар до 5.0x</div>
+        </div>
       </div>
 
-      <!-- 4. РАКЕТКА (ЛАЙВ-РЕЖИМ) -->
-      <div class="neon-card">
-        <div class="card-name">🚀 Ракетка <span class="live-pill" style="vertical-align:middle; margin-left:6px;">LIVE</span></div>
-        <div class="crash-live-bar">
-          <span id="liveRoundBadge" style="color:var(--gold);">Раунд #1</span>
-          <span id="livePhaseText" style="color:var(--cyan);">Идёт полёт</span>
+      <div class="hub-tile hub-tile-mines" onclick="openGameModal('mines')">
+        <div class="corner-garland">
+          <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
-        <div class="crash-stage" id="crashStage">
-          <div id="crashMult" class="crash-mult-big">1.00x</div>
-          <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Ставка в лайве: нет (можно войти или забрать)</div>
-          <div id="crashRocket" class="crash-rocket">🚀</div>
+        <div class="hub-tile-top">
+          <span class="hub-chip">5×5</span>
+          <span class="hub-art">💣</span>
         </div>
-        <div class="row">
-          <button type="button" id="crashJoinBtn" class="btn btn-cyan" style="flex:1;" onclick="joinLiveCrash()">Поставить в лайв</button>
-          <button type="button" id="crashTakeBtn" class="btn btn-pink" style="flex:1;" onclick="takeLiveCrash()" disabled>Забрать сейчас</button>
+        <div>
+          <div class="hub-tile-title">Мины</div>
+          <div class="hub-tile-sub">Ищи алмазы без взрыва</div>
         </div>
-        <div id="crashOut" class="info-box" style="display:none;"></div>
       </div>
     </div>
   </section>
@@ -1066,7 +1166,7 @@
         <button type="button" class="btn btn-cyan" onclick="addGiftToSelectedCase()">Добавить подарок в кейс</button>
       </div>
 
-      <!-- 3. РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ КЕЙСОВ (ВЫБОР КАК НА ФОТО) -->
+      <!-- 3. РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ КЕЙСА -->
       <div class="neon-card">
         <div class="card-name">✏️ Редактирование и удаление кейса</div>
         <div class="field-label" style="margin-top:8px;">Выбери кейс</div>
@@ -1080,6 +1180,9 @@
 <!-- МОДАЛЬНОЕ ОКНО ОТКРЫТИЯ КЕЙСА -->
 <div id="caseModal" class="modal-backdrop">
   <div class="case-modal-card">
+    <div class="corner-garland">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
     <div class="modal-head">
       <div id="modalCaseTitle" class="modal-title">Кейс</div>
       <button type="button" class="modal-close" onclick="closeCaseModal()">Закрыть</button>
@@ -1117,6 +1220,87 @@
   </div>
 </div>
 
+<!-- МОДАЛЬНОЕ ОКНО ИГРЫ -->
+<div id="gameModal" class="modal-backdrop">
+  <div class="case-modal-card">
+    <div class="corner-garland">
+      <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+    </div>
+    <div class="modal-head">
+      <div id="gameModalTitle" class="modal-title">Игра</div>
+      <button type="button" class="modal-close" onclick="closeGameModal()">Закрыть</button>
+    </div>
+
+    <div class="field-label">Ставка (TON)</div>
+    <div class="row" style="margin-bottom:10px;">
+      <input id="betInput" class="input-neon" style="flex:1; margin-bottom:0;" type="number" step="0.1" min="0.1" value="1">
+      <button type="button" class="btn btn-dark" onclick="setBet(1)">1 TON</button>
+      <button type="button" class="btn btn-dark" onclick="setBet(5)">5 TON</button>
+    </div>
+
+    <!-- РАКЕТКА LIVE -->
+    <div id="gpanel-crash" class="gpanel" style="display:none;">
+      <div class="crash-live-bar">
+        <span id="liveRoundBadge" style="color:var(--gold);">Раунд #1</span>
+        <span class="live-pill">● LIVE</span>
+        <span id="livePhaseText" style="color:var(--cyan);">В полёте</span>
+      </div>
+      <div class="crash-stage" id="crashStage">
+        <div id="crashMult" class="crash-mult-big">1.00x</div>
+        <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Лайв идёт — можно войти текущей ставкой</div>
+        <div id="crashRocket" class="crash-rocket">🚀</div>
+      </div>
+      <div class="row">
+        <button type="button" id="crashJoinBtn" class="btn btn-cyan" style="flex:1;" onclick="joinLiveCrash()">Поставить в лайв</button>
+        <button type="button" id="crashTakeBtn" class="btn btn-pink" style="flex:1;" onclick="takeLiveCrash()" disabled>Забрать сейчас</button>
+      </div>
+      <div id="crashOut" class="info-box" style="display:none;"></div>
+    </div>
+
+    <!-- СЛОТЫ -->
+    <div id="gpanel-slots" class="gpanel" style="display:none;">
+      <div class="slots-machine">
+        <div class="slot-reel" id="slot_0">🎄</div>
+        <div class="slot-reel" id="slot_1">💎</div>
+        <div class="slot-reel" id="slot_2">7️⃣</div>
+      </div>
+      <button type="button" class="btn btn-pink" style="width:100%;" onclick="playSlots()">Крутить барабаны</button>
+      <div id="slotsOut" class="info-box" style="display:none;"></div>
+    </div>
+
+    <!-- ПЛИНКО -->
+    <div id="gpanel-plinko" class="gpanel" style="display:none;">
+      <div class="plinko-stage" id="plinkoStage">
+        <div class="plinko-ball" id="plinkoBall"></div>
+        <div class="plinko-buckets">
+          <div class="plinko-bucket" id="pb_0">0.4x</div>
+          <div class="plinko-bucket" id="pb_1">1.2x</div>
+          <div class="plinko-bucket" id="pb_2">2.5x</div>
+          <div class="plinko-bucket" id="pb_3">5.0x</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-cyan" style="width:100%;" onclick="playPlinko()">Бросить снежный шар</button>
+      <div id="plinkoOut" class="info-box" style="display:none;"></div>
+    </div>
+
+    <!-- МИНЫ -->
+    <div id="gpanel-mines" class="gpanel" style="display:none;">
+      <div class="field-label">Количество мин (1–20)</div>
+      <input id="minesCount" class="input-neon" type="number" min="1" max="20" value="3">
+      <div class="row">
+        <button type="button" class="btn btn-purple" style="flex:1;" onclick="startMines()">Новая игра</button>
+        <button type="button" class="btn btn-cyan" style="flex:1;" onclick="cashoutMines()">Забрать</button>
+      </div>
+      <div class="mines-hud">
+        <span id="minesMultText">Множитель: 1.00x</span>
+        <span id="minesWinText" style="color:var(--cyan);">К выводу: 0.00 TON</span>
+      </div>
+      <div id="minesGrid" class="mines-grid"></div>
+      <div id="minesOut" class="info-box" style="display:none;"></div>
+    </div>
+  </div>
+</div>
+
 <!-- НИЖНЕЕ МЕНЮ -->
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" data-tab="cases" onclick="goTab('cases')"><span>🎁</span><span>Кейсы</span></button>
@@ -1128,8 +1312,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_winter_neon_v7";
-  var DB_NAME = "MellstroyGiftDB_v7";
+  var KEY = "mellstroy_gift_winter_hub_v8";
+  var DB_NAME = "MellstroyGiftDB_v8";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
@@ -1190,7 +1374,7 @@
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_WIN_V7:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_HUB_V8:") === 0) {
       raw = window.name.slice(11);
     }
     if (!raw) return clone(BASE);
@@ -1253,7 +1437,7 @@
         localStorage.setItem(KEY, json);
       }
       if (json.length < 1800000) {
-        window.name = "MLL_WIN_V7:" + json;
+        window.name = "MLL_HUB_V8:" + json;
       }
     } catch (e) {}
   }
@@ -1343,8 +1527,8 @@
     window.scrollTo(0, 0);
   };
 
-  window.scrollToPlayHub = function() {
-    var el = document.getElementById("playHubSection");
+  window.scrollToGames = function() {
+    var el = document.getElementById("gamesHubTitle");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -1359,7 +1543,9 @@
     for (var i = 0; i < state.cases.length; i++) {
       var c = state.cases[i];
       html += '<div class="neon-card">';
-      html += mediaHtml(c.photo, "🎄");
+      html += '<div class="corner-garland"><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span></div>';
+      html += '<div class="corner-tinsel">🎄</div>';
+      html += mediaHtml(c.photo, "🎁");
       html += '<div class="card-name">' + esc(c.name) + '</div>';
       html += '<div class="card-ton">' + Number(c.price).toFixed(2) + ' TON</div>';
       html += '<button type="button" class="btn btn-cyan" style="width:100%;" onclick="openCaseModal(\'' + c.id + '\')">Открыть кейс</button>';
@@ -1602,7 +1788,30 @@
     toast("Продано за +" + Number(it.price).toFixed(2) + " TON");
   };
 
-  // PLAY HUB ИГРЫ
+  // МОДАЛЬНОЕ ОКНО ИГР
+  var gameTitles = {
+    crash: "🚀 Ракетка LIVE",
+    slots: "🎰 Слоты 777",
+    plinko: "❄️ Новогодний Плинко",
+    mines: "💣 Мины 5×5"
+  };
+
+  window.openGameModal = function(gameKey) {
+    var panels = document.querySelectorAll(".gpanel");
+    for (var i = 0; i < panels.length; i++) panels[i].style.display = "none";
+    var target = document.getElementById("gpanel-" + gameKey);
+    if (target) target.style.display = "block";
+    document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
+    document.getElementById("gameModal").classList.add("open");
+    if (gameKey === "plinko") {
+      setTimeout(initPlinkoPegs, 30);
+    }
+  };
+
+  window.closeGameModal = function() {
+    document.getElementById("gameModal").classList.remove("open");
+  };
+
   window.setBet = function(val) {
     document.getElementById("betInput").value = val;
   };
@@ -1705,7 +1914,7 @@
     var rows = 5;
     for (var r = 0; r < rows; r++) {
       var cols = r + 3;
-      var y = 24 + r * 24;
+      var y = 26 + r * 26;
       for (var c = 0; c < cols; c++) {
         var frac = (c + 0.5) / cols;
         var xPct = 14 + frac * 72;
@@ -1717,7 +1926,6 @@
       }
     }
   }
-  initPlinkoPegs();
 
   var plinkoBusy = false;
   window.playPlinko = function() {
@@ -1743,7 +1951,7 @@
     var w = stage.clientWidth || 300;
     var startX = w * 0.5;
     var targetX = w * (0.125 + bucketIdx * 0.25);
-    var endY = (stage.clientHeight || 190) - 44;
+    var endY = (stage.clientHeight || 205) - 44;
 
     ball.style.display = "block";
     ball.style.left = startX + "px";
@@ -1779,7 +1987,7 @@
     requestAnimationFrame(step);
   };
 
-  // 3. СЛОТЫ (ПОСЛЕДОВАТЕЛЬНАЯ ОСТАНОВКА БАРАБАНОВ)
+  // 3. СЛОТЫ
   var slotsSpinning = false;
   window.playSlots = function() {
     if (slotsSpinning) return;
@@ -1833,9 +2041,9 @@
     }, 65);
   };
 
-  // 4. РАКЕТКА В ЛАЙВ-РЕЖИМЕ (ОБЩИЙ НЕПРЕРЫВНЫЙ ЦИКЛ РАУНДОВ)
+  // 4. РАКЕТКА В ЛАЙВ-РЕЖИМЕ
   var liveRoundNum = 1;
-  var livePhase = "flying"; // "flying" | "crashed"
+  var livePhase = "flying";
   var liveMult = 1.0;
   var liveCrashPoint = 2.4;
   var liveUserBet = 0;
@@ -2119,6 +2327,17 @@
     }
   }
 
+  window.previewItemPhotoEdit = function(cIdx, k) {
+    var inf = document.getElementById("ed_if_" + cIdx + "_" + k);
+    var thumb = document.getElementById("ed_ithumb_" + cIdx + "_" + k);
+    if (!inf || !thumb) return;
+    readPhoto(inf, function(photo) {
+      if (photo) {
+        thumb.innerHTML = '<img src="' + photo + '" alt="">';
+      }
+    });
+  };
+
   window.onEditCaseSelectChange = function() {
     var sel = document.getElementById("editCaseSelect");
     renderSelectedCaseEditor(sel.value);
@@ -2150,14 +2369,20 @@
     mHtml += '<div class="field-label" style="color:var(--cyan); font-weight:800; margin-top:4px;">Состав кейса (' + items.length + '):</div>';
     for (var k = 0; k < items.length; k++) {
       var it = items[k];
+      var thumbInner = (it.photo && it.photo.indexOf("data:image") === 0)
+        ? '<img src="' + it.photo + '" alt="">'
+        : '🎁';
       mHtml += '<div class="admin-item-row">';
-      mHtml += '<input id="ed_in_' + cIdx + '_' + k + '" class="input-neon" type="text" placeholder="Название подарка" value="' + escAttr(it.name) + '">';
+      mHtml += '<div class="admin-item-head">';
+      mHtml += '<div id="ed_ithumb_' + cIdx + '_' + k + '" class="admin-item-thumb">' + thumbInner + '</div>';
+      mHtml += '<input id="ed_in_' + cIdx + '_' + k + '" class="input-neon" style="flex:1; margin-bottom:0;" type="text" placeholder="Название подарка" value="' + escAttr(it.name) + '">';
+      mHtml += '</div>';
       mHtml += '<div class="row">';
       mHtml += '<input id="ed_ip_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" placeholder="Цена TON" value="' + round2(it.price) + '">';
       mHtml += '<input id="ed_ic_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" min="0" max="100" placeholder="Шанс %" value="' + (Number(it.chance) || 0) + '">';
       mHtml += '</div>';
       mHtml += '<div class="field-label">Новое фото подарка</div>';
-      mHtml += '<input id="ed_if_' + cIdx + '_' + k + '" class="input-neon" type="file" accept="image/*">';
+      mHtml += '<input id="ed_if_' + cIdx + '_' + k + '" class="input-neon" type="file" accept="image/*" onchange="previewItemPhotoEdit(' + cIdx + ',' + k + ')">';
       mHtml += '<button type="button" class="btn btn-danger" style="padding:7px 11px; font-size:11px;" onclick="removeItemFromCase(' + cIdx + ',' + k + ')">Удалить подарок</button>';
       mHtml += '</div>';
     }
@@ -2275,7 +2500,6 @@
     renderInventory();
     renderAdmin();
     renderProfile();
-    initPlinkoPegs();
     if (state.wallet) {
       document.getElementById("walletInput").value = state.wallet;
     }
