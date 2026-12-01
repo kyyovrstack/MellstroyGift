@@ -3,9 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MellstroyGift — TON Casino</title>
+<title>MellstroyGift — Neon TON Casino</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+  :root {
+    --bg: #09090f;
+    --panel: #12121f;
+    --panel-2: #181829;
+    --pink: #ff007f;
+    --cyan: #00f0ff;
+    --purple: #8a2be2;
+    --text: #ffffff;
+    --muted: #9b9bb8;
+    --border: rgba(255, 255, 255, 0.09);
+  }
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -13,59 +24,167 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: #08080e;
-    color: #ffffff;
+    background: var(--bg);
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
   }
-  .app {
-    padding: 14px 14px 92px 14px;
-    max-width: 520px;
-    margin: 0 auto;
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(255, 0, 127, 0.16), transparent 42%),
+      radial-gradient(circle at 88% 18%, rgba(0, 240, 255, 0.14), transparent 42%),
+      radial-gradient(circle at 50% 85%, rgba(138, 43, 226, 0.16), transparent 50%);
+    z-index: 0;
   }
-  .topbar {
+  .live-bar {
+    position: relative;
+    z-index: 2;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    background: #121220;
-    border: 1px solid rgba(0, 240, 255, 0.28);
-    border-radius: 16px;
-    padding: 12px 14px;
-    margin-bottom: 14px;
-  }
-  .brand {
-    font-weight: 800;
-    font-size: 17px;
-    color: #ff2a9d;
-    text-shadow: 0 0 12px rgba(255, 42, 157, 0.45);
-  }
-  .balance-box {
-    background: rgba(0, 240, 255, 0.1);
-    border: 1px solid #00f0ff;
-    border-radius: 12px;
+    gap: 8px;
     padding: 7px 12px;
-    font-weight: 700;
-    font-size: 14px;
-    color: #00f0ff;
+    background: rgba(18, 18, 31, 0.92);
+    border-bottom: 1px solid rgba(255, 0, 127, 0.28);
+    font-size: 11px;
+    overflow-x: auto;
     white-space: nowrap;
   }
-  .banner {
-    background: linear-gradient(135deg, rgba(255, 42, 157, 0.2), rgba(123, 44, 255, 0.22));
-    border: 1px solid rgba(255, 42, 157, 0.45);
+  .live-badge {
+    background: linear-gradient(90deg, var(--pink), var(--purple));
+    color: #fff;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+  .live-chip {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 999px;
+    padding: 3px 9px;
+    color: #e2e2f5;
+    flex-shrink: 0;
+  }
+  .live-chip b {
+    color: var(--cyan);
+  }
+  .app {
+    position: relative;
+    z-index: 2;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 12px 14px 92px 14px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: linear-gradient(145deg, rgba(24, 24, 41, 0.95), rgba(14, 14, 25, 0.95));
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.08);
     border-radius: 18px;
+    padding: 11px 13px;
+    margin-bottom: 14px;
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-gem {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 16px rgba(255, 0, 127, 0.45);
+  }
+  .brand-title {
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.2px;
+    line-height: 1.1;
+  }
+  .brand-sub {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .bal-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(0, 240, 255, 0.09);
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.16);
+    border-radius: 14px;
+    padding: 7px 11px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--cyan);
+    cursor: pointer;
+  }
+  .bal-plus {
+    width: 20px;
+    height: 20px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, var(--cyan), #0088ff);
+    color: #06080d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+  }
+  .hero {
+    background: linear-gradient(135deg, rgba(255, 0, 127, 0.18), rgba(138, 43, 226, 0.2) 55%, rgba(0, 240, 255, 0.12));
+    border: 1px solid rgba(255, 0, 127, 0.42);
+    box-shadow: 0 8px 28px rgba(255, 0, 127, 0.12);
+    border-radius: 20px;
     padding: 16px;
     margin-bottom: 16px;
   }
-  .banner h2 {
-    margin: 0 0 6px 0;
-    font-size: 20px;
+  .hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #ffd6eb;
+    background: rgba(255, 0, 127, 0.25);
+    border: 1px solid rgba(255, 0, 127, 0.45);
+    padding: 4px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
   }
-  .banner p {
-    margin: 0 0 12px 0;
+  .hero h1 {
+    margin: 0 0 6px 0;
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, var(--pink), var(--cyan));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    margin: 0 0 13px 0;
     font-size: 13px;
-    color: #c8c8dc;
+    color: #d2d2e8;
+    line-height: 1.4;
   }
   .row {
     display: flex;
@@ -77,66 +196,93 @@
   }
   .btn {
     border: none;
-    border-radius: 12px;
+    border-radius: 13px;
     padding: 11px 14px;
-    font-weight: 700;
-    font-size: 14px;
-    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
     color: #fff;
-    background: #ff2a9d;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.15s ease;
   }
   .btn:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
+  }
+  .btn-pink {
+    background: linear-gradient(135deg, var(--pink), #b8005c);
+    box-shadow: 0 0 16px rgba(255, 0, 127, 0.35);
   }
   .btn-cyan {
-    background: #00b8d4;
-    color: #05080c;
+    background: linear-gradient(135deg, var(--cyan), #0095ff);
+    color: #060910;
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.3);
   }
   .btn-purple {
-    background: #7b2cff;
+    background: linear-gradient(135deg, var(--purple), #5918b8);
+    box-shadow: 0 0 16px rgba(138, 43, 226, 0.35);
   }
-  .btn-ghost {
-    background: #1c1c30;
-    border: 1px solid #2e2e4a;
+  .btn-dark {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: #e6e6f7;
   }
-  .section-title {
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 14px 0 10px 0;
+  }
+  .sec-title {
     font-size: 16px;
     font-weight: 800;
-    margin: 14px 0 10px 0;
+  }
+  .sec-hint {
+    font-size: 11px;
+    color: var(--muted);
   }
   .grid-2 {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
   }
-  .card {
-    background: #121220;
-    border: 1px solid #25253d;
-    border-radius: 16px;
+  .neon-card {
+    background: linear-gradient(160deg, rgba(24, 24, 42, 0.95), rgba(14, 14, 24, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
     padding: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   }
-  .card img, .thumb {
+  .neon-card:hover {
+    border-color: rgba(0, 240, 255, 0.38);
+  }
+  .media-box {
     width: 100%;
-    height: 105px;
-    object-fit: cover;
-    border-radius: 12px;
-    background: #1b1b2e;
+    height: 112px;
+    border-radius: 13px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 30%, rgba(138, 43, 226, 0.28), rgba(12, 12, 22, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.07);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 36px;
-    margin-bottom: 8px;
+    font-size: 40px;
+    margin-bottom: 9px;
   }
-  .card-title {
-    font-weight: 700;
-    font-size: 14px;
-    margin-bottom: 4px;
+  .media-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
-  .card-price {
-    color: #00f0ff;
+  .card-name {
     font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 3px;
+  }
+  .card-ton {
+    color: var(--cyan);
+    font-weight: 900;
     font-size: 13px;
-    margin-bottom: 8px;
+    margin-bottom: 9px;
   }
   .screen {
     display: none;
@@ -144,25 +290,43 @@
   .screen.active {
     display: block;
   }
-  .field {
+  .input-neon {
     width: 100%;
     background: #0b0b14;
-    border: 1px solid #2d2d48;
-    border-radius: 11px;
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 12px;
     padding: 10px 12px;
     color: #fff;
     font-size: 14px;
     margin-bottom: 10px;
   }
-  .status-box {
-    background: #101926;
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    border-radius: 12px;
+  .input-neon:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+  }
+  .info-box {
+    background: rgba(0, 240, 255, 0.07);
+    border: 1px solid rgba(0, 240, 255, 0.32);
+    border-radius: 13px;
     padding: 10px 12px;
-    font-size: 13px;
-    color: #a8f5ff;
+    font-size: 12px;
+    color: #bdf8ff;
     margin-top: 10px;
+    line-height: 1.45;
     word-break: break-word;
+  }
+  .roulette-banner {
+    background: linear-gradient(90deg, rgba(255, 0, 127, 0.22), rgba(0, 240, 255, 0.2));
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 15px;
+    margin-bottom: 14px;
+    display: none;
   }
   .mines-grid {
     display: grid;
@@ -170,80 +334,85 @@
     gap: 8px;
     margin: 12px 0;
   }
-  .mine-cell {
+  .mine-btn {
     aspect-ratio: 1 / 1;
-    border-radius: 10px;
-    border: 1px solid #2e2e4a;
-    background: #18182b;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #171729;
     color: #fff;
     font-size: 18px;
-    font-weight: 800;
+    font-weight: 900;
     cursor: pointer;
   }
-  .mine-cell.safe {
-    background: rgba(0, 240, 255, 0.2);
-    border-color: #00f0ff;
+  .mine-btn.safe {
+    background: rgba(0, 240, 255, 0.18);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
   }
-  .mine-cell.boom {
-    background: rgba(255, 42, 157, 0.3);
-    border-color: #ff2a9d;
+  .mine-btn.boom {
+    background: rgba(255, 0, 127, 0.26);
+    border-color: var(--pink);
+    box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
+  }
+  .admin-box {
+    background: #0d0d18;
+    border: 1px solid rgba(138, 43, 226, 0.35);
+    border-radius: 15px;
+    padding: 12px;
+    margin-bottom: 12px;
   }
   .toast {
     position: fixed;
-    top: 12px;
+    top: 14px;
     left: 50%;
     transform: translateX(-50%);
-    background: #1b1b30;
-    border: 1px solid #00f0ff;
+    background: linear-gradient(135deg, #1b1b32, #121224);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
     color: #fff;
     padding: 10px 16px;
-    border-radius: 12px;
+    border-radius: 14px;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
     z-index: 100000;
     display: none;
     max-width: 90vw;
     text-align: center;
   }
-  .bottom-bar {
+  .bottom-nav {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 68px;
-    background: #0d0d18;
-    border-top: 1px solid rgba(255, 42, 157, 0.35);
+    height: 70px;
+    background: rgba(11, 11, 20, 0.96);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 0, 127, 0.32);
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     z-index: 99999;
   }
-  .nav-item {
+  .nav-btn {
     background: transparent;
     border: none;
-    color: #8f8fa8;
+    color: var(--muted);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 3px;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
     cursor: pointer;
     padding: 4px 2px;
   }
-  .nav-item span:first-child {
-    font-size: 17px;
+  .nav-btn span:first-child {
+    font-size: 18px;
   }
-  .nav-item.active {
-    color: #00f0ff;
-    background: rgba(0, 240, 255, 0.08);
-  }
-  .admin-item {
-    border: 1px solid #26263d;
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 10px;
-    background: #0e0e1a;
+  .nav-btn.active {
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+    background: linear-gradient(to top, rgba(0, 240, 255, 0.1), transparent);
   }
 </style>
 </head>
@@ -251,219 +420,226 @@
 
 <div id="toast" class="toast"></div>
 
-<div class="app">
-  <div class="topbar">
-    <div class="brand">MellstroyGift</div>
-    <div id="balanceView" class="balance-box">15.00 TON</div>
-  </div>
+<div class="live-bar">
+  <span class="live-badge">● LIVE TON</span>
+  <span class="live-chip">Игрок #8412 выбил <b>Mellstroy Crown</b></span>
+  <span class="live-chip">Депозит <b>+12.50 TON</b></span>
+  <span class="live-chip">Плинко <b>5.0x TON</b></span>
+</div>
 
-  <!-- 1. КЕЙСЫ -->
+<div class="app">
+  <header class="header">
+    <div class="brand-wrap">
+      <div class="logo-gem">💎</div>
+      <div>
+        <div class="brand-title">MellstroyGift</div>
+        <div class="brand-sub">NEON TON CASINO MINI APP</div>
+      </div>
+    </div>
+    <button type="button" class="bal-pill" onclick="goTab('deposit')">
+      <span id="balanceText">15.00 TON</span>
+      <span class="bal-plus">+</span>
+    </button>
+  </header>
+
+  <!-- КЕЙСЫ -->
   <section id="screen-cases" class="screen active">
-    <div class="banner">
-      <h2>Кейсы за TON</h2>
-      <p>Выбивай подарки, забирай в инвентарь или продавай за TON. Шансы скрыты от игроков.</p>
+    <div class="hero">
+      <div class="hero-tag">⚡ МОМЕНТАЛЬНЫЙ ДЕПОЗИТ И ВЫВОД В TON</div>
+      <h1>Открывай кейсы <span>MellstroyGift</span></h1>
+      <p>Выбивай подарки, забирай в инвентарь или продавай за TON и играй в Плинко, Слоты, Ракетку и Мины.</p>
       <div class="row">
-        <button class="btn btn-cyan" onclick="goTab('deposit')">Пополнить TON</button>
-        <button class="btn btn-purple" onclick="goTab('games')">Мини-игры</button>
+        <button type="button" class="btn btn-cyan" onclick="goTab('deposit')">💎 Пополнить TON</button>
+        <button type="button" class="btn btn-pink" onclick="goTab('games')">🎮 Мини-игры</button>
       </div>
     </div>
 
-    <div id="caseRouletteBox" class="card" style="display:none; margin-bottom:14px;">
-      <div id="rouletteText" style="font-size:16px; font-weight:800; text-align:center; padding:12px 0;">Крутим кейс...</div>
-    </div>
+    <div id="rouletteBanner" class="roulette-banner"></div>
 
-    <div class="section-title">Доступные кейсы</div>
-    <div id="casesList" class="grid-2"></div>
+    <div class="sec-head">
+      <div class="sec-title">📦 Кейсы за TON</div>
+      <div class="sec-hint">Нажми на кейс</div>
+    </div>
+    <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- 2. ИГРЫ -->
+  <!-- ИГРЫ -->
   <section id="screen-games" class="screen">
-    <div class="section-title">Мини-игры на TON</div>
-    <div class="row" style="margin-bottom:14px;">
-      <button class="btn btn-ghost" onclick="selectGame('plinko')">Плинко</button>
-      <button class="btn btn-ghost" onclick="selectGame('slots')">Слоты</button>
-      <button class="btn btn-ghost" onclick="selectGame('crash')">Ракетка</button>
-      <button class="btn btn-ghost" onclick="selectGame('mines')">Мины</button>
+    <div class="sec-head">
+      <div class="sec-title">🎮 Мини-игры на TON</div>
+      <div class="sec-hint">Выбери режим</div>
     </div>
 
-    <div class="card" style="margin-bottom:14px;">
-      <label style="font-size:12px; color:#aaa;">Ставка (TON)</label>
-      <input id="betInput" class="field" type="number" step="0.1" min="0.1" value="1">
+    <div class="row" style="margin-bottom:12px;">
+      <button type="button" class="btn btn-dark" onclick="selectGame('plinko')">Плинко</button>
+      <button type="button" class="btn btn-dark" onclick="selectGame('slots')">Слоты</button>
+      <button type="button" class="btn btn-dark" onclick="selectGame('crash')">Ракетка</button>
+      <button type="button" class="btn btn-dark" onclick="selectGame('mines')">Мины</button>
     </div>
 
-    <!-- ПЛИНКО -->
-    <div id="game-plinko" class="card game-panel">
-      <div class="card-title">Плинко</div>
-      <p style="font-size:13px; color:#b8b8d0;">Множители: 0.4x / 1.2x / 2.5x / 5x</p>
-      <button class="btn btn-cyan" onclick="playPlinko()">Бросить шар</button>
-      <div id="plinkoResult" class="status-box" style="display:none;"></div>
+    <div class="neon-card" style="margin-bottom:12px;">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Ставка (TON)</div>
+      <input id="betInput" class="input-neon" type="number" step="0.1" min="0.1" value="1">
     </div>
 
-    <!-- СЛОТЫ -->
-    <div id="game-slots" class="card game-panel" style="display:none;">
-      <div class="card-title">Слоты 777</div>
-      <div id="slotsReels" style="font-size:32px; text-align:center; padding:14px; background:#090912; border-radius:12px; margin-bottom:10px;">💎 | 🍒 | 🍋</div>
-      <button class="btn" onclick="playSlots()">Крутить слоты</button>
-      <div id="slotsResult" class="status-box" style="display:none;"></div>
+    <div id="game-plinko" class="neon-card game-box">
+      <div class="card-name">Плинко</div>
+      <p style="font-size:12px; color:var(--muted); margin:4px 0 10px 0;">Множители: 0.4x / 1.2x / 2.5x / 5.0x TON</p>
+      <button type="button" class="btn btn-cyan" onclick="playPlinko()">Бросить шар</button>
+      <div id="plinkoOut" class="info-box" style="display:none;"></div>
     </div>
 
-    <!-- РАКЕТКА -->
-    <div id="game-crash" class="card game-panel" style="display:none;">
-      <div class="card-title">Ракетка (Crash)</div>
-      <div id="crashMult" style="font-size:28px; font-weight:800; color:#00f0ff; margin:10px 0;">1.00x</div>
+    <div id="game-slots" class="neon-card game-box" style="display:none;">
+      <div class="card-name">Слоты 777</div>
+      <div id="slotsReels" style="font-size:32px; text-align:center; padding:14px; background:#090913; border:1px solid rgba(255,0,127,0.3); border-radius:14px; margin:10px 0;">💎 | 🍒 | 7️⃣</div>
+      <button type="button" class="btn btn-pink" onclick="playSlots()">Крутить слоты</button>
+      <div id="slotsOut" class="info-box" style="display:none;"></div>
+    </div>
+
+    <div id="game-crash" class="neon-card game-box" style="display:none;">
+      <div class="card-name">Ракетка (Crash)</div>
+      <div id="crashMult" style="font-size:30px; font-weight:900; color:var(--cyan); margin:10px 0;">1.00x</div>
       <div class="row">
-        <button id="crashStartBtn" class="btn btn-cyan" onclick="startCrash()">Запустить</button>
-        <button id="crashCashBtn" class="btn" onclick="cashoutCrash()" disabled>Забрать выигрыш</button>
+        <button type="button" id="crashStart" class="btn btn-cyan" onclick="startCrash()">Запустить</button>
+        <button type="button" id="crashCash" class="btn btn-pink" onclick="cashoutCrash()" disabled>Забрать выигрыш</button>
       </div>
-      <div id="crashResult" class="status-box" style="display:none;"></div>
+      <div id="crashOut" class="info-box" style="display:none;"></div>
     </div>
 
-    <!-- МИНЫ -->
-    <div id="game-mines" class="card game-panel" style="display:none;">
-      <div class="card-title">Мины (5x5)</div>
-      <label style="font-size:12px; color:#aaa;">Количество мин (1–20)</label>
-      <input id="minesCount" class="field" type="number" min="1" max="20" value="3">
+    <div id="game-mines" class="neon-card game-box" style="display:none;">
+      <div class="card-name">Мины (5×5)</div>
+      <div style="font-size:12px; color:var(--muted); margin:6px 0 4px 0;">Количество мин (1–20)</div>
+      <input id="minesCount" class="input-neon" type="number" min="1" max="20" value="3">
       <div class="row">
-        <button class="btn btn-purple" onclick="startMines()">Новая игра</button>
-        <button class="btn btn-cyan" onclick="cashoutMines()">Забрать</button>
+        <button type="button" class="btn btn-purple" onclick="startMines()">Новая игра</button>
+        <button type="button" class="btn btn-cyan" onclick="cashoutMines()">Забрать</button>
       </div>
       <div id="minesGrid" class="mines-grid"></div>
-      <div id="minesResult" class="status-box" style="display:none;"></div>
+      <div id="minesOut" class="info-box" style="display:none;"></div>
     </div>
   </section>
 
-  <!-- 3. ДЕПОЗИТ -->
+  <!-- ДЕПОЗИТ -->
   <section id="screen-deposit" class="screen">
-    <div class="card">
-      <div class="card-title">Пополнение баланса в TON</div>
-      <p style="font-size:13px; color:#c0c0d8;">
+    <div class="neon-card">
+      <div class="card-name">💎 Депозит через TON Connect</div>
+      <p style="font-size:12px; color:var(--muted); margin:6px 0 10px 0;">
         Кошелёк получателя:<br>
-        <strong style="color:#00f0ff;">UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4</strong>
+        <strong style="color:var(--cyan);">UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4</strong>
       </p>
 
-      <label style="font-size:12px; color:#aaa;">Подключение TON кошелька (TON Connect)</label>
-      <input id="walletAddressInput" class="field" type="text" placeholder="Вставь свой TON-адрес (EQ... или UQ...) или нажми подключить">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Ваш TON-кошелёк</div>
+      <input id="walletInput" class="input-neon" type="text" placeholder="UQ... или EQ... (или нажми Подключить)">
       <div class="row" style="margin-bottom:12px;">
-        <button class="btn btn-purple" onclick="connectTonWallet()">Подключить кошелёк</button>
-        <button class="btn btn-ghost" onclick="copyReceiver()">Копировать адрес</button>
+        <button type="button" class="btn btn-purple" onclick="connectWallet()">Подключить кошелёк</button>
+        <button type="button" class="btn btn-dark" onclick="copyWallet()">Копировать адрес</button>
       </div>
 
-      <label style="font-size:12px; color:#aaa;">Сумма пополнения (TON)</label>
-      <input id="depositAmount" class="field" type="number" step="0.1" min="0.1" value="5">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:5px;">Сумма пополнения (TON)</div>
+      <input id="depositInput" class="input-neon" type="number" step="0.1" min="0.1" value="5">
 
       <div class="row">
-        <button class="btn btn-cyan" onclick="sendTonPayment()">Оплатить в кошельке</button>
-        <button class="btn" onclick="checkTonTransactions()">Проверить поступление</button>
+        <button type="button" class="btn btn-cyan" onclick="payTon()">Оплатить в кошельке</button>
+        <button type="button" class="btn btn-pink" onclick="verifyTon()">Проверить поступление</button>
       </div>
 
-      <div id="depositStatus" class="status-box">
-        Статус: ожидание оплаты. При нажатии «Оплатить в кошельке» откроется перевод на UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4.
+      <div id="depositOut" class="info-box">
+        Статус: ожидание перевода на UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4. После отправки в кошельке нажми «Проверить поступление».
       </div>
     </div>
   </section>
 
-  <!-- 4. ПОДАРКИ (ИНВЕНТАРЬ + МАГАЗИН ПОДАРКОВ) -->
+  <!-- ПОДАРКИ -->
   <section id="screen-gifts" class="screen">
-    <div class="section-title">Мой инвентарь</div>
-    <div id="inventoryList" class="grid-2"></div>
+    <div class="sec-head">
+      <div class="sec-title">🎁 Мой инвентарь</div>
+      <div class="sec-hint">Можно продать за TON</div>
+    </div>
+    <div id="inventoryGrid" class="grid-2"></div>
 
-    <div class="section-title">Каталог подарков</div>
-    <div id="giftsCatalog" class="grid-2"></div>
+    <div class="sec-head">
+      <div class="sec-title">✨ Подарки магазина</div>
+      <div class="sec-hint">За TON</div>
+    </div>
+    <div id="giftsGrid" class="grid-2"></div>
   </section>
 
-  <!-- 5. ПРОФИЛЬ -->
+  <!-- ПРОФИЛЬ -->
   <section id="screen-profile" class="screen">
-    <div class="card">
-      <div class="card-title">Профиль игрока</div>
-      <p id="profileInfo" style="font-size:13px; color:#c8c8dc;"></p>
-      <div class="row">
-        <button class="btn btn-ghost" onclick="resetDemoData()">Сбросить данные</button>
-      </div>
+    <div class="neon-card">
+      <div class="card-name">👤 Профиль игрока</div>
+      <div id="profileDetails" class="info-box" style="margin-top:10px; margin-bottom:12px;"></div>
+      <button type="button" class="btn btn-dark" onclick="resetState()">Сбросить данные</button>
     </div>
   </section>
 
-  <!-- 6. АДМИНКА -->
+  <!-- АДМИНКА -->
   <section id="screen-admin" class="screen">
-    <div class="card" style="margin-bottom:12px;">
-      <div class="card-title">Админ-панель (Admin ID: 5200591975)</div>
-      <div id="adminAccessInfo" style="font-size:13px; color:#00f0ff; margin-bottom:10px;"></div>
-      <button id="adminToggleBtn" class="btn btn-purple" onclick="toggleAdminMode()">Включить / выключить доступ админа для теста</button>
+    <div class="neon-card" style="margin-bottom:12px;">
+      <div class="card-name">👑 Админ-панель (ID: 5200591975)</div>
+      <div id="adminStatus" style="font-size:12px; color:var(--cyan); margin:6px 0 10px 0;"></div>
+      <button type="button" class="btn btn-purple" onclick="toggleAdmin()">Переключить режим админа / игрока</button>
     </div>
 
-    <div id="adminPanelContent">
-      <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">Добавить подарок</div>
-        <input id="newGiftName" class="field" type="text" placeholder="Название подарка (например, Мишка Mellstroy)">
-        <input id="newGiftPrice" class="field" type="number" step="0.1" min="0.1" placeholder="Цена в TON (например, 3.5)">
-        <label style="font-size:12px; color:#aaa;">Фото подарка (сохраняется в памяти)</label>
-        <input id="newGiftPhoto" class="field" type="file" accept="image/*">
-        <button class="btn btn-cyan" onclick="addGift()">Сохранить подарок</button>
+    <div id="adminBody">
+      <div class="neon-card" style="margin-bottom:12px;">
+        <div class="card-name">+ Добавить подарок</div>
+        <input id="addGiftName" class="input-neon" type="text" placeholder="Название подарка">
+        <input id="addGiftPrice" class="input-neon" type="number" step="0.1" min="0.1" placeholder="Цена в TON">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Фото подарка (сохраняется в памяти)</div>
+        <input id="addGiftFile" class="input-neon" type="file" accept="image/*">
+        <button type="button" class="btn btn-cyan" onclick="createGift()">Сохранить подарок</button>
       </div>
 
-      <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">Редактировать подарки (название, цена, фото)</div>
-        <div id="adminGiftsList"></div>
+      <div class="neon-card" style="margin-bottom:12px;">
+        <div class="card-name">Редактировать подарки (название, цена, фото)</div>
+        <div id="adminGiftsBox" style="margin-top:10px;"></div>
       </div>
 
-      <div class="card" style="margin-bottom:12px;">
-        <div class="card-title">Добавить кейс</div>
-        <input id="newCaseName" class="field" type="text" placeholder="Название кейса">
-        <input id="newCasePrice" class="field" type="number" step="0.1" min="0.1" placeholder="Цена кейса в TON">
-        <label style="font-size:12px; color:#aaa;">Фото кейса (сохраняется в памяти)</label>
-        <input id="newCasePhoto" class="field" type="file" accept="image/*">
-        <button class="btn" onclick="addCase()">Создать кейс</button>
+      <div class="neon-card" style="margin-bottom:12px;">
+        <div class="card-name">+ Добавить кейс</div>
+        <input id="addCaseName" class="input-neon" type="text" placeholder="Название кейса">
+        <input id="addCasePrice" class="input-neon" type="number" step="0.1" min="0.1" placeholder="Цена кейса в TON">
+        <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">Фото кейса (сохраняется в памяти)</div>
+        <input id="addCaseFile" class="input-neon" type="file" accept="image/*">
+        <button type="button" class="btn btn-pink" onclick="createCase()">Создать кейс</button>
       </div>
 
-      <div class="card">
-        <div class="card-title">Редактировать кейсы и шансы выпадения (%)</div>
-        <p style="font-size:12px; color:#b8b8d0;">Обычные игроки шансы не видят. Здесь ты задаёшь название, цену, фото и % каждого подарка в кейсе.</p>
-        <div id="adminCasesList"></div>
+      <div class="neon-card">
+        <div class="card-name">Редактировать кейсы и шансы выпадения (%)</div>
+        <div style="font-size:12px; color:var(--muted); margin:4px 0 10px 0;">Игроки шансы не видят. Здесь настраиваются проценты каждого подарка.</div>
+        <div id="adminCasesBox"></div>
       </div>
     </div>
   </section>
 </div>
 
-<!-- НИЖНЯЯ НАВИГАЦИЯ -->
-<nav class="bottom-bar" id="bottomNav">
-  <button type="button" class="nav-item active" data-tab="cases" onclick="goTab('cases')">
-    <span>📦</span><span>Кейсы</span>
-  </button>
-  <button type="button" class="nav-item" data-tab="games" onclick="goTab('games')">
-    <span>🎮</span><span>Игры</span>
-  </button>
-  <button type="button" class="nav-item" data-tab="deposit" onclick="goTab('deposit')">
-    <span>💎</span><span>Депозит</span>
-  </button>
-  <button type="button" class="nav-item" data-tab="gifts" onclick="goTab('gifts')">
-    <span>🎁</span><span>Подарки</span>
-  </button>
-  <button type="button" class="nav-item" data-tab="profile" onclick="goTab('profile')">
-    <span>👤</span><span>Профиль</span>
-  </button>
-  <button type="button" class="nav-item" data-tab="admin" onclick="goTab('admin')">
-    <span>👑</span><span>Админка</span>
-  </button>
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="cases" onclick="goTab('cases')"><span>📦</span><span>Кейсы</span></button>
+  <button type="button" class="nav-btn" data-tab="games" onclick="goTab('games')"><span>🎮</span><span>Игры</span></button>
+  <button type="button" class="nav-btn" data-tab="deposit" onclick="goTab('deposit')"><span>💎</span><span>Депозит</span></button>
+  <button type="button" class="nav-btn" data-tab="gifts" onclick="goTab('gifts')"><span>🎁</span><span>Подарки</span></button>
+  <button type="button" class="nav-btn" data-tab="profile" onclick="goTab('profile')"><span>👤</span><span>Профиль</span></button>
+  <button type="button" class="nav-btn" data-tab="admin" onclick="goTab('admin')"><span>👑</span><span>Админка</span></button>
 </nav>
 
 <script>
 (function() {
-  var STORAGE_KEY = "mellstroy_gift_ton_v1";
-  var RECEIVER_WALLET = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
-  var ADMIN_TG_ID = 5200591975;
+  var KEY = "mellstroy_gift_neon_ton_v1";
+  var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
+  var ADMIN_ID = 5200591975;
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
   }
+  var tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+  var uid = tgUser && tgUser.id ? Number(tgUser.id) : ADMIN_ID;
 
-  var tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-  var currentUserId = tgUser && tgUser.id ? Number(tgUser.id) : ADMIN_TG_ID;
-
-  var DEFAULT_STATE = {
+  var BASE = {
     balance: 15.0,
     wallet: "",
     creditedHashes: [],
-    lastCheckedLt: 0,
     adminOverride: true,
     inventory: [],
     gifts: [
@@ -479,8 +655,8 @@
         price: 2.0,
         photo: "",
         items: [
-          { giftId: "g1", chance: 60 },
-          { giftId: "g2", chance: 30 },
+          { giftId: "g1", chance: 65 },
+          { giftId: "g2", chance: 25 },
           { giftId: "g3", chance: 10 }
         ]
       },
@@ -490,695 +666,590 @@
         price: 8.0,
         photo: "",
         items: [
-          { giftId: "g2", chance: 45 },
+          { giftId: "g2", chance: 50 },
           { giftId: "g3", chance: 35 },
-          { giftId: "g4", chance: 20 }
+          { giftId: "g4", chance: 15 }
         ]
       }
     ]
   };
 
-  var memFallback = null;
+  var mem = null;
 
-  function loadState() {
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function load() {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return clone(DEFAULT_STATE);
-      var parsed = JSON.parse(raw);
-      return Object.assign(clone(DEFAULT_STATE), parsed);
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return clone(BASE);
+      return Object.assign(clone(BASE), JSON.parse(raw));
     } catch (e) {
-      return memFallback ? clone(memFallback) : clone(DEFAULT_STATE);
+      return mem ? clone(mem) : clone(BASE);
     }
   }
 
-  function saveState() {
-    memFallback = clone(state);
+  function save() {
+    mem = clone(state);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(KEY, JSON.stringify(state));
     } catch (e) {
-      showToast("Память переполнена — выбери фото меньшего размера");
+      toast("Мало памяти — выбери фото меньшего размера");
     }
   }
 
-  function clone(obj) {
-    return JSON.parse(JSON.stringify(obj));
+  var state = load();
+
+  function round2(n) {
+    return Math.round(Number(n) * 100) / 100;
   }
 
-  var state = loadState();
-
-  function showToast(msg) {
+  function toast(msg) {
     var el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(function() {
-      el.style.display = "none";
-    }, 2600);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() { el.style.display = "none"; }, 2500);
   }
 
-  function roundTon(val) {
-    return Math.round(Number(val) * 100) / 100;
-  }
-
-  function updateBalanceUI() {
-    state.balance = Math.max(0, roundTon(state.balance));
-    document.getElementById("balanceView").textContent = state.balance.toFixed(2) + " TON";
-    saveState();
-  }
-
-  window.goTab = function(tabName) {
-    var screens = document.querySelectorAll(".screen");
-    for (var i = 0; i < screens.length; i++) {
-      screens[i].classList.remove("active");
-    }
-    var targetScreen = document.getElementById("screen-" + tabName);
-    if (targetScreen) {
-      targetScreen.classList.add("active");
-    }
-
-    var navs = document.querySelectorAll(".nav-item");
-    for (var j = 0; j < navs.length; j++) {
-      if (navs[j].getAttribute("data-tab") === tabName) {
-        navs[j].classList.add("active");
-      } else {
-        navs[j].classList.remove("active");
-      }
-    }
-    renderAll();
-    window.scrollTo(0, 0);
-  };
-
-  function getGiftById(id) {
-    for (var i = 0; i < state.gifts.length; i++) {
-      if (state.gifts[i].id === id) return state.gifts[i];
-    }
-    return state.gifts[0] || { id: "g1", name: "Подарок", price: 1, photo: "" };
-  }
-
-  function renderMedia(photo, fallbackEmoji) {
-    if (photo && photo.indexOf("data:image") === 0) {
-      return '<img src="' + photo + '" alt="img">';
-    }
-    return '<div class="thumb">' + (fallbackEmoji || "🎁") + '</div>';
-  }
-
-  function readImageAsDataUrl(fileInput, callback) {
-    var file = fileInput && fileInput.files && fileInput.files[0];
-    if (!file) {
-      callback("");
-      return;
-    }
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-      var img = new Image();
-      img.onload = function() {
-        var maxW = 480;
-        var w = img.width;
-        var h = img.height;
-        if (w > maxW) {
-          h = Math.round((h * maxW) / w);
-          w = maxW;
-        }
-        var canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
-        callback(canvas.toDataURL("image/jpeg", 0.72));
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function renderCases() {
-    var box = document.getElementById("casesList");
-    var html = "";
-    for (var i = 0; i < state.cases.length; i++) {
-      var c = state.cases[i];
-      html += '<div class="card">';
-      html += renderMedia(c.photo, "📦");
-      html += '<div class="card-title">' + escapeHtml(c.name) + '</div>';
-      html += '<div class="card-price">' + Number(c.price).toFixed(2) + ' TON</div>';
-      html += '<button class="btn btn-cyan" style="width:100%;" onclick="openCase(\'' + c.id + '\')">Открыть кейс</button>';
-      html += '</div>';
-    }
-    box.innerHTML = html || '<p>Кейсов пока нет</p>';
-  }
-
-  window.openCase = function(caseId) {
-    var target = null;
-    for (var i = 0; i < state.cases.length; i++) {
-      if (state.cases[i].id === caseId) target = state.cases[i];
-    }
-    if (!target) return;
-    var price = roundTon(target.price);
-    if (state.balance < price) {
-      showToast("Недостаточно TON. Пополни баланс!");
-      return;
-    }
-    state.balance = roundTon(state.balance - price);
-    updateBalanceUI();
-
-    var items = target.items && target.items.length ? target.items : [{ giftId: state.gifts[0].id, chance: 100 }];
-    var totalChance = 0;
-    for (var i = 0; i < items.length; i++) {
-      totalChance += Math.max(0, Number(items[i].chance) || 0);
-    }
-    if (totalChance <= 0) totalChance = items.length;
-
-    var roll = Math.random() * totalChance;
-    var acc = 0;
-    var chosen = items[0];
-    for (var j = 0; j < items.length; j++) {
-      var w = totalChance === items.length && items.every(function(x){ return !x.chance; }) ? 1 : Math.max(0, Number(items[j].chance) || 0);
-      acc += w;
-      if (roll <= acc) {
-        chosen = items[j];
-        break;
-      }
-    }
-
-    var gift = getGiftById(chosen.giftId);
-    state.inventory.push({
-      uid: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
-      name: gift.name,
-      price: roundTon(gift.price),
-      photo: gift.photo || ""
-    });
-    saveState();
-
-    var rBox = document.getElementById("caseRouletteBox");
-    var rText = document.getElementById("rouletteText");
-    rBox.style.display = "block";
-    rText.textContent = "Выпал подарок: " + gift.name + " (" + Number(gift.price).toFixed(2) + " TON)!";
-    showToast("Выпал: " + gift.name);
-    renderGifts();
-  };
-
-  function renderGifts() {
-    var invBox = document.getElementById("inventoryList");
-    var invHtml = "";
-    for (var i = 0; i < state.inventory.length; i++) {
-      var item = state.inventory[i];
-      invHtml += '<div class="card">';
-      invHtml += renderMedia(item.photo, "🎁");
-      invHtml += '<div class="card-title">' + escapeHtml(item.name) + '</div>';
-      invHtml += '<div class="card-price">Продажа: ' + Number(item.price).toFixed(2) + ' TON</div>';
-      invHtml += '<button class="btn btn-cyan" style="width:100%;" onclick="sellGift(' + i + ')">Продать за TON</button>';
-      invHtml += '</div>';
-    }
-    invBox.innerHTML = invHtml || '<div class="card" style="grid-column:1/-1; color:#aaa;">Инвентарь пуст</div>';
-
-    var catBox = document.getElementById("giftsCatalog");
-    var catHtml = "";
-    for (var g = 0; g < state.gifts.length; g++) {
-      var gift = state.gifts[g];
-      catHtml += '<div class="card">';
-      catHtml += renderMedia(gift.photo, "💎");
-      catHtml += '<div class="card-title">' + escapeHtml(gift.name) + '</div>';
-      catHtml += '<div class="card-price">' + Number(gift.price).toFixed(2) + ' TON</div>';
-      catHtml += '<button class="btn" style="width:100%;" onclick="buyGift(\'' + gift.id + '\')">Купить подарок</button>';
-      catHtml += '</div>';
-    }
-    catBox.innerHTML = catHtml;
-  }
-
-  window.buyGift = function(giftId) {
-    var gift = getGiftById(giftId);
-    var price = roundTon(gift.price);
-    if (state.balance < price) {
-      showToast("Не хватает TON на балансе");
-      return;
-    }
-    state.balance = roundTon(state.balance - price);
-    state.inventory.push({
-      uid: "inv_" + Date.now(),
-      name: gift.name,
-      price: price,
-      photo: gift.photo || ""
-    });
-    updateBalanceUI();
-    renderGifts();
-    showToast("Куплено: " + gift.name);
-  };
-
-  window.sellGift = function(index) {
-    var item = state.inventory[index];
-    if (!item) return;
-    state.balance = roundTon(state.balance + roundTon(item.price));
-    state.inventory.splice(index, 1);
-    updateBalanceUI();
-    renderGifts();
-    showToast("Продано за +" + Number(item.price).toFixed(2) + " TON");
-  };
-
-  // ИГРЫ
-  window.selectGame = function(name) {
-    var panels = document.querySelectorAll(".game-panel");
-    for (var i = 0; i < panels.length; i++) {
-      panels[i].style.display = "none";
-    }
-    var active = document.getElementById("game-" + name);
-    if (active) active.style.display = "block";
-  };
-
-  function getBet() {
-    var b = roundTon(document.getElementById("betInput").value);
-    if (!b || b <= 0) {
-      showToast("Введи корректную ставку");
-      return null;
-    }
-    if (state.balance < b) {
-      showToast("Недостаточно TON");
-      return null;
-    }
-    return b;
-  }
-
-  window.playPlinko = function() {
-    var bet = getBet();
-    if (!bet) return;
-    state.balance = roundTon(state.balance - bet);
-    var mults = [0.4, 1.2, 2.5, 5.0];
-    var m = mults[Math.floor(Math.random() * mults.length)];
-    var win = roundTon(bet * m);
-    state.balance = roundTon(state.balance + win);
-    updateBalanceUI();
-    var res = document.getElementById("plinkoResult");
-    res.style.display = "block";
-    res.textContent = "Множитель " + m + "x — начислено " + win.toFixed(2) + " TON";
-  };
-
-  window.playSlots = function() {
-    var bet = getBet();
-    if (!bet) return;
-    state.balance = roundTon(state.balance - bet);
-    var syms = ["💎", "🍒", "🍋", "7️⃣"];
-    var a = syms[Math.floor(Math.random() * syms.length)];
-    var b = syms[Math.floor(Math.random() * syms.length)];
-    var c = syms[Math.floor(Math.random() * syms.length)];
-    document.getElementById("slotsReels").textContent = a + " | " + b + " | " + c;
-    var win = 0;
-    if (a === b && b === c) {
-      win = roundTon(bet * 10);
-    } else if (a === b || b === c || a === c) {
-      win = roundTon(bet * 1.5);
-    }
-    state.balance = roundTon(state.balance + win);
-    updateBalanceUI();
-    var res = document.getElementById("slotsResult");
-    res.style.display = "block";
-    res.textContent = win > 0 ? ("Выигрыш: +" + win.toFixed(2) + " TON!") : ("Мимо. Ставка " + bet.toFixed(2) + " TON списана.");
-  };
-
-  var crashTimer = null;
-  var crashCurrent = 1.0;
-  var crashLimit = 1.0;
-  var crashBet = 0;
-
-  window.startCrash = function() {
-    if (crashTimer) return;
-    var bet = getBet();
-    if (!bet) return;
-    crashBet = bet;
-    state.balance = roundTon(state.balance - bet);
-    updateBalanceUI();
-    crashCurrent = 1.0;
-    crashLimit = roundTon(1.1 + Math.random() * 3.5);
-    document.getElementById("crashStartBtn").disabled = true;
-    document.getElementById("crashCashBtn").disabled = false;
-    document.getElementById("crashResult").style.display = "none";
-
-    crashTimer = setInterval(function() {
-      crashCurrent = roundTon(crashCurrent + 0.08);
-      document.getElementById("crashMult").textContent = crashCurrent.toFixed(2) + "x";
-      if (crashCurrent >= crashLimit) {
-        clearInterval(crashTimer);
-        crashTimer = null;
-        document.getElementById("crashStartBtn").disabled = false;
-        document.getElementById("crashCashBtn").disabled = true;
-        var res = document.getElementById("crashResult");
-        res.style.display = "block";
-        res.textContent = "Ракетка взорвалась на " + crashLimit.toFixed(2) + "x!";
-      }
-    }, 140);
-  };
-
-  window.cashoutCrash = function() {
-    if (!crashTimer) return;
-    clearInterval(crashTimer);
-    crashTimer = null;
-    var win = roundTon(crashBet * crashCurrent);
-    state.balance = roundTon(state.balance + win);
-    updateBalanceUI();
-    document.getElementById("crashStartBtn").disabled = false;
-    document.getElementById("crashCashBtn").disabled = true;
-    var res = document.getElementById("crashResult");
-    res.style.display = "block";
-    res.textContent = "Забрал на " + crashCurrent.toFixed(2) + "x -> +" + win.toFixed(2) + " TON";
-  };
-
-  var minesActive = false;
-  var minesBet = 0;
-  var minesBombs = [];
-  var minesOpened = 0;
-
-  window.startMines = function() {
-    var bet = getBet();
-    if (!bet) return;
-    var count = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
-    state.balance = roundTon(state.balance - bet);
-    updateBalanceUI();
-    minesActive = true;
-    minesBet = bet;
-    minesOpened = 0;
-    minesBombs = [];
-    while (minesBombs.length < count) {
-      var idx = Math.floor(Math.random() * 25);
-      if (minesBombs.indexOf(idx) === -1) minesBombs.push(idx);
-    }
-    var grid = document.getElementById("minesGrid");
-    var html = "";
-    for (var i = 0; i < 25; i++) {
-      html += '<button type="button" class="mine-cell" id="mcell_' + i + '" onclick="clickMine(' + i + ')">?</button>';
-    }
-    grid.innerHTML = html;
-    var res = document.getElementById("minesResult");
-    res.style.display = "block";
-    res.textContent = "Игра началась! Открывай ячейки или жми «Забрать».";
-  };
-
-  window.clickMine = function(idx) {
-    if (!minesActive) return;
-    var cell = document.getElementById("mcell_" + idx);
-    if (!cell || cell.disabled) return;
-    cell.disabled = true;
-    if (minesBombs.indexOf(idx) !== -1) {
-      cell.classList.add("boom");
-      cell.textContent = "💣";
-      minesActive = false;
-      var res = document.getElementById("minesResult");
-      res.textContent = "Подорвался на мине! Потеряно " + minesBet.toFixed(2) + " TON.";
-      return;
-    }
-    minesOpened += 1;
-    cell.classList.add("safe");
-    cell.textContent = "💎";
-    var curWin = roundTon(minesBet * (1 + minesOpened * 0.25));
-    document.getElementById("minesResult").textContent = "Открыто: " + minesOpened + ". Текущий выигрыш: " + curWin.toFixed(2) + " TON";
-  };
-
-  window.cashoutMines = function() {
-    if (!minesActive || minesOpened === 0) return;
-    var win = roundTon(minesBet * (1 + minesOpened * 0.25));
-    state.balance = roundTon(state.balance + win);
-    minesActive = false;
-    updateBalanceUI();
-    document.getElementById("minesResult").textContent = "Выведено +" + win.toFixed(2) + " TON!";
-  };
-
-  // ДЕПОЗИТ И TON CONNECT
-  window.connectTonWallet = function() {
-    var inp = document.getElementById("walletAddressInput");
-    var addr = (inp.value || "").trim();
-    if (!addr) {
-      addr = "EQDemoWallet1111111111111111111111111111111111";
-      inp.value = addr;
-    }
-    state.wallet = addr;
-    saveState();
-    document.getElementById("depositStatus").textContent = "Кошелёк подключён: " + addr;
-    showToast("Кошелёк подключён");
-  };
-
-  window.copyReceiver = function() {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(RECEIVER_WALLET).catch(function(){});
-    }
-    showToast("Адрес скопирован");
-  };
-
-  window.sendTonPayment = function() {
-    var amount = roundTon(document.getElementById("depositAmount").value);
-    if (!amount || amount <= 0) {
-      showToast("Введи сумму в TON");
-      return;
-    }
-    var nano = Math.round(amount * 1e9);
-    var tonLink = "ton://transfer/" + RECEIVER_WALLET + "?amount=" + nano + "&text=" + encodeURIComponent("MellstroyGift_" + currentUserId);
-    document.getElementById("depositStatus").textContent =
-      "Открыт перевод на " + amount.toFixed(2) + " TON -> " + RECEIVER_WALLET + ". После оплаты нажми «Проверить поступление».";
-    if (tg && tg.openLink) {
-      try { tg.openLink(tonLink); return; } catch (e) {}
-    }
-    window.open(tonLink, "_blank");
-  };
-
-  window.checkTonTransactions = function() {
-    var statusEl = document.getElementById("depositStatus");
-    statusEl.textContent = "Проверяем входящие транзакции на " + RECEIVER_WALLET + "...";
-    var url = "https://toncenter.com/api/v2/getTransactions?address=" + encodeURIComponent(RECEIVER_WALLET) + "&limit=15";
-    fetch(url)
-      .then(function(r) { return r.json(); })
-      .then(function(data) {
-        if (!data || !data.ok || !Array.isArray(data.result)) {
-          statusEl.textContent = "Не удалось получить список транзакций. Попробуй через пару секунд.";
-          return;
-        }
-        var added = 0;
-        for (var i = 0; i < data.result.length; i++) {
-          var tx = data.result[i];
-          var inMsg = tx.in_msg || {};
-          var valNano = Number(inMsg.value || 0);
-          var txHash = (tx.transaction_id && tx.transaction_id.hash) ? tx.transaction_id.hash : String(tx.utime || i);
-          if (valNano > 0 && state.creditedHashes.indexOf(txHash) === -1) {
-            var tonAmt = roundTon(valNano / 1e9);
-            if (tonAmt > 0) {
-              state.creditedHashes.push(txHash);
-              state.balance = roundTon(state.balance + tonAmt);
-              added = roundTon(added + tonAmt);
-            }
-          }
-        }
-        updateBalanceUI();
-        if (added > 0) {
-          statusEl.textContent = "Начислено +" + added.toFixed(2) + " TON на баланс!";
-          showToast("Пополнение +" + added.toFixed(2) + " TON!");
-        } else {
-          statusEl.textContent = "Новых неподтверждённых переводов на " + RECEIVER_WALLET + " пока нет.";
-        }
-      })
-      .catch(function() {
-        statusEl.textContent = "Ошибка сети при проверке TON API.";
-      });
-  };
-
-  // АДМИНКА
-  function isAdmin() {
-    return currentUserId === ADMIN_TG_ID || !!state.adminOverride;
-  }
-
-  window.toggleAdminMode = function() {
-    state.adminOverride = !state.adminOverride;
-    saveState();
-    renderAdmin();
-    showToast(isAdmin() ? "Режим админа включён" : "Режим обычного игрока");
-  };
-
-  window.addGift = function() {
-    var name = (document.getElementById("newGiftName").value || "").trim();
-    var price = roundTon(document.getElementById("newGiftPrice").value);
-    var fileInp = document.getElementById("newGiftPhoto");
-    if (!name || !price || price <= 0) {
-      showToast("Укажи название и цену подарка");
-      return;
-    }
-    readImageAsDataUrl(fileInp, function(photoData) {
-      state.gifts.push({
-        id: "g_" + Date.now(),
-        name: name,
-        price: price,
-        photo: photoData
-      });
-      saveState();
-      document.getElementById("newGiftName").value = "";
-      document.getElementById("newGiftPrice").value = "";
-      fileInp.value = "";
-      renderAll();
-      showToast("Подарок добавлен и сохранён");
-    });
-  };
-
-  window.saveGiftEdit = function(idx) {
-    var gift = state.gifts[idx];
-    if (!gift) return;
-    var nameEl = document.getElementById("editGiftName_" + idx);
-    var priceEl = document.getElementById("editGiftPrice_" + idx);
-    var fileEl = document.getElementById("editGiftPhoto_" + idx);
-
-    gift.name = (nameEl.value || gift.name).trim();
-    gift.price = roundTon(priceEl.value) > 0 ? roundTon(priceEl.value) : gift.price;
-
-    readImageAsDataUrl(fileEl, function(photoData) {
-      if (photoData) gift.photo = photoData;
-      saveState();
-      renderAll();
-      showToast("Подарок обновлён");
-    });
-  };
-
-  window.addCase = function() {
-    var name = (document.getElementById("newCaseName").value || "").trim();
-    var price = roundTon(document.getElementById("newCasePrice").value);
-    var fileInp = document.getElementById("newCasePhoto");
-    if (!name || !price || price <= 0) {
-      showToast("Укажи название и цену кейса");
-      return;
-    }
-    readImageAsDataUrl(fileInp, function(photoData) {
-      var defaultItems = [];
-      for (var i = 0; i < Math.min(3, state.gifts.length); i++) {
-        defaultItems.push({ giftId: state.gifts[i].id, chance: i === 0 ? 70 : 15 });
-      }
-      state.cases.push({
-        id: "c_" + Date.now(),
-        name: name,
-        price: price,
-        photo: photoData,
-        items: defaultItems
-      });
-      saveState();
-      document.getElementById("newCaseName").value = "";
-      document.getElementById("newCasePrice").value = "";
-      fileInp.value = "";
-      renderAll();
-      showToast("Кейс добавлен и сохранён");
-    });
-  };
-
-  window.addGiftToCase = function(caseIdx) {
-    var c = state.cases[caseIdx];
-    if (!c || !state.gifts.length) return;
-    c.items = c.items || [];
-    c.items.push({ giftId: state.gifts[0].id, chance: 10 });
-    saveState();
-    renderAdmin();
-  };
-
-  window.saveCaseEdit = function(caseIdx) {
-    var c = state.cases[caseIdx];
-    if (!c) return;
-    var nameEl = document.getElementById("editCaseName_" + caseIdx);
-    var priceEl = document.getElementById("editCasePrice_" + caseIdx);
-    var fileEl = document.getElementById("editCasePhoto_" + caseIdx);
-
-    c.name = (nameEl.value || c.name).trim();
-    c.price = roundTon(priceEl.value) > 0 ? roundTon(priceEl.value) : c.price;
-
-    for (var i = 0; i < c.items.length; i++) {
-      var sel = document.getElementById("caseItemGift_" + caseIdx + "_" + i);
-      var ch = document.getElementById("caseItemChance_" + caseIdx + "_" + i);
-      if (sel) c.items[i].giftId = sel.value;
-      if (ch) c.items[i].chance = Math.max(0, Number(ch.value) || 0);
-    }
-
-    readImageAsDataUrl(fileEl, function(photoData) {
-      if (photoData) c.photo = photoData;
-      saveState();
-      renderAll();
-      showToast("Кейс и шансы сохранены");
-    });
-  };
-
-  function renderAdmin() {
-    var allowed = isAdmin();
-    document.getElementById("adminAccessInfo").textContent =
-      "Ваш ID: " + currentUserId + " | Статус: " + (allowed ? "АДМИНИСТРАТОР" : "ИГРОК");
-    document.getElementById("adminPanelContent").style.display = allowed ? "block" : "none";
-    if (!allowed) return;
-
-    var gBox = document.getElementById("adminGiftsList");
-    var gHtml = "";
-    for (var i = 0; i < state.gifts.length; i++) {
-      var g = state.gifts[i];
-      gHtml += '<div class="admin-item">';
-      gHtml += '<input id="editGiftName_' + i + '" class="field" type="text" value="' + escapeAttr(g.name) + '">';
-      gHtml += '<input id="editGiftPrice_' + i + '" class="field" type="number" step="0.1" value="' + g.price + '">';
-      gHtml += '<input id="editGiftPhoto_' + i + '" class="field" type="file" accept="image/*">';
-      gHtml += '<button class="btn btn-cyan" onclick="saveGiftEdit(' + i + ')">Сохранить подарок</button>';
-      gHtml += '</div>';
-    }
-    gBox.innerHTML = gHtml;
-
-    var cBox = document.getElementById("adminCasesList");
-    var cHtml = "";
-    for (var cIdx = 0; cIdx < state.cases.length; cIdx++) {
-      var c = state.cases[cIdx];
-      cHtml += '<div class="admin-item">';
-      cHtml += '<input id="editCaseName_' + cIdx + '" class="field" type="text" value="' + escapeAttr(c.name) + '">';
-      cHtml += '<input id="editCasePrice_' + cIdx + '" class="field" type="number" step="0.1" value="' + c.price + '">';
-      cHtml += '<input id="editCasePhoto_' + cIdx + '" class="field" type="file" accept="image/*">';
-      cHtml += '<div style="font-size:12px; color:#00f0ff; margin-bottom:6px;">Подарки в кейсе и шанс выпадения (%):</div>';
-
-      var items = c.items || [];
-      for (var k = 0; k < items.length; k++) {
-        var opts = "";
-        for (var gi = 0; gi < state.gifts.length; gi++) {
-          var gf = state.gifts[gi];
-          var selAttr = gf.id === items[k].giftId ? " selected" : "";
-          opts += '<option value="' + gf.id + '"' + selAttr + '>' + escapeHtml(gf.name) + '</option>';
-        }
-        cHtml += '<div class="row" style="margin-bottom:8px;">';
-        cHtml += '<select id="caseItemGift_' + cIdx + '_' + k + '" class="field" style="flex:2; margin-bottom:0;">' + opts + '</select>';
-        cHtml += '<input id="caseItemChance_' + cIdx + '_' + k + '" class="field" style="flex:1; margin-bottom:0;" type="number" min="0" max="100" value="' + (items[k].chance || 0) + '">';
-        cHtml += '</div>';
-      }
-
-      cHtml += '<div class="row" style="margin-top:8px;">';
-      cHtml += '<button class="btn btn-ghost" onclick="addGiftToCase(' + cIdx + ')">+ Добавить подарок</button>';
-      cHtml += '<button class="btn btn-cyan" onclick="saveCaseEdit(' + cIdx + ')">Сохранить кейс</button>';
-      cHtml += '</div>';
-      cHtml += '</div>';
-    }
-    cBox.innerHTML = cHtml;
-  }
-
-  function renderProfile() {
-    document.getElementById("profileInfo").innerHTML =
-      "Telegram ID: <strong>" + currentUserId + "</strong><br>" +
-      "Баланс: <strong>" + state.balance.toFixed(2) + " TON</strong><br>" +
-      "Кошелёк: <strong>" + (state.wallet || "не подключён") + "</strong><br>" +
-      "Подарков в инвентаре: <strong>" + state.inventory.length + "</strong>";
-  }
-
-  window.resetDemoData = function() {
-    state = clone(DEFAULT_STATE);
-    saveState();
-    renderAll();
-    showToast("Данные сброшены к базовым");
-  };
-
-  function escapeHtml(str) {
-    return String(str || "")
+  function esc(s) {
+    return String(s || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
   }
 
-  function escapeAttr(str) {
-    return escapeHtml(str).replace(/'/g, "&#39;");
+  function escAttr(s) {
+    return esc(s).replace(/'/g, "&#39;");
   }
 
+  function mediaHtml(photo, emoji) {
+    if (photo && photo.indexOf("data:image") === 0) {
+      return '<div class="media-box"><img src="' + photo + '" alt=""></div>';
+    }
+    return '<div class="media-box">' + (emoji || "🎁") + '</div>';
+  }
+
+  function readPhoto(input, cb) {
+    var f = input && input.files && input.files[0];
+    if (!f) { cb(""); return; }
+    var r = new FileReader();
+    r.onload = function(ev) {
+      var img = new Image();
+      img.onload = function() {
+        var maxW = 480, w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        cb(cv.toDataURL("image/jpeg", 0.72));
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function syncBalance() {
+    state.balance = Math.max(0, round2(state.balance));
+    document.getElementById("balanceText").textContent = state.balance.toFixed(2) + " TON";
+    save();
+  }
+
+  window.goTab = function(tab) {
+    var ss = document.querySelectorAll(".screen");
+    for (var i = 0; i < ss.length; i++) ss[i].classList.remove("active");
+    var el = document.getElementById("screen-" + tab);
+    if (el) el.classList.add("active");
+
+    var ns = document.querySelectorAll(".nav-btn");
+    for (var j = 0; j < ns.length; j++) {
+      ns[j].classList.toggle("active", ns[j].getAttribute("data-tab") === tab);
+    }
+    renderAll();
+    window.scrollTo(0, 0);
+  };
+
+  function getGift(id) {
+    for (var i = 0; i < state.gifts.length; i++) {
+      if (state.gifts[i].id === id) return state.gifts[i];
+    }
+    return state.gifts[0] || { id: "g1", name: "Подарок", price: 1, photo: "" };
+  }
+
+  function renderCases() {
+    var box = document.getElementById("casesGrid");
+    var html = "";
+    for (var i = 0; i < state.cases.length; i++) {
+      var c = state.cases[i];
+      html += '<div class="neon-card">';
+      html += mediaHtml(c.photo, "📦");
+      html += '<div class="card-name">' + esc(c.name) + '</div>';
+      html += '<div class="card-ton">' + Number(c.price).toFixed(2) + ' TON</div>';
+      html += '<button type="button" class="btn btn-cyan" style="width:100%;" onclick="openCase(\'' + c.id + '\')">Открыть кейс</button>';
+      html += '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  window.openCase = function(cid) {
+    var c = null;
+    for (var i = 0; i < state.cases.length; i++) {
+      if (state.cases[i].id === cid) c = state.cases[i];
+    }
+    if (!c) return;
+    var price = round2(c.price);
+    if (state.balance < price) {
+      toast("Не хватает TON на балансе");
+      return;
+    }
+    state.balance = round2(state.balance - price);
+    syncBalance();
+
+    var items = c.items && c.items.length ? c.items : [{ giftId: state.gifts[0].id, chance: 100 }];
+    var sum = 0;
+    for (var k = 0; k < items.length; k++) sum += Math.max(0, Number(items[k].chance) || 0);
+    var chosen = items[0];
+    if (sum > 0) {
+      var r = Math.random() * sum, acc = 0;
+      for (var m = 0; m < items.length; m++) {
+        acc += Math.max(0, Number(items[m].chance) || 0);
+        if (r <= acc) { chosen = items[m]; break; }
+      }
+    } else {
+      chosen = items[Math.floor(Math.random() * items.length)];
+    }
+
+    var gift = getGift(chosen.giftId);
+    state.inventory.push({
+      uid: "inv_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      name: gift.name,
+      price: round2(gift.price),
+      photo: gift.photo || ""
+    });
+    save();
+
+    var banner = document.getElementById("rouletteBanner");
+    banner.style.display = "block";
+    banner.textContent = "🎉 Выпало: " + gift.name + " (" + Number(gift.price).toFixed(2) + " TON)";
+    toast("Выпало: " + gift.name);
+    renderGifts();
+  };
+
+  function renderGifts() {
+    var inv = document.getElementById("inventoryGrid");
+    var iHtml = "";
+    for (var i = 0; i < state.inventory.length; i++) {
+      var it = state.inventory[i];
+      iHtml += '<div class="neon-card">';
+      iHtml += mediaHtml(it.photo, "🎁");
+      iHtml += '<div class="card-name">' + esc(it.name) + '</div>';
+      iHtml += '<div class="card-ton">Продажа: ' + Number(it.price).toFixed(2) + ' TON</div>';
+      iHtml += '<button type="button" class="btn btn-cyan" style="width:100%;" onclick="sellItem(' + i + ')">Продать за TON</button>';
+      iHtml += '</div>';
+    }
+    inv.innerHTML = iHtml || '<div class="neon-card" style="grid-column:1/-1; color:var(--muted);">Инвентарь пока пуст</div>';
+
+    var cat = document.getElementById("giftsGrid");
+    var cHtml = "";
+    for (var g = 0; g < state.gifts.length; g++) {
+      var gf = state.gifts[g];
+      cHtml += '<div class="neon-card">';
+      cHtml += mediaHtml(gf.photo, "💎");
+      cHtml += '<div class="card-name">' + esc(gf.name) + '</div>';
+      cHtml += '<div class="card-ton">' + Number(gf.price).toFixed(2) + ' TON</div>';
+      cHtml += '<button type="button" class="btn btn-pink" style="width:100%;" onclick="buyItem(\'' + gf.id + '\')">Купить подарок</button>';
+      cHtml += '</div>';
+    }
+    cat.innerHTML = cHtml;
+  }
+
+  window.buyItem = function(gid) {
+    var gf = getGift(gid);
+    var p = round2(gf.price);
+    if (state.balance < p) { toast("Не хватает TON"); return; }
+    state.balance = round2(state.balance - p);
+    state.inventory.push({ uid: "inv_" + Date.now(), name: gf.name, price: p, photo: gf.photo || "" });
+    syncBalance();
+    renderGifts();
+    toast("Куплено: " + gf.name);
+  };
+
+  window.sellItem = function(idx) {
+    var it = state.inventory[idx];
+    if (!it) return;
+    state.balance = round2(state.balance + round2(it.price));
+    state.inventory.splice(idx, 1);
+    syncBalance();
+    renderGifts();
+    toast("Продано за +" + Number(it.price).toFixed(2) + " TON");
+  };
+
+  // ИГРЫ
+  window.selectGame = function(name) {
+    var boxes = document.querySelectorAll(".game-box");
+    for (var i = 0; i < boxes.length; i++) boxes[i].style.display = "none";
+    var target = document.getElementById("game-" + name);
+    if (target) target.style.display = "block";
+  };
+
+  function getBet() {
+    var b = round2(document.getElementById("betInput").value);
+    if (!b || b <= 0) { toast("Введи ставку"); return null; }
+    if (state.balance < b) { toast("Недостаточно TON"); return null; }
+    return b;
+  }
+
+  window.playPlinko = function() {
+    var b = getBet(); if (!b) return;
+    state.balance = round2(state.balance - b);
+    var ms = [0.4, 1.2, 2.5, 5.0];
+    var m = ms[Math.floor(Math.random() * ms.length)];
+    var win = round2(b * m);
+    state.balance = round2(state.balance + win);
+    syncBalance();
+    var out = document.getElementById("plinkoOut");
+    out.style.display = "block";
+    out.textContent = "Множитель " + m + "x — начислено " + win.toFixed(2) + " TON";
+  };
+
+  window.playSlots = function() {
+    var b = getBet(); if (!b) return;
+    state.balance = round2(state.balance - b);
+    var syms = ["💎", "🍒", "🍋", "7️⃣"];
+    var a = syms[Math.floor(Math.random() * syms.length)];
+    var b1 = syms[Math.floor(Math.random() * syms.length)];
+    var c = syms[Math.floor(Math.random() * syms.length)];
+    document.getElementById("slotsReels").textContent = a + " | " + b1 + " | " + c;
+    var win = 0;
+    if (a === b1 && b1 === c) win = round2(b * 10);
+    else if (a === b1 || b1 === c || a === c) win = round2(b * 1.5);
+    state.balance = round2(state.balance + win);
+    syncBalance();
+    var out = document.getElementById("slotsOut");
+    out.style.display = "block";
+    out.textContent = win > 0 ? ("Выигрыш +" + win.toFixed(2) + " TON!") : ("Мимо — списано " + b.toFixed(2) + " TON");
+  };
+
+  var cTimer = null, cCur = 1.0, cLim = 1.0, cBet = 0;
+
+  window.startCrash = function() {
+    if (cTimer) return;
+    var b = getBet(); if (!b) return;
+    cBet = b;
+    state.balance = round2(state.balance - b);
+    syncBalance();
+    cCur = 1.0;
+    cLim = round2(1.1 + Math.random() * 3.5);
+    document.getElementById("crashStart").disabled = true;
+    document.getElementById("crashCash").disabled = false;
+    document.getElementById("crashOut").style.display = "none";
+
+    cTimer = setInterval(function() {
+      cCur = round2(cCur + 0.08);
+      document.getElementById("crashMult").textContent = cCur.toFixed(2) + "x";
+      if (cCur >= cLim) {
+        clearInterval(cTimer); cTimer = null;
+        document.getElementById("crashStart").disabled = false;
+        document.getElementById("crashCash").disabled = true;
+        var out = document.getElementById("crashOut");
+        out.style.display = "block";
+        out.textContent = "Ракетка взорвалась на " + cLim.toFixed(2) + "x";
+      }
+    }, 140);
+  };
+
+  window.cashoutCrash = function() {
+    if (!cTimer) return;
+    clearInterval(cTimer); cTimer = null;
+    var win = round2(cBet * cCur);
+    state.balance = round2(state.balance + win);
+    syncBalance();
+    document.getElementById("crashStart").disabled = false;
+    document.getElementById("crashCash").disabled = true;
+    var out = document.getElementById("crashOut");
+    out.style.display = "block";
+    out.textContent = "Забрал на " + cCur.toFixed(2) + "x -> +" + win.toFixed(2) + " TON";
+  };
+
+  var mActive = false, mBet = 0, mBombs = [], mOpen = 0;
+
+  window.startMines = function() {
+    var b = getBet(); if (!b) return;
+    var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
+    state.balance = round2(state.balance - b);
+    syncBalance();
+    mActive = true; mBet = b; mOpen = 0; mBombs = [];
+    while (mBombs.length < cnt) {
+      var idx = Math.floor(Math.random() * 25);
+      if (mBombs.indexOf(idx) === -1) mBombs.push(idx);
+    }
+    var g = document.getElementById("minesGrid"), h = "";
+    for (var i = 0; i < 25; i++) {
+      h += '<button type="button" class="mine-btn" id="mb_' + i + '" onclick="hitMine(' + i + ')">?</button>';
+    }
+    g.innerHTML = h;
+    var out = document.getElementById("minesOut");
+    out.style.display = "block";
+    out.textContent = "Открывай ячейки или нажми «Забрать».";
+  };
+
+  window.hitMine = function(idx) {
+    if (!mActive) return;
+    var btn = document.getElementById("mb_" + idx);
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    if (mBombs.indexOf(idx) !== -1) {
+      btn.classList.add("boom"); btn.textContent = "💣"; mActive = false;
+      document.getElementById("minesOut").textContent = "Мина! Потеряно " + mBet.toFixed(2) + " TON.";
+      return;
+    }
+    mOpen += 1;
+    btn.classList.add("safe"); btn.textContent = "💎";
+    var cur = round2(mBet * (1 + mOpen * 0.25));
+    document.getElementById("minesOut").textContent = "Открыто: " + mOpen + " | Выигрыш: " + cur.toFixed(2) + " TON";
+  };
+
+  window.cashoutMines = function() {
+    if (!mActive || mOpen === 0) return;
+    var win = round2(mBet * (1 + mOpen * 0.25));
+    state.balance = round2(state.balance + win);
+    mActive = false;
+    syncBalance();
+    document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON!";
+  };
+
+  // ДЕПОЗИТ
+  window.connectWallet = function() {
+    var inp = document.getElementById("walletInput");
+    var addr = (inp.value || "").trim();
+    if (!addr) {
+      addr = "EQDemoTonWallet11111111111111111111111111111";
+      inp.value = addr;
+    }
+    state.wallet = addr;
+    save();
+    document.getElementById("depositOut").textContent = "Кошелёк подключён: " + addr;
+    toast("Кошелёк подключён");
+  };
+
+  window.copyWallet = function() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(RECEIVER).catch(function(){});
+    }
+    toast("Адрес скопирован");
+  };
+
+  window.payTon = function() {
+    var amt = round2(document.getElementById("depositInput").value);
+    if (!amt || amt <= 0) { toast("Введи сумму в TON"); return; }
+    var nano = Math.round(amt * 1e9);
+    var link = "ton://transfer/" + RECEIVER + "?amount=" + nano + "&text=" + encodeURIComponent("MellstroyGift_" + uid);
+    document.getElementById("depositOut").textContent =
+      "Открыт перевод на " + amt.toFixed(2) + " TON -> " + RECEIVER + ". После оплаты нажми «Проверить поступление».";
+    if (tg && tg.openLink) {
+      try { tg.openLink(link); return; } catch (e) {}
+    }
+    window.open(link, "_blank");
+  };
+
+  window.verifyTon = function() {
+    var out = document.getElementById("depositOut");
+    out.textContent = "Проверяем входящие транзакции на " + RECEIVER + "...";
+    fetch("https://toncenter.com/api/v2/getTransactions?address=" + encodeURIComponent(RECEIVER) + "&limit=15")
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d || !d.ok || !Array.isArray(d.result)) {
+          out.textContent = "Не удалось прочитать транзакции. Попробуй ещё раз.";
+          return;
+        }
+        var added = 0;
+        for (var i = 0; i < d.result.length; i++) {
+          var tx = d.result[i];
+          var msg = tx.in_msg || {};
+          var val = Number(msg.value || 0);
+          var h = (tx.transaction_id && tx.transaction_id.hash) ? tx.transaction_id.hash : String(tx.utime || i);
+          if (val > 0 && state.creditedHashes.indexOf(h) === -1) {
+            var ton = round2(val / 1e9);
+            if (ton > 0) {
+              state.creditedHashes.push(h);
+              state.balance = round2(state.balance + ton);
+              added = round2(added + ton);
+            }
+          }
+        }
+        syncBalance();
+        if (added > 0) {
+          out.textContent = "Начислено +" + added.toFixed(2) + " TON!";
+          toast("Пополнение +" + added.toFixed(2) + " TON!");
+        } else {
+          out.textContent = "Новых неподтверждённых переводов пока нет.";
+        }
+      })
+      .catch(function() {
+        out.textContent = "Ошибка сети при проверке TON API.";
+      });
+  };
+
+  // АДМИНКА
+  function hasAdmin() {
+    return uid === ADMIN_ID || !!state.adminOverride;
+  }
+
+  window.toggleAdmin = function() {
+    state.adminOverride = !state.adminOverride;
+    save();
+    renderAdmin();
+    toast(hasAdmin() ? "Режим админа включён" : "Режим игрока включён");
+  };
+
+  window.createGift = function() {
+    var n = (document.getElementById("addGiftName").value || "").trim();
+    var p = round2(document.getElementById("addGiftPrice").value);
+    var f = document.getElementById("addGiftFile");
+    if (!n || !p || p <= 0) { toast("Укажи название и цену"); return; }
+    readPhoto(f, function(photo) {
+      state.gifts.push({ id: "g_" + Date.now(), name: n, price: p, photo: photo });
+      save();
+      document.getElementById("addGiftName").value = "";
+      document.getElementById("addGiftPrice").value = "";
+      f.value = "";
+      renderAll();
+      toast("Подарок сохранён");
+    });
+  };
+
+  window.saveGift = function(idx) {
+    var g = state.gifts[idx]; if (!g) return;
+    g.name = (document.getElementById("gn_" + idx).value || g.name).trim();
+    var p = round2(document.getElementById("gp_" + idx).value);
+    if (p > 0) g.price = p;
+    readPhoto(document.getElementById("gf_" + idx), function(photo) {
+      if (photo) g.photo = photo;
+      save();
+      renderAll();
+      toast("Подарок обновлён");
+    });
+  };
+
+  window.createCase = function() {
+    var n = (document.getElementById("addCaseName").value || "").trim();
+    var p = round2(document.getElementById("addCasePrice").value);
+    var f = document.getElementById("addCaseFile");
+    if (!n || !p || p <= 0) { toast("Укажи название и цену кейса"); return; }
+    readPhoto(f, function(photo) {
+      var items = [];
+      for (var i = 0; i < Math.min(3, state.gifts.length); i++) {
+        items.push({ giftId: state.gifts[i].id, chance: i === 0 ? 70 : 15 });
+      }
+      state.cases.push({ id: "c_" + Date.now(), name: n, price: p, photo: photo, items: items });
+      save();
+      document.getElementById("addCaseName").value = "";
+      document.getElementById("addCasePrice").value = "";
+      f.value = "";
+      renderAll();
+      toast("Кейс сохранён");
+    });
+  };
+
+  window.addCaseDrop = function(cIdx) {
+    var c = state.cases[cIdx]; if (!c || !state.gifts.length) return;
+    c.items = c.items || [];
+    c.items.push({ giftId: state.gifts[0].id, chance: 10 });
+    save();
+    renderAdmin();
+  };
+
+  window.saveCase = function(cIdx) {
+    var c = state.cases[cIdx]; if (!c) return;
+    c.name = (document.getElementById("cn_" + cIdx).value || c.name).trim();
+    var p = round2(document.getElementById("cp_" + cIdx).value);
+    if (p > 0) c.price = p;
+    for (var i = 0; i < c.items.length; i++) {
+      var sel = document.getElementById("cg_" + cIdx + "_" + i);
+      var ch = document.getElementById("cc_" + cIdx + "_" + i);
+      if (sel) c.items[i].giftId = sel.value;
+      if (ch) c.items[i].chance = Math.max(0, Number(ch.value) || 0);
+    }
+    readPhoto(document.getElementById("cf_" + cIdx), function(photo) {
+      if (photo) c.photo = photo;
+      save();
+      renderAll();
+      toast("Кейс и шансы сохранены");
+    });
+  };
+
+  function renderAdmin() {
+    var ok = hasAdmin();
+    document.getElementById("adminStatus").textContent =
+      "ID: " + uid + " | Доступ: " + (ok ? "АДМИНИСТРАТОР" : "ИГРОК");
+    document.getElementById("adminBody").style.display = ok ? "block" : "none";
+    if (!ok) return;
+
+    var gb = document.getElementById("adminGiftsBox"), gh = "";
+    for (var i = 0; i < state.gifts.length; i++) {
+      var g = state.gifts[i];
+      gh += '<div class="admin-box">';
+      gh += '<input id="gn_' + i + '" class="input-neon" type="text" value="' + escAttr(g.name) + '">';
+      gh += '<input id="gp_' + i + '" class="input-neon" type="number" step="0.1" value="' + g.price + '">';
+      gh += '<input id="gf_' + i + '" class="input-neon" type="file" accept="image/*">';
+      gh += '<button type="button" class="btn btn-cyan" onclick="saveGift(' + i + ')">Сохранить подарок</button>';
+      gh += '</div>';
+    }
+    gb.innerHTML = gh;
+
+    var cb = document.getElementById("adminCasesBox"), ch = "";
+    for (var cIdx = 0; cIdx < state.cases.length; cIdx++) {
+      var c = state.cases[cIdx];
+      ch += '<div class="admin-box">';
+      ch += '<input id="cn_' + cIdx + '" class="input-neon" type="text" value="' + escAttr(c.name) + '">';
+      ch += '<input id="cp_' + cIdx + '" class="input-neon" type="number" step="0.1" value="' + c.price + '">';
+      ch += '<input id="cf_' + cIdx + '" class="input-neon" type="file" accept="image/*">';
+      ch += '<div style="font-size:12px; color:var(--cyan); margin-bottom:6px;">Подарки и шанс выпадения (%):</div>';
+
+      var items = c.items || [];
+      for (var k = 0; k < items.length; k++) {
+        var opts = "";
+        for (var gi = 0; gi < state.gifts.length; gi++) {
+          var gf = state.gifts[gi];
+          opts += '<option value="' + gf.id + '"' + (gf.id === items[k].giftId ? " selected" : "") + '>' + esc(gf.name) + '</option>';
+        }
+        ch += '<div class="row" style="margin-bottom:8px;">';
+        ch += '<select id="cg_' + cIdx + '_' + k + '" class="input-neon" style="flex:2; margin-bottom:0;">' + opts + '</select>';
+        ch += '<input id="cc_' + cIdx + '_' + k + '" class="input-neon" style="flex:1; margin-bottom:0;" type="number" min="0" max="100" value="' + (items[k].chance || 0) + '">';
+        ch += '</div>';
+      }
+
+      ch += '<div class="row" style="margin-top:8px;">';
+      ch += '<button type="button" class="btn btn-dark" onclick="addCaseDrop(' + cIdx + ')">+ Добавить подарок</button>';
+      ch += '<button type="button" class="btn btn-cyan" onclick="saveCase(' + cIdx + ')">Сохранить кейс</button>';
+      ch += '</div></div>';
+    }
+    cb.innerHTML = ch;
+  }
+
+  function renderProfile() {
+    document.getElementById("profileDetails").innerHTML =
+      "Telegram ID: <b>" + uid + "</b><br>" +
+      "Баланс: <b>" + state.balance.toFixed(2) + " TON</b><br>" +
+      "Кошелёк: <b>" + esc(state.wallet || "не подключён") + "</b><br>" +
+      "Подарков в инвентаре: <b>" + state.inventory.length + "</b>";
+  }
+
+  window.resetState = function() {
+    state = clone(BASE);
+    save();
+    renderAll();
+    toast("Данные сброшены");
+  };
+
   function renderAll() {
-    updateBalanceUI();
+    syncBalance();
     renderCases();
     renderGifts();
     renderAdmin();
     renderProfile();
     if (state.wallet) {
-      document.getElementById("walletAddressInput").value = state.wallet;
+      document.getElementById("walletInput").value = state.wallet;
     }
   }
 
