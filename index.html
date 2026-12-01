@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MellstroyGift — TON Casino & Cases</title>
+  <title>MellstroyGift — Neon TON Casino & Cases</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-base: #06070d;
-      --bg-elev-1: #0d101b;
-      --bg-elev-2: #141929;
-      --bg-elev-3: #1c2238;
-      --accent-ton: #0ea5e9;
-      --accent-cyan: #22d3ee;
-      --accent-violet: #8b5cf6;
-      --accent-gold: #eab308;
-      --accent-emerald: #10b981;
-      --accent-rose: #f43f5e;
-      --ink-1: #f8fafc;
-      --ink-2: #94a3b8;
-      --ink-3: #64748b;
-      --stroke: rgba(148, 163, 184, 0.14);
-      --stroke-strong: rgba(34, 211, 238, 0.34);
+      --bg-void: #04040a;
+      --bg-panel: #0a0b16;
+      --bg-card: #101224;
+      --bg-card-hover: #161933;
+      --neon-cyan: #00f0ff;
+      --neon-pink: #ff2a85;
+      --neon-purple: #b026ff;
+      --neon-lime: #39ff14;
+      --neon-gold: #ffe600;
+      --neon-red: #ff1e56;
+      --text-main: #f8fafc;
+      --text-dim: #94a3b8;
+      --border-neon: rgba(0, 240, 255, 0.32);
+      --border-soft: rgba(255, 255, 255, 0.09);
     }
 
     * {
@@ -34,114 +33,130 @@
     }
 
     body {
-      background: var(--bg-base);
-      color: var(--ink-1);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
-      padding-bottom: 96px;
+      padding-bottom: 98px;
       overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 20% 0%, rgba(14, 165, 233, 0.18), transparent 48%),
-        radial-gradient(circle at 85% 12%, rgba(139, 92, 246, 0.15), transparent 45%);
+        radial-gradient(circle at 15% 5%, rgba(0, 240, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(255, 42, 133, 0.15), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(176, 38, 255, 0.12), transparent 50%);
     }
 
-    .topbar {
+    /* TOP BAR */
+    .neon-header {
       position: sticky;
       top: 0;
       z-index: 120;
-      background: rgba(6, 7, 13, 0.84);
+      background: rgba(6, 7, 15, 0.86);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--stroke);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+      box-shadow: 0 4px 24px rgba(0, 240, 255, 0.08);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .brand {
+    .brand-box {
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .brand-badge {
+    .brand-gem {
       width: 36px;
       height: 36px;
       border-radius: 12px;
-      background: linear-gradient(145deg, var(--accent-ton), var(--accent-violet));
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple), var(--neon-pink));
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 18px;
-      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.45), 0 0 28px rgba(255, 42, 133, 0.25);
     }
 
     .brand-name {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 16px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+    }
+
+    .brand-sub {
+      font-size: 10px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--neon-pink);
     }
 
-    .brand-tag {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-3);
-    }
-
-    .balance-chip {
+    .neon-wallet {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--bg-elev-2);
-      border: 1px solid var(--stroke-strong);
-      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.22), inset 0 0 10px rgba(0, 240, 255, 0.08);
+      border-radius: 15px;
       padding: 6px 8px 6px 12px;
     }
 
-    .balance-text {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--accent-cyan);
+    .neon-bal {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
     }
 
-    .balance-add {
+    .neon-plus {
       width: 26px;
       height: 26px;
       border-radius: 9px;
       border: none;
-      background: linear-gradient(135deg, var(--accent-ton), var(--accent-cyan));
-      color: #041019;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-lime));
+      color: #03070b;
       font-size: 17px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
     }
 
-    .toast {
+    .neon-plus:active {
+      transform: scale(0.9);
+    }
+
+    /* TOAST */
+    .neon-toast {
       position: fixed;
       top: 72px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 400;
-      background: var(--bg-elev-3);
-      border: 1px solid var(--stroke-strong);
-      color: var(--ink-1);
-      padding: 10px 16px;
+      background: #0d1022;
+      border: 1px solid var(--neon-pink);
+      box-shadow: 0 0 20px rgba(255, 42, 133, 0.45), 0 10px 26px rgba(0, 0, 0, 0.75);
+      color: #fff;
+      padding: 10px 18px;
       border-radius: 14px;
       font-size: 12.5px;
-      font-weight: 700;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      font-weight: 800;
       display: none;
       white-space: nowrap;
     }
 
-    .container {
+    /* LAYOUT */
+    .app-wrap {
       max-width: 520px;
       margin: 0 auto;
       padding: 16px;
@@ -153,19 +168,21 @@
 
     .page.active {
       display: block;
-      animation: pageIn 0.16s ease-out;
+      animation: neonFade 0.16s ease-out;
     }
 
-    @keyframes pageIn {
-      from { opacity: 0; transform: translateY(5px); }
+    @keyframes neonFade {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .banner {
-      background: linear-gradient(135deg, var(--bg-elev-2), var(--bg-elev-1));
-      border: 1px solid var(--stroke);
-      border-radius: 20px;
-      padding: 14px 16px;
+    /* HERO BANNER */
+    .neon-hero {
+      background: linear-gradient(125deg, rgba(0, 240, 255, 0.12), rgba(176, 38, 255, 0.14) 55%, rgba(255, 42, 133, 0.12));
+      border: 1px solid var(--border-neon);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.12);
+      border-radius: 22px;
+      padding: 15px 16px;
       margin-bottom: 14px;
       display: flex;
       align-items: center;
@@ -173,159 +190,165 @@
       gap: 10px;
     }
 
-    .banner h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
+    .neon-hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
       margin-bottom: 3px;
     }
 
-    .banner p {
+    .neon-hero p {
       font-size: 12px;
-      color: var(--ink-2);
+      color: var(--text-dim);
+      font-weight: 600;
     }
 
-    .db-pill {
-      font-size: 11px;
+    .neon-badge {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
       font-weight: 700;
       padding: 6px 10px;
       border-radius: 11px;
-      background: var(--bg-elev-3);
-      border: 1px solid var(--stroke);
-      color: var(--ink-2);
+      background: rgba(57, 255, 20, 0.12);
+      border: 1px solid var(--neon-lime);
+      color: var(--neon-lime);
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .db-pill.ok {
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.35);
-      background: rgba(16, 185, 129, 0.1);
-    }
-
-    .db-pill.warn {
-      color: #fbbf24;
-      border-color: rgba(251, 191, 36, 0.35);
-      background: rgba(245, 158, 11, 0.1);
-    }
-
+    /* CASES GRID */
     .cases-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
     }
 
-    .case-card {
-      background: linear-gradient(180deg, var(--bg-elev-2) 0%, var(--bg-elev-1) 100%);
-      border: 1px solid var(--stroke);
-      border-radius: 20px;
+    .neon-case {
+      background: linear-gradient(175deg, var(--bg-card) 0%, var(--bg-panel) 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
       padding: 14px 12px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.18s ease;
       position: relative;
       overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .case-card::before {
+    .neon-case:hover {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.26);
+    }
+
+    .neon-case:active {
+      transform: scale(0.96);
+    }
+
+    .neon-case::after {
       content: '';
       position: absolute;
-      inset: 0 0 auto 0;
+      bottom: 0;
+      left: 15%;
+      right: 15%;
       height: 2px;
-      background: linear-gradient(90deg, transparent, var(--accent-cyan), var(--accent-violet), transparent);
-      opacity: 0.65;
+      background: linear-gradient(90deg, transparent, var(--neon-pink), var(--neon-cyan), transparent);
+      box-shadow: 0 0 10px var(--neon-cyan);
     }
 
-    .case-card:active {
-      transform: scale(0.97);
-    }
-
-    .case-card img {
+    .neon-case img {
       width: 100%;
       height: 98px;
       object-fit: contain;
       margin-bottom: 10px;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.28));
     }
 
-    .case-title {
+    .neon-case-title {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       margin-bottom: 8px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .case-price {
+    .neon-price-chip {
       display: inline-block;
-      background: rgba(14, 165, 233, 0.16);
-      border: 1px solid rgba(34, 211, 238, 0.32);
-      color: var(--accent-cyan);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(176, 38, 255, 0.22));
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
       padding: 5px 12px;
       border-radius: 10px;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
     }
 
-    .empty-box {
+    .neon-empty {
       grid-column: 1 / -1;
-      background: var(--bg-elev-1);
-      border: 1px dashed var(--stroke);
+      background: var(--bg-panel);
+      border: 1px dashed var(--border-neon);
       border-radius: 20px;
       padding: 28px 18px;
       text-align: center;
-      color: var(--ink-2);
+      color: var(--text-dim);
       font-size: 13px;
     }
 
-    .games-nav {
+    /* GAMES */
+    .games-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      background: var(--bg-elev-1);
-      border: 1px solid var(--stroke);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
       padding: 5px;
       border-radius: 16px;
       margin-bottom: 14px;
     }
 
-    .g-btn {
+    .g-pill {
       border: none;
       background: transparent;
-      color: var(--ink-2);
+      color: var(--text-dim);
       padding: 9px 4px;
       border-radius: 12px;
-      font-size: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .g-btn.active {
-      background: var(--bg-elev-3);
-      color: var(--ink-1);
-      border: 1px solid var(--stroke-strong);
+    .g-pill.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(255, 42, 133, 0.24));
+      color: #fff;
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
     }
 
-    .card {
-      background: var(--bg-elev-1);
-      border: 1px solid var(--stroke);
-      border-radius: 20px;
+    .neon-card {
+      background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-panel) 100%);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
       padding: 15px;
       margin-bottom: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
 
-    .row-controls {
+    .ctrl-row {
       display: flex;
       gap: 8px;
       margin-top: 12px;
     }
 
-    .input-pill {
+    .ctrl-box {
       flex: 1;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
+      background: var(--bg-void);
+      border: 1px solid var(--border-neon);
       border-radius: 13px;
       padding: 8px 11px;
       display: flex;
@@ -334,111 +357,115 @@
       gap: 6px;
     }
 
-    .input-pill input,
-    .input-pill select {
+    .ctrl-box input,
+    .ctrl-box select {
       background: transparent;
       border: none;
-      color: var(--ink-1);
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 13.5px;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12.5px;
       font-weight: 700;
       width: 100%;
       outline: none;
     }
 
-    .input-pill select option {
-      background: var(--bg-elev-2);
+    .ctrl-box select option {
+      background: var(--bg-card);
     }
 
-    .mini-steps {
+    .mult-mini {
       display: flex;
       gap: 4px;
     }
 
-    .mini-steps button {
-      background: var(--bg-elev-2);
-      border: 1px solid var(--stroke);
-      color: var(--ink-2);
-      font-size: 11px;
+    .mult-mini button {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      color: var(--neon-cyan);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
       font-weight: 700;
       padding: 5px 8px;
       border-radius: 8px;
       cursor: pointer;
     }
 
-    .btn-main {
+    .neon-cta {
       width: 100%;
       margin-top: 12px;
       padding: 13px;
-      border-radius: 14px;
+      border-radius: 15px;
       border: none;
-      font-size: 13px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
       font-weight: 800;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
       cursor: pointer;
-      background: linear-gradient(90deg, var(--accent-ton), var(--accent-cyan));
-      color: #041019;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+      color: #04060d;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.38);
     }
 
-    .btn-main:disabled {
+    .neon-cta:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .btn-main.success {
-      background: linear-gradient(90deg, #10b981, #34d399);
-      color: #04150d;
+    .neon-cta.lime {
+      background: linear-gradient(90deg, var(--neon-lime), var(--neon-cyan));
+      color: #030a05;
+      box-shadow: 0 0 20px rgba(57, 255, 20, 0.38);
     }
 
     #plinkoCanvas {
       width: 100%;
       height: 280px;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
-      border-radius: 14px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-neon);
+      border-radius: 15px;
       display: block;
     }
 
-    .plinko-bar {
+    .plinko-row {
       display: grid;
       grid-template-columns: repeat(9, 1fr);
       gap: 3px;
       margin-top: 8px;
     }
 
-    .plinko-slot {
+    .plinko-cell {
       text-align: center;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 9.5px;
-      font-weight: 700;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px;
+      font-weight: 800;
       padding: 6px 0;
       border-radius: 7px;
-      color: #06070d;
+      color: #05060c;
     }
 
-    .mines-top {
+    .mines-bar {
       display: flex;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
+      background: var(--bg-void);
+      border: 1px solid var(--border-neon);
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 13px;
     }
 
-    .mines-grid {
+    .mines-board {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin: 12px 0;
     }
 
-    .mine-tile {
+    .m-cell {
       aspect-ratio: 1;
-      background: var(--bg-elev-2);
-      border: 1px solid var(--stroke);
+      background: var(--bg-void);
+      border: 1px solid var(--border-soft);
       border-radius: 13px;
       display: flex;
       align-items: center;
@@ -447,33 +474,36 @@
       cursor: pointer;
     }
 
-    .mine-tile.gem {
-      background: rgba(16, 185, 129, 0.25);
-      border-color: #34d399;
+    .m-cell.gem {
+      background: rgba(57, 255, 20, 0.16);
+      border-color: var(--neon-lime);
+      box-shadow: 0 0 14px rgba(57, 255, 20, 0.32);
     }
 
-    .mine-tile.bomb {
-      background: rgba(244, 63, 94, 0.25);
-      border-color: #f43f5e;
+    .m-cell.bomb {
+      background: rgba(255, 30, 86, 0.22);
+      border-color: var(--neon-red);
+      box-shadow: 0 0 14px rgba(255, 30, 86, 0.4);
     }
 
-    .slots-box {
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
+    .slots-frame {
+      background: var(--bg-void);
+      border: 1px solid var(--neon-purple);
+      box-shadow: inset 0 0 18px rgba(176, 38, 255, 0.18);
       border-radius: 16px;
       padding: 14px 10px;
     }
 
-    .reels-row {
+    .slots-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
-    .reel-cell {
+    .slot-drum {
       height: 96px;
-      background: var(--bg-elev-1);
-      border: 1px solid var(--stroke);
+      background: var(--bg-card);
+      border: 1px solid var(--border-neon);
       border-radius: 13px;
       display: flex;
       align-items: center;
@@ -481,17 +511,17 @@
       font-size: 42px;
     }
 
-    .reel-cell.hit {
-      border-color: #34d399;
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
+    .slot-drum.hit {
+      border-color: var(--neon-lime);
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.48);
     }
 
-    .crash-stage {
+    .crash-frame {
       position: relative;
       height: 206px;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
-      border-radius: 14px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-neon);
+      border-radius: 15px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -505,25 +535,29 @@
       height: 100%;
     }
 
-    .crash-mult {
+    .crash-num {
       position: relative;
       z-index: 2;
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 40px;
-      font-weight: 700;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 38px;
+      font-weight: 900;
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
     }
 
-    .section-header {
+    /* INVENTORY & ADMIN */
+    .top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
-    .section-header h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
+    .top-row h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
     }
 
     .inv-grid {
@@ -532,115 +566,123 @@
       gap: 10px;
     }
 
-    .inv-card {
-      background: var(--bg-elev-1);
-      border: 1px solid var(--stroke);
+    .inv-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
       border-radius: 18px;
       padding: 12px;
       text-align: center;
     }
 
-    .inv-card img {
+    .inv-box img {
       width: 68px;
       height: 68px;
       object-fit: contain;
     }
 
-    .btn-sm {
+    .n-btn {
       padding: 7px 11px;
       border-radius: 10px;
       border: none;
-      font-size: 11px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-sm.green {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border: 1px solid rgba(52, 211, 153, 0.35);
+    .n-btn.lime {
+      background: rgba(57, 255, 20, 0.15);
+      color: var(--neon-lime);
+      border: 1px solid var(--neon-lime);
     }
 
-    .btn-sm.violet {
-      background: rgba(139, 92, 246, 0.22);
-      color: #c4b5fd;
-      border: 1px solid rgba(167, 139, 250, 0.35);
+    .n-btn.pink {
+      background: rgba(255, 42, 133, 0.16);
+      color: #ff80b5;
+      border: 1px solid var(--neon-pink);
     }
 
-    .btn-sm.red {
-      background: rgba(244, 63, 94, 0.18);
-      color: #fda4af;
-      border: 1px solid rgba(244, 63, 94, 0.35);
+    .n-btn.red {
+      background: rgba(255, 30, 86, 0.16);
+      color: #ff7597;
+      border: 1px solid var(--neon-red);
     }
 
-    .subtabs {
+    .admin-sub {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: var(--bg-elev-1);
-      border: 1px solid var(--stroke);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
       padding: 5px;
       border-radius: 15px;
       margin-bottom: 12px;
     }
 
-    .subtabs button {
+    .admin-sub button {
       border: none;
       background: transparent;
-      color: var(--ink-2);
+      color: var(--text-dim);
       padding: 8px 6px;
       border-radius: 11px;
-      font-size: 11.5px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .subtabs button.active {
-      background: var(--bg-elev-3);
-      color: var(--ink-1);
-      border: 1px solid var(--stroke-strong);
+    .admin-sub button.active {
+      background: rgba(0, 240, 255, 0.18);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
     }
 
-    .field {
+    .n-field {
       margin-bottom: 10px;
     }
 
-    .field label {
+    .n-field label {
       display: block;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-2);
+      font-weight: 700;
+      color: var(--text-dim);
       margin-bottom: 4px;
     }
 
-    .field input {
+    .n-field input {
       width: 100%;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
+      background: var(--bg-void);
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 10px 12px;
-      color: var(--ink-1);
+      color: #fff;
       font-size: 13px;
       font-weight: 600;
       outline: none;
     }
 
-    .gift-item {
+    .n-field input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+    }
+
+    .gift-pill-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
+      background: var(--bg-void);
+      border: 1px solid var(--border-soft);
       padding: 8px 10px;
       border-radius: 12px;
       margin-bottom: 6px;
     }
 
-    .modal-backdrop {
+    /* MODALS */
+    .n-modal-bg {
       position: fixed;
       inset: 0;
-      background: rgba(3, 4, 9, 0.85);
+      background: rgba(2, 3, 8, 0.86);
       backdrop-filter: blur(10px);
       z-index: 260;
       display: none;
@@ -649,71 +691,74 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
+    .n-modal-bg.open {
       display: flex;
     }
 
-    .modal-box {
+    .n-modal {
       width: 100%;
       max-width: 450px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--bg-elev-1);
-      border: 1px solid var(--stroke);
+      background: var(--bg-card);
+      border: 1px solid var(--border-neon);
+      box-shadow: 0 0 32px rgba(0, 240, 255, 0.2);
       border-radius: 22px;
       padding: 20px;
       position: relative;
     }
 
-    .modal-x {
+    .n-close {
       position: absolute;
       top: 14px;
       right: 14px;
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      border: 1px solid var(--stroke);
-      background: var(--bg-elev-2);
-      color: var(--ink-1);
-      font-weight: 700;
+      border: 1px solid var(--neon-pink);
+      background: var(--bg-void);
+      color: var(--neon-pink);
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .roulette-box {
+    .reel-window {
       position: relative;
       height: 120px;
-      background: var(--bg-base);
-      border: 1px solid var(--stroke-strong);
+      background: var(--bg-void);
+      border: 1.5px solid var(--neon-cyan);
+      box-shadow: inset 0 0 20px rgba(0, 240, 255, 0.18);
       border-radius: 16px;
       overflow: hidden;
       margin: 14px 0;
     }
 
-    .roulette-line {
+    .reel-pointer {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 50%;
-      width: 2px;
-      background: var(--accent-gold);
+      width: 2.5px;
+      background: var(--neon-pink);
+      box-shadow: 0 0 12px var(--neon-pink);
       transform: translateX(-50%);
       z-index: 8;
     }
 
-    .roulette-track {
+    .reel-belt {
       display: flex;
       height: 100%;
       align-items: center;
       will-change: transform;
     }
 
-    .roulette-card {
+    .reel-item {
       width: 104px;
       min-width: 104px;
       height: 100px;
       margin: 0 4px;
-      background: var(--bg-elev-2);
-      border: 1px solid var(--stroke);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
       border-radius: 13px;
       display: flex;
       flex-direction: column;
@@ -724,18 +769,18 @@
       flex-shrink: 0;
     }
 
-    .roulette-card.won {
-      border-color: #34d399;
-      box-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
+    .reel-item.won {
+      border-color: var(--neon-lime);
+      box-shadow: 0 0 18px rgba(57, 255, 20, 0.55);
     }
 
-    .roulette-card img {
+    .reel-item img {
       width: 48px;
       height: 48px;
       object-fit: contain;
     }
 
-    .roulette-card span {
+    .reel-item span {
       font-size: 10px;
       font-weight: 700;
       margin-top: 4px;
@@ -745,48 +790,50 @@
       text-overflow: ellipsis;
     }
 
-    .drops-grid {
+    .inside-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-top: 10px;
     }
 
-    .drop-item {
-      background: var(--bg-base);
-      border: 1px solid var(--stroke);
+    .inside-card {
+      background: var(--bg-void);
+      border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 8px;
       text-align: center;
     }
 
-    .drop-item img {
+    .inside-card img {
       width: 42px;
       height: 42px;
       object-fit: contain;
     }
 
-    .bottom-bar {
+    /* BOTTOM NAV */
+    .neon-dock {
       position: fixed;
       left: 12px;
       right: 12px;
       bottom: 12px;
       z-index: 160;
-      background: rgba(13, 16, 27, 0.92);
+      background: rgba(10, 11, 22, 0.92);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--stroke);
-      border-radius: 20px;
+      border: 1px solid var(--border-neon);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.16);
+      border-radius: 21px;
       padding: 7px 6px;
       display: flex;
       justify-content: space-around;
     }
 
-    .nav-btn {
+    .dock-item {
       flex: 1;
       background: transparent;
       border: none;
-      color: var(--ink-3);
+      color: var(--text-dim);
       padding: 6px 4px;
       border-radius: 14px;
       display: flex;
@@ -798,12 +845,18 @@
       cursor: pointer;
     }
 
-    .nav-btn.active {
-      color: var(--ink-1);
-      background: rgba(14, 165, 233, 0.14);
+    .dock-item.active {
+      color: #fff;
+      background: rgba(0, 240, 255, 0.15);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
     }
 
-    .nav-ico {
+    .dock-item.active .d-ico {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    .d-ico {
       font-size: 18px;
       line-height: 1.1;
     }
@@ -811,54 +864,54 @@
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-badge">💎</div>
+  <header class="neon-header">
+    <div class="brand-box">
+      <div class="brand-gem">⚡</div>
       <div>
-        <div class="brand-name">MellstroyGift</div>
-        <div class="brand-tag">TON Cases & Games</div>
+        <div class="brand-name">MELLSTROY GIFT</div>
+        <div class="brand-sub">NEON TON ARENA</div>
       </div>
     </div>
-    <div class="balance-chip">
-      <span class="balance-text" id="balanceDisplay">25.00 TON</span>
-      <button type="button" class="balance-add" onclick="addDemoBalance()" title="Пополнить тест TON">+</button>
+    <div class="neon-wallet">
+      <span class="neon-bal" id="balanceDisplay">25.00 TON</span>
+      <button type="button" class="neon-plus" onclick="addDemoBalance()" title="Пополнить тест TON">+</button>
     </div>
   </header>
 
-  <div class="toast" id="toast"></div>
+  <div class="neon-toast" id="toast"></div>
 
-  <main class="container">
+  <main class="app-wrap">
     <section id="page-cases" class="page active">
-      <div class="banner">
+      <div class="neon-hero">
         <div>
-          <h1>Кейсы за TON</h1>
-          <p>Кейсы сохраняются автоматически</p>
+          <h1>NEON CASES</h1>
+          <p>Мгновенное сохранение без задержек</p>
         </div>
-        <div class="db-pill" id="dbPill">Локально</div>
+        <div class="neon-badge" id="saveBadge">СОХРАНЕНО</div>
       </div>
       <div class="cases-grid" id="casesGrid"></div>
     </section>
 
     <section id="page-games" class="page">
-      <div class="games-nav">
-        <button type="button" class="g-btn active" onclick="switchGame('plinko', this)">Plinko</button>
-        <button type="button" class="g-btn" onclick="switchGame('mines', this)">Mines</button>
-        <button type="button" class="g-btn" onclick="switchGame('slots', this)">Slots</button>
-        <button type="button" class="g-btn" onclick="switchGame('crash', this)">Crash</button>
+      <div class="games-tabs">
+        <button type="button" class="g-pill active" onclick="switchGame('plinko', this)">Plinko</button>
+        <button type="button" class="g-pill" onclick="switchGame('mines', this)">Mines</button>
+        <button type="button" class="g-pill" onclick="switchGame('slots', this)">Slots</button>
+        <button type="button" class="g-pill" onclick="switchGame('crash', this)">Crash</button>
       </div>
 
-      <div id="game-plinko" class="card">
+      <div id="game-plinko" class="neon-card">
         <canvas id="plinkoCanvas"></canvas>
-        <div class="plinko-bar" id="plinkoMultipliers"></div>
-        <div class="row-controls">
-          <div class="input-pill">
+        <div class="plinko-row" id="plinkoMultipliers"></div>
+        <div class="ctrl-row">
+          <div class="ctrl-box">
             <input type="number" id="plinkoBet" value="1" min="0.1" step="0.1">
-            <div class="mini-steps">
+            <div class="mult-mini">
               <button type="button" onclick="multBet('plinkoBet', 0.5)">½</button>
               <button type="button" onclick="multBet('plinkoBet', 2)">2x</button>
             </div>
           </div>
-          <div class="input-pill" style="max-width: 114px;">
+          <div class="ctrl-box" style="max-width: 114px;">
             <select id="plinkoRisk" onchange="renderPlinkoMultipliers()">
               <option value="low">Low</option>
               <option value="med" selected>Medium</option>
@@ -866,24 +919,24 @@
             </select>
           </div>
         </div>
-        <button type="button" class="btn-main" id="plinkoDropBtn" onclick="dropPlinkoBall()">Бросить шар (TON)</button>
+        <button type="button" class="neon-cta" id="plinkoDropBtn" onclick="dropPlinkoBall()">Бросить шар (TON)</button>
       </div>
 
-      <div id="game-mines" class="card" style="display:none;">
-        <div class="mines-top">
-          <span>След. икс: <strong id="minesNextMult" style="color:#34d399">1.12x</strong></span>
-          <span>Выигрыш: <strong id="minesCurrentWin" style="color:var(--accent-cyan)">0.00 TON</strong></span>
+      <div id="game-mines" class="neon-card" style="display:none;">
+        <div class="mines-bar">
+          <span>След. икс: <strong id="minesNextMult" style="color:var(--neon-lime)">1.12x</strong></span>
+          <span>Выигрыш: <strong id="minesCurrentWin" style="color:var(--neon-cyan)">0.00 TON</strong></span>
         </div>
-        <div class="mines-grid" id="minesGrid"></div>
-        <div class="row-controls">
-          <div class="input-pill">
+        <div class="mines-board" id="minesGrid"></div>
+        <div class="ctrl-row">
+          <div class="ctrl-box">
             <input type="number" id="minesBet" value="1" min="0.1" step="0.1">
-            <div class="mini-steps">
+            <div class="mult-mini">
               <button type="button" onclick="multBet('minesBet', 0.5)">½</button>
               <button type="button" onclick="multBet('minesBet', 2)">2x</button>
             </div>
           </div>
-          <div class="input-pill" style="max-width: 114px;">
+          <div class="ctrl-box" style="max-width: 114px;">
             <select id="minesCount">
               <option value="3" selected>3 мины</option>
               <option value="5">5 мин</option>
@@ -892,65 +945,65 @@
             </select>
           </div>
         </div>
-        <button type="button" class="btn-main" id="minesActionBtn" onclick="handleMinesAction()">Начать игру</button>
+        <button type="button" class="neon-cta" id="minesActionBtn" onclick="handleMinesAction()">Начать игру</button>
       </div>
 
-      <div id="game-slots" class="card" style="display:none;">
-        <div class="slots-box">
-          <div class="reels-row">
-            <div class="reel-cell" id="reel1">💎</div>
-            <div class="reel-cell" id="reel2">👑</div>
-            <div class="reel-cell" id="reel3">💎</div>
+      <div id="game-slots" class="neon-card" style="display:none;">
+        <div class="slots-frame">
+          <div class="slots-grid">
+            <div class="slot-drum" id="reel1">💎</div>
+            <div class="slot-drum" id="reel2">👑</div>
+            <div class="slot-drum" id="reel3">💎</div>
           </div>
-          <div id="slotsLastWin" style="margin-top:10px; text-align:center; font-size:12px; font-weight:700; color:var(--accent-gold); min-height:18px;">
-            3 одинаковых символа — крупный множитель
+          <div id="slotsLastWin" style="margin-top:10px; text-align:center; font-size:12px; font-weight:700; color:var(--neon-gold); min-height:18px;">
+            3 одинаковых символа — неон-икс
           </div>
         </div>
-        <div class="row-controls">
-          <div class="input-pill">
+        <div class="ctrl-row">
+          <div class="ctrl-box">
             <input type="number" id="slotsBet" value="1" min="0.1" step="0.1">
-            <div class="mini-steps">
+            <div class="mult-mini">
               <button type="button" onclick="multBet('slotsBet', 0.5)">½</button>
               <button type="button" onclick="multBet('slotsBet', 2)">2x</button>
             </div>
           </div>
         </div>
-        <button type="button" class="btn-main" id="slotsSpinBtn" onclick="spinSlots()">Крутить слоты</button>
+        <button type="button" class="neon-cta" id="slotsSpinBtn" onclick="spinSlots()">Крутить слоты</button>
       </div>
 
-      <div id="game-crash" class="card" style="display:none;">
-        <div class="crash-stage">
+      <div id="game-crash" class="neon-card" style="display:none;">
+        <div class="crash-frame">
           <canvas id="crashCanvas"></canvas>
-          <div class="crash-mult" id="crashMultDisplay">1.00x</div>
+          <div class="crash-num" id="crashMultDisplay">1.00x</div>
         </div>
-        <div class="row-controls">
-          <div class="input-pill">
+        <div class="ctrl-row">
+          <div class="ctrl-box">
             <input type="number" id="crashBet" value="1" min="0.1" step="0.1">
-            <div class="mini-steps">
+            <div class="mult-mini">
               <button type="button" onclick="multBet('crashBet', 0.5)">½</button>
               <button type="button" onclick="multBet('crashBet', 2)">2x</button>
             </div>
           </div>
         </div>
-        <button type="button" class="btn-main" id="crashActionBtn" onclick="handleCrashAction()">Запустить ракету</button>
+        <button type="button" class="neon-cta" id="crashActionBtn" onclick="handleCrashAction()">Запустить ракету</button>
       </div>
     </section>
 
     <section id="page-inv" class="page">
-      <div class="section-header">
-        <h2>Мои подарки</h2>
-        <button type="button" class="btn-sm green" onclick="sellAllGifts()">Продать всё</button>
+      <div class="top-row">
+        <h2>ИНВЕНТАРЬ</h2>
+        <button type="button" class="n-btn lime" onclick="sellAllGifts()">Продать всё</button>
       </div>
       <div class="inv-grid" id="invGrid"></div>
     </section>
 
     <section id="page-admin" class="page">
-      <div class="section-header">
-        <h2>Админ-панель</h2>
-        <button type="button" class="btn-sm violet" onclick="restoreDefaultCases()">Восстановить кейсы</button>
+      <div class="top-row">
+        <h2>АДМИНКА</h2>
+        <button type="button" class="n-btn pink" onclick="restoreDefaultCases()">Сброс кейсов</button>
       </div>
 
-      <div class="subtabs">
+      <div class="admin-sub">
         <button type="button" class="active" onclick="switchAdminTab('cases', this)">Кейсы</button>
         <button type="button" onclick="switchAdminTab('balance', this)">Баланс</button>
         <button type="button" onclick="switchAdminTab('chances', this)">Шансы</button>
@@ -958,133 +1011,133 @@
 
       <div id="admin-tab-cases">
         <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
-          <button type="button" class="btn-sm green" onclick="openCaseEditor()">+ Новый кейс</button>
+          <button type="button" class="n-btn lime" onclick="openCaseEditor()">+ Новый кейс</button>
         </div>
         <div id="adminCasesList"></div>
       </div>
 
       <div id="admin-tab-balance" style="display:none;">
-        <div class="card">
-          <div style="font-weight:700; font-size:14px; margin-bottom:10px;">Выдать баланс по Telegram ID</div>
-          <div class="field">
+        <div class="neon-card">
+          <div style="font-weight:800; font-size:14px; margin-bottom:10px;">Выдать баланс по Telegram ID</div>
+          <div class="n-field">
             <label>Telegram ID игрока</label>
             <input type="number" id="targetUserIdInput" placeholder="5200591975">
           </div>
-          <div class="field">
+          <div class="n-field">
             <label>Сумма в TON</label>
             <input type="number" id="giveTonAmountInput" value="10" step="0.1" min="0.1">
           </div>
-          <button type="button" class="btn-main success" onclick="giveBalanceById()">Выдать TON</button>
+          <button type="button" class="neon-cta lime" onclick="giveBalanceById()">Выдать TON</button>
         </div>
       </div>
 
       <div id="admin-tab-chances" style="display:none;">
-        <div class="card">
-          <div style="font-weight:700; font-size:14px; margin-bottom:10px;">Шансы выигрышей в играх (%)</div>
-          <div class="field">
+        <div class="neon-card">
+          <div style="font-weight:800; font-size:14px; margin-bottom:10px;">Шансы выигрышей в играх (%)</div>
+          <div class="n-field">
             <label>Plinko (1–100%)</label>
             <input type="number" id="chancePlinkoInput" min="1" max="100">
           </div>
-          <div class="field">
+          <div class="n-field">
             <label>Mines (1–100%)</label>
             <input type="number" id="chanceMinesInput" min="1" max="100">
           </div>
-          <div class="field">
+          <div class="n-field">
             <label>Slots (1–100%)</label>
             <input type="number" id="chanceSlotsInput" min="1" max="100">
           </div>
-          <div class="field">
+          <div class="n-field">
             <label>Crash (1–100%)</label>
             <input type="number" id="chanceCrashInput" min="1" max="100">
           </div>
-          <button type="button" class="btn-main" onclick="saveGameChances()">Сохранить шансы</button>
+          <button type="button" class="neon-cta" onclick="saveGameChances()">Сохранить шансы</button>
         </div>
       </div>
     </section>
   </main>
 
-  <div class="modal-backdrop" id="caseModal">
-    <div class="modal-box">
-      <button type="button" class="modal-x" onclick="closeModal('caseModal')">✕</button>
-      <h3 id="modalCaseTitle" style="text-align:center; font-weight:800; padding-right:24px;">Кейс</h3>
+  <div class="n-modal-bg" id="caseModal">
+    <div class="n-modal">
+      <button type="button" class="n-close" onclick="closeModal('caseModal')">✕</button>
+      <h3 id="modalCaseTitle" style="text-align:center; font-family:'Orbitron',sans-serif; font-weight:800; padding-right:24px;">КЕЙС</h3>
 
-      <div class="roulette-box">
-        <div class="roulette-line"></div>
-        <div class="roulette-track" id="rouletteTrack"></div>
+      <div class="reel-window">
+        <div class="reel-pointer"></div>
+        <div class="reel-belt" id="rouletteTrack"></div>
       </div>
 
-      <button type="button" class="btn-main" id="openCaseBtn" onclick="spinCaseRoulette()">Открыть</button>
+      <button type="button" class="neon-cta" id="openCaseBtn" onclick="spinCaseRoulette()">Открыть</button>
 
-      <div style="margin-top:14px; font-size:12px; font-weight:700; color:var(--ink-2);">Содержимое:</div>
-      <div class="drops-grid" id="modalCaseContents"></div>
+      <div style="margin-top:14px; font-size:12px; font-weight:700; color:var(--text-dim);">Внутри кейса:</div>
+      <div class="inside-grid" id="modalCaseContents"></div>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="adminEditorModal">
-    <div class="modal-box">
-      <button type="button" class="modal-x" onclick="closeModal('adminEditorModal')">✕</button>
-      <h3 id="editorTitle" style="font-weight:800; margin-bottom:14px;">Редактор кейса</h3>
+  <div class="n-modal-bg" id="adminEditorModal">
+    <div class="n-modal">
+      <button type="button" class="n-close" onclick="closeModal('adminEditorModal')">✕</button>
+      <h3 id="editorTitle" style="font-family:'Orbitron',sans-serif; font-weight:800; margin-bottom:14px;">РЕДАКТОР КЕЙСА</h3>
 
-      <div class="field">
+      <div class="n-field">
         <label>Название кейса</label>
-        <input type="text" id="editCaseName" placeholder="Например: TON Занос">
+        <input type="text" id="editCaseName" placeholder="Например: NEON ЗАНОС">
       </div>
-      <div class="field">
+      <div class="n-field">
         <label>Цена открытия (TON)</label>
         <input type="number" id="editCasePrice" step="0.1" placeholder="5">
       </div>
-      <div class="field">
+      <div class="n-field">
         <label>Фото кейса (ссылка https:// или файл)</label>
         <input type="text" id="editCaseImg" placeholder="https://...">
-        <input type="file" accept="image/*" style="margin-top:6px; font-size:11px; color:var(--ink-2);" onchange="handleImageUpload(this, 'editCaseImg')">
+        <input type="file" accept="image/*" style="margin-top:6px; font-size:11px; color:var(--text-dim);" onchange="handleImageUpload(this, 'editCaseImg')">
       </div>
 
       <div style="font-weight:700; font-size:13px; margin:12px 0 6px;">Подарки внутри кейса:</div>
       <div id="editorGiftsList"></div>
 
-      <div style="background:var(--bg-base); border:1px solid var(--stroke); border-radius:14px; padding:12px; margin-top:10px;">
-        <div id="giftFormHeader" style="font-size:12px; font-weight:700; color:var(--accent-cyan); margin-bottom:8px;">Добавить подарок</div>
-        <div class="field">
+      <div style="background:var(--bg-void); border:1px solid var(--border-soft); border-radius:14px; padding:12px; margin-top:10px;">
+        <div id="giftFormHeader" style="font-size:12px; font-weight:700; color:var(--neon-cyan); margin-bottom:8px;">Добавить подарок</div>
+        <div class="n-field">
           <label>Название подарка</label>
           <input type="text" id="giftNameInput" placeholder="Например: Telegram Premium">
         </div>
         <div style="display:flex; gap:8px;">
-          <div class="field" style="flex:1;">
+          <div class="n-field" style="flex:1;">
             <label>Цена (TON)</label>
             <input type="number" id="giftPriceInput" step="0.1" placeholder="3.5">
           </div>
-          <div class="field" style="flex:1;">
+          <div class="n-field" style="flex:1;">
             <label>Шанс (вес)</label>
             <input type="number" id="giftChanceInput" placeholder="25" min="1">
           </div>
         </div>
-        <div class="field">
+        <div class="n-field">
           <label>Фото подарка (ссылка https:// или файл)</label>
           <input type="text" id="giftImgInput" placeholder="https://...">
-          <input type="file" accept="image/*" style="margin-top:6px; font-size:11px; color:var(--ink-2);" onchange="handleImageUpload(this, 'giftImgInput')">
+          <input type="file" accept="image/*" style="margin-top:6px; font-size:11px; color:var(--text-dim);" onchange="handleImageUpload(this, 'giftImgInput')">
         </div>
-        <button type="button" class="btn-sm violet" style="width:100%; padding:9px;" onclick="saveGiftToCurrentCase()">Сохранить подарок</button>
+        <button type="button" class="n-btn pink" style="width:100%; padding:9px;" onclick="saveGiftToCurrentCase()">Сохранить подарок</button>
       </div>
 
-      <button type="button" class="btn-main success" onclick="saveCaseChanges()">Сохранить кейс</button>
+      <button type="button" class="neon-cta lime" onclick="saveCaseChanges()">Сохранить кейс</button>
     </div>
   </div>
 
-  <nav class="bottom-bar">
-    <button type="button" class="nav-btn active" onclick="switchTab('cases', this)">
-      <span class="nav-ico">🎁</span>
+  <nav class="neon-dock">
+    <button type="button" class="dock-item active" onclick="switchTab('cases', this)">
+      <span class="d-ico">🎁</span>
       <span>Кейсы</span>
     </button>
-    <button type="button" class="nav-btn" onclick="switchTab('games', this)">
-      <span class="nav-ico">🎮</span>
+    <button type="button" class="dock-item" onclick="switchTab('games', this)">
+      <span class="d-ico">🎮</span>
       <span>Игры</span>
     </button>
-    <button type="button" class="nav-btn" onclick="switchTab('inv', this)">
-      <span class="nav-ico">🎒</span>
+    <button type="button" class="dock-item" onclick="switchTab('inv', this)">
+      <span class="d-ico">🎒</span>
       <span>Инвентарь</span>
     </button>
-    <button type="button" class="nav-btn" id="navAdminBtn" style="display:none;" onclick="switchTab('admin', this)">
-      <span class="nav-ico">⚙️</span>
+    <button type="button" class="dock-item" id="navAdminBtn" style="display:none;" onclick="switchTab('admin', this)">
+      <span class="d-ico">⚙️</span>
       <span>Админ</span>
     </button>
   </nav>
@@ -1101,8 +1154,8 @@
     if (tg) {
       tg.ready();
       tg.expand();
-      if (tg.setHeaderColor) tg.setHeaderColor('#06070d');
-      if (tg.setBackgroundColor) tg.setBackgroundColor('#06070d');
+      if (tg.setHeaderColor) tg.setHeaderColor('#04040a');
+      if (tg.setBackgroundColor) tg.setBackgroundColor('#04040a');
     }
 
     const currentUserId = tg?.initDataUnsafe?.user?.id;
@@ -1114,18 +1167,19 @@
     }
 
     const KEYS = {
-      balance: 'mg_v7_bal',
-      inventory: 'mg_v7_inv',
-      cases: 'mg_v7_cases',
-      backupCases: 'mg_v7_cases_backup',
-      chances: 'mg_v7_chances',
-      userBalances: 'mg_v7_uid_bal'
+      balance: 'mg_neon_v8_bal',
+      inventory: 'mg_neon_v8_inv',
+      cases: 'mg_neon_v8_cases',
+      backupCases: 'mg_neon_v8_cases_backup',
+      chances: 'mg_neon_v8_chances',
+      userBalances: 'mg_neon_v8_uid_bal',
+      customFlag: 'mg_neon_v8_custom'
     };
 
     const defaultCases = [
       {
         id: 1,
-        name: "TON СТАРТ",
+        name: "NEON СТАРТ",
         price: 2.5,
         img: "https://cdn-icons-png.flaticon.com/512/4213/4213958.png",
         gifts: [
@@ -1136,7 +1190,7 @@
       },
       {
         id: 2,
-        name: "MELLSTROY VIP",
+        name: "CYBER VIP",
         price: 10.0,
         img: "https://cdn-icons-png.flaticon.com/512/679/679720.png",
         gifts: [
@@ -1150,48 +1204,40 @@
     function parseSafe(raw, fallback) {
       try {
         if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
-        return parsed ?? fallback;
+        const p = JSON.parse(raw);
+        return p ?? fallback;
       } catch (_) {
         return fallback;
       }
     }
 
-    function readBestLocalCases() {
-      const candidates = [
+    function readLocalCasesInstant() {
+      const sources = [
         parseSafe(localStorage.getItem(KEYS.cases), null),
         parseSafe(localStorage.getItem(KEYS.backupCases), null),
-        parseSafe(localStorage.getItem('mg_cases_v6'), null),
-        parseSafe(localStorage.getItem('mg_ton_cases_cache_v5'), null)
+        parseSafe(localStorage.getItem('mg_v7_cases'), null),
+        parseSafe(localStorage.getItem('mg_v7_cases_backup'), null),
+        parseSafe(localStorage.getItem('mg_cases_v6'), null)
       ];
-      for (const list of candidates) {
-        if (Array.isArray(list) && list.length > 0) {
-          return list;
-        }
+      for (const s of sources) {
+        if (Array.isArray(s) && s.length > 0) return s;
       }
       return JSON.parse(JSON.stringify(defaultCases));
     }
 
-    let parsedBal = parseFloat(localStorage.getItem(KEYS.balance) ?? localStorage.getItem('mg_bal_v6'));
+    let parsedBal = parseFloat(localStorage.getItem(KEYS.balance) ?? localStorage.getItem('mg_v7_bal') ?? localStorage.getItem('mg_bal_v6'));
     let balance = Number.isFinite(parsedBal) ? parsedBal : 25.0;
-    let inventory = parseSafe(localStorage.getItem(KEYS.inventory) ?? localStorage.getItem('mg_inv_v6'), []);
-    let userBalancesById = parseSafe(localStorage.getItem(KEYS.userBalances) ?? localStorage.getItem('mg_uid_bal_v6'), {});
-    let gameChances = parseSafe(localStorage.getItem(KEYS.chances) ?? localStorage.getItem('mg_chances_v6'), {
+    let inventory = parseSafe(localStorage.getItem(KEYS.inventory) ?? localStorage.getItem('mg_v7_inv') ?? localStorage.getItem('mg_inv_v6'), []);
+    let userBalancesById = parseSafe(localStorage.getItem(KEYS.userBalances) ?? localStorage.getItem('mg_v7_uid_bal'), {});
+    let gameChances = parseSafe(localStorage.getItem(KEYS.chances) ?? localStorage.getItem('mg_v7_chances'), {
       plinko: 55,
       mines: 75,
       slots: 45,
       crash: 55
     });
 
-    let casesData = readBestLocalCases();
-    let lastSig = JSON.stringify(casesData);
-
-    function setDbPill(text, state = '') {
-      const el = document.getElementById('dbPill');
-      if (!el || el.textContent === text) return;
-      el.textContent = text;
-      el.className = 'db-pill' + (state ? ' ' + state : '');
-    }
+    let casesData = readLocalCasesInstant();
+    let hasLocalEdits = localStorage.getItem(KEYS.customFlag) === '1';
 
     function fmtTon(v) {
       const n = Number(v || 0);
@@ -1204,10 +1250,16 @@
       t.style.display = 'block';
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('medium');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2300);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2000);
     }
 
-    function saveCloudSafe(key, val) {
+    function flashBadge(label = 'СОХРАНЕНО') {
+      const b = document.getElementById('saveBadge');
+      if (!b) return;
+      b.textContent = label;
+    }
+
+    function writeCloudInstant(key, val) {
       if (!hasCloud) return;
       try {
         const str = String(val);
@@ -1217,10 +1269,10 @@
       } catch (_) {}
     }
 
-    function saveAll() {
+    // Мгновенное сохранение без ожидания сети
+    function saveInstant() {
       balance = Math.max(0, +Number(balance).toFixed(4));
       const casesJson = JSON.stringify(casesData);
-      lastSig = casesJson;
 
       try {
         localStorage.setItem(KEYS.balance, String(balance));
@@ -1231,181 +1283,148 @@
         localStorage.setItem(KEYS.inventory, JSON.stringify(inventory));
         localStorage.setItem(KEYS.chances, JSON.stringify(gameChances));
         localStorage.setItem(KEYS.userBalances, JSON.stringify(userBalancesById));
+        if (hasLocalEdits) {
+          localStorage.setItem(KEYS.customFlag, '1');
+        }
       } catch (_) {
-        showToast('Фото слишком большое — вставь ссылку https://');
+        showToast('Слишком тяжёлое фото — вставь ссылку https://');
       }
 
-      saveCloudSafe(KEYS.balance, String(balance));
-      saveCloudSafe(KEYS.inventory, JSON.stringify(inventory));
-      saveCloudSafe(KEYS.chances, JSON.stringify(gameChances));
+      writeCloudInstant(KEYS.balance, String(balance));
+      writeCloudInstant(KEYS.inventory, JSON.stringify(inventory));
+      writeCloudInstant(KEYS.chances, JSON.stringify(gameChances));
+      if (hasLocalEdits) writeCloudInstant(KEYS.customFlag, '1');
       if (casesData.length > 0 && casesJson.length <= 3900) {
-        saveCloudSafe(KEYS.cases, casesJson);
+        writeCloudInstant(KEYS.cases, casesJson);
       }
 
       document.getElementById('balanceDisplay').textContent = fmtTon(balance);
+      flashBadge('СОХРАНЕНО');
     }
 
-    function hydrateFromCloud() {
+    // Фоновая синхронизация с CloudStorage без затирания локальных правок
+    function hydrateCloudBackground() {
       if (!hasCloud) return;
       try {
         tg.CloudStorage.getItems([KEYS.balance, KEYS.inventory, KEYS.cases, KEYS.chances], (err, vals) => {
           if (err || !vals) return;
-          let updated = false;
-
-          if (vals[KEYS.cases] && casesData.length === 0) {
+          if (!hasLocalEdits && vals[KEYS.cases]) {
             const cloudCases = parseSafe(vals[KEYS.cases], null);
             if (Array.isArray(cloudCases) && cloudCases.length > 0) {
-              casesData = cloudCases;
-              lastSig = JSON.stringify(casesData);
-              localStorage.setItem(KEYS.cases, lastSig);
-              localStorage.setItem(KEYS.backupCases, lastSig);
-              updated = true;
+              const nextJson = JSON.stringify(cloudCases);
+              if (nextJson !== JSON.stringify(casesData)) {
+                casesData = cloudCases;
+                localStorage.setItem(KEYS.cases, nextJson);
+                localStorage.setItem(KEYS.backupCases, nextJson);
+                renderCases();
+              }
             }
           }
-
           if (vals[KEYS.balance]) {
             const b = parseFloat(vals[KEYS.balance]);
-            if (Number.isFinite(b) && b > 0 && balance === 25.0) {
+            if (Number.isFinite(b) && b > 0 && !localStorage.getItem(KEYS.balance)) {
               balance = b;
-              localStorage.setItem(KEYS.balance, String(balance));
               document.getElementById('balanceDisplay').textContent = fmtTon(balance);
             }
           }
-
           if (vals[KEYS.inventory] && inventory.length === 0) {
             const cloudInv = parseSafe(vals[KEYS.inventory], null);
             if (Array.isArray(cloudInv) && cloudInv.length > 0) {
               inventory = cloudInv;
-              localStorage.setItem(KEYS.inventory, JSON.stringify(inventory));
             }
           }
-
           if (vals[KEYS.chances]) {
             const cloudCh = parseSafe(vals[KEYS.chances], null);
             if (cloudCh && typeof cloudCh === 'object') {
               gameChances = { ...gameChances, ...cloudCh };
-              localStorage.setItem(KEYS.chances, JSON.stringify(gameChances));
-            }
-          }
-
-          if (updated) {
-            renderCases();
-            if (document.getElementById('page-admin').classList.contains('active')) {
-              renderAdminCases();
             }
           }
         });
       } catch (_) {}
     }
 
-    async function sbReq(path, method = 'GET', body = null) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-          method,
-          signal: controller.signal,
-          headers: {
-            'apikey': SUPABASE_PUBLISHABLE_KEY,
-            'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
-          },
-          body: body ? JSON.stringify(body) : null
-        });
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(txt || `HTTP ${res.status}`);
+    // Фоновая отправка в Supabase без блокировки UI
+    function pushCaseBackground(caseObj, idx = 0) {
+      if (!hasSupabase) return;
+      fetch(`${SUPABASE_URL}/rest/v1/cases?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          id: Number(caseObj.id),
+          name: String(caseObj.name),
+          price: Number(caseObj.price),
+          img: String(caseObj.img),
+          gifts: Array.isArray(caseObj.gifts) ? caseObj.gifts : [],
+          sort_order: Number(caseObj.sort_order ?? (idx + 1))
+        })
+      }).catch(() => {});
+    }
+
+    function deleteCaseBackground(id) {
+      if (!hasSupabase) return;
+      fetch(`${SUPABASE_URL}/rest/v1/cases?id=eq.${Number(id)}`, {
+        method: 'DELETE',
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+          'Content-Type': 'application/json'
         }
-        if (res.status === 204) return null;
-        const txt = await res.text();
-        return txt ? JSON.parse(txt) : null;
-      } finally {
-        clearTimeout(timer);
-      }
+      }).catch(() => {});
     }
 
-    async function sbUpsert(caseObj, idx = 0) {
-      if (!hasSupabase) return;
-      await sbReq('cases?on_conflict=id', 'POST', {
-        id: Number(caseObj.id),
-        name: String(caseObj.name),
-        price: Number(caseObj.price),
-        img: String(caseObj.img),
-        gifts: Array.isArray(caseObj.gifts) ? caseObj.gifts : [],
-        sort_order: Number(caseObj.sort_order ?? (idx + 1))
-      });
-    }
-
-    async function sbDelete(id) {
-      if (!hasSupabase) return;
-      await sbReq(`cases?id=eq.${Number(id)}`, 'DELETE');
-    }
-
-    async function syncSupabase() {
-      if (!hasSupabase) {
-        setDbPill('Локально');
-        return;
-      }
-      try {
-        const rows = await sbReq('cases?select=*&order=sort_order.asc,id.asc', 'GET');
-        if (Array.isArray(rows) && rows.length > 0) {
-          const mapped = rows.map(r => ({
-            id: Number(r.id),
-            name: r.name,
-            price: Number(r.price),
-            img: r.img,
-            gifts: Array.isArray(r.gifts) ? r.gifts : [],
-            sort_order: Number(r.sort_order || 0)
-          }));
-          const nextSig = JSON.stringify(mapped);
-          const changed = nextSig !== lastSig;
-          casesData = mapped;
-          lastSig = nextSig;
-          localStorage.setItem(KEYS.cases, nextSig);
-          localStorage.setItem(KEYS.backupCases, nextSig);
-          if (changed) {
-            renderCases();
-            if (document.getElementById('page-admin').classList.contains('active')) {
-              renderAdminCases();
+    // Подтягиваем данные из БД только если пользователь ещё не делал локальных правок
+    function pullSupabaseIfClean() {
+      if (!hasSupabase || hasLocalEdits) return;
+      fetch(`${SUPABASE_URL}/rest/v1/cases?select=*&order=sort_order.asc,id.asc`, {
+        method: 'GET',
+        headers: {
+          'apikey': SUPABASE_PUBLISHABLE_KEY,
+          'Authorization': `Bearer ${SUPABASE_PUBLISHABLE_KEY}`
+        }
+      })
+        .then(r => (r.ok ? r.json() : null))
+        .then(rows => {
+          if (hasLocalEdits) return;
+          if (Array.isArray(rows) && rows.length > 0) {
+            const mapped = rows.map(r => ({
+              id: Number(r.id),
+              name: r.name,
+              price: Number(r.price),
+              img: r.img,
+              gifts: Array.isArray(r.gifts) ? r.gifts : [],
+              sort_order: Number(r.sort_order || 0)
+            }));
+            const nextJson = JSON.stringify(mapped);
+            if (nextJson !== JSON.stringify(casesData)) {
+              casesData = mapped;
+              localStorage.setItem(KEYS.cases, nextJson);
+              localStorage.setItem(KEYS.backupCases, nextJson);
+              renderCases();
             }
           }
-          setDbPill('БД онлайн', 'ok');
-        } else if (Array.isArray(rows) && rows.length === 0) {
-          if (casesData.length > 0) {
-            for (let i = 0; i < casesData.length; i++) {
-              await sbUpsert(casesData[i], i);
-            }
-          }
-          setDbPill('БД онлайн', 'ok');
-        }
-      } catch (_) {
-        setDbPill('Кэш / офлайн', 'warn');
-      }
+        })
+        .catch(() => {});
     }
 
-    async function restoreDefaultCases() {
+    function restoreDefaultCases() {
       casesData = JSON.parse(JSON.stringify(defaultCases));
-      saveAll();
+      hasLocalEdits = true;
+      saveInstant();
       renderCases();
       renderAdminCases();
-      if (hasSupabase) {
-        try {
-          for (let i = 0; i < casesData.length; i++) {
-            await sbUpsert(casesData[i], i);
-          }
-          setDbPill('БД онлайн', 'ok');
-        } catch (_) {
-          setDbPill('Кэш / офлайн', 'warn');
-        }
-      }
-      showToast('Кейсы восстановлены');
+      casesData.forEach((c, i) => pushCaseBackground(c, i));
+      showToast('Стартовые кейсы восстановлены');
     }
 
     function addDemoBalance() {
       balance += 10;
-      saveAll();
-      showToast('+10 TON на баланс');
+      saveInstant();
+      showToast('+10 TON');
     }
 
     function multBet(id, factor) {
@@ -1415,7 +1434,7 @@
 
     function switchTab(tab, btn) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.dock-item').forEach(b => b.classList.remove('active'));
       document.getElementById('page-' + tab).classList.add('active');
       btn.classList.add('active');
 
@@ -1425,7 +1444,7 @@
         loadChancesInputs();
       }
       if (tab === 'games') {
-        const g = document.querySelector('.g-btn.active')?.getAttribute('onclick')?.match(/'(\w+)'/)?.[1] || 'plinko';
+        const g = document.querySelector('.g-pill.active')?.getAttribute('onclick')?.match(/'(\w+)'/)?.[1] || 'plinko';
         if (g === 'plinko') { initPlinko(); ensurePlinkoLoop(); }
         if (g === 'mines' && !minesActive) renderMinesBoard();
         if (g === 'crash') drawCrashGraph(crashMult);
@@ -1433,7 +1452,7 @@
     }
 
     function switchGame(game, btn) {
-      document.querySelectorAll('.g-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.g-pill').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       ['plinko', 'mines', 'slots', 'crash'].forEach(g => {
         document.getElementById('game-' + g).style.display = (g === game) ? 'block' : 'none';
@@ -1452,17 +1471,17 @@
       const grid = document.getElementById('casesGrid');
       if (!casesData.length) {
         grid.innerHTML = `
-          <div class="empty-box">
+          <div class="neon-empty">
             <div style="margin-bottom:10px;">Кейсов пока нет.</div>
-            <button type="button" class="btn-sm green" onclick="restoreDefaultCases()">Восстановить кейсы</button>
+            <button type="button" class="n-btn lime" onclick="restoreDefaultCases()">Восстановить кейсы</button>
           </div>`;
         return;
       }
       grid.innerHTML = casesData.map(c => `
-        <div class="case-card" onclick="openCaseModal(${c.id})">
+        <div class="neon-case" onclick="openCaseModal(${c.id})">
           <img src="${c.img}" loading="eager" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4213/4213958.png'">
-          <div class="case-title">${c.name}</div>
-          <div class="case-price">${fmtTon(c.price)}</div>
+          <div class="neon-case-title">${c.name}</div>
+          <div class="neon-price-chip">${fmtTon(c.price)}</div>
         </div>
       `).join('');
     }
@@ -1470,7 +1489,7 @@
     function openCaseModal(caseId) {
       activeCase = casesData.find(c => Number(c.id) === Number(caseId));
       if (!activeCase || !Array.isArray(activeCase.gifts) || !activeCase.gifts.length) {
-        return showToast('В этом кейсе пока нет подарков');
+        return showToast('В этом кейсе нет подарков');
       }
       document.getElementById('modalCaseTitle').textContent = activeCase.name;
       const btn = document.getElementById('openCaseBtn');
@@ -1478,10 +1497,10 @@
       btn.disabled = false;
 
       document.getElementById('modalCaseContents').innerHTML = activeCase.gifts.map(g => `
-        <div class="drop-item">
+        <div class="inside-card">
           <img src="${g.img}" loading="eager" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
           <div style="font-size:11px; font-weight:700; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.name}</div>
-          <div style="font-size:11px; font-weight:700; color:var(--accent-cyan);">${fmtTon(g.price)}</div>
+          <div style="font-family:'Orbitron',sans-serif; font-size:10px; font-weight:700; color:var(--neon-cyan);">${fmtTon(g.price)}</div>
         </div>
       `).join('');
 
@@ -1516,7 +1535,7 @@
       }
 
       track.innerHTML = items.map((item, idx) => `
-        <div class="roulette-card" id="r-item-${idx}">
+        <div class="reel-item" id="r-item-${idx}">
           <img src="${item.img}" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
           <span>${item.name}</span>
         </div>
@@ -1528,7 +1547,7 @@
       if (balance < activeCase.price) return showToast('Недостаточно TON');
 
       balance -= activeCase.price;
-      saveAll();
+      saveInstant();
       isSpinningCase = true;
       document.getElementById('openCaseBtn').disabled = true;
 
@@ -1536,7 +1555,7 @@
       buildRouletteStrip(winGift);
 
       const track = document.getElementById('rouletteTrack');
-      const winWindow = document.querySelector('.roulette-box');
+      const winWindow = document.querySelector('.reel-window');
       const windowWidth = winWindow.getBoundingClientRect().width || 320;
       const centerOfWinner = WIN_INDEX * ITEM_FULL_WIDTH + (ITEM_FULL_WIDTH / 2);
       const jitter = (Math.random() * 34) - 17;
@@ -1553,7 +1572,7 @@
         isSpinningCase = false;
         document.getElementById('openCaseBtn').disabled = false;
         inventory.unshift({ ...winGift, uid: Date.now() });
-        saveAll();
+        saveInstant();
         showToast(`Выпало: ${winGift.name} (${fmtTon(winGift.price)})`);
       }, 4100);
     }
@@ -1561,14 +1580,14 @@
     function renderInventory() {
       const grid = document.getElementById('invGrid');
       if (!inventory.length) {
-        grid.innerHTML = '<div class="empty-box">Инвентарь пуст. Открой кейс за TON.</div>';
+        grid.innerHTML = '<div class="neon-empty">Инвентарь пуст. Открой кейс за TON.</div>';
         return;
       }
       grid.innerHTML = inventory.map((item, idx) => `
-        <div class="inv-card">
+        <div class="inv-box">
           <img src="${item.img}" decoding="async" onerror="this.src='https://cdn-icons-png.flaticon.com/512/679/679720.png'">
-          <div class="case-title" style="margin-top:6px;">${item.name}</div>
-          <button type="button" class="btn-sm green" style="width:100%;" onclick="sellGift(${idx})">Продать за ${fmtTon(item.price)}</button>
+          <div class="neon-case-title" style="margin-top:6px;">${item.name}</div>
+          <button type="button" class="n-btn lime" style="width:100%;" onclick="sellGift(${idx})">Продать ${fmtTon(item.price)}</button>
         </div>
       `).join('');
     }
@@ -1577,7 +1596,7 @@
       const item = inventory[index];
       balance += Number(item.price);
       inventory.splice(index, 1);
-      saveAll();
+      saveInstant();
       renderInventory();
       showToast(`Продано: +${fmtTon(item.price)}`);
     }
@@ -1587,7 +1606,7 @@
       const total = inventory.reduce((s, i) => s + Number(i.price), 0);
       balance += total;
       inventory = [];
-      saveAll();
+      saveInstant();
       renderInventory();
       showToast(`Всё продано: +${fmtTon(total)}`);
     }
@@ -1597,7 +1616,7 @@
     let editingGiftIndex = null;
 
     function switchAdminTab(subtab, btn) {
-      document.querySelectorAll('.subtabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.admin-sub button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('admin-tab-cases').style.display = subtab === 'cases' ? 'block' : 'none';
       document.getElementById('admin-tab-balance').style.display = subtab === 'balance' ? 'block' : 'none';
@@ -1615,7 +1634,7 @@
       if (Number(uid) === ADMIN_ID || Number(uid) === Number(currentUserId)) {
         balance += amount;
       }
-      saveAll();
+      saveInstant();
       showToast(`Выдано ${fmtTon(amount)} для ID ${uid}`);
     }
 
@@ -1634,24 +1653,24 @@
         slots: clamp(document.getElementById('chanceSlotsInput').value, 45),
         crash: clamp(document.getElementById('chanceCrashInput').value, 55)
       };
-      saveAll();
+      saveInstant();
       showToast('Шансы сохранены');
     }
 
     function renderAdminCases() {
       const list = document.getElementById('adminCasesList');
       list.innerHTML = casesData.map(c => `
-        <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px;">
+        <div class="neon-card" style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px;">
           <div style="display:flex; align-items:center; gap:10px; min-width:0;">
             <img src="${c.img}" decoding="async" style="width:42px; height:42px; object-fit:contain; flex-shrink:0;">
             <div style="min-width:0;">
-              <div style="font-weight:700; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
-              <div style="font-size:11.5px; color:var(--accent-cyan); font-weight:600;">${fmtTon(c.price)} • Призов: ${c.gifts.length}</div>
+              <div style="font-weight:800; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
+              <div style="font-family:'Orbitron',sans-serif; font-size:10.5px; color:var(--neon-cyan); font-weight:700;">${fmtTon(c.price)} • Призов: ${c.gifts.length}</div>
             </div>
           </div>
           <div style="display:flex; gap:5px; flex-shrink:0;">
-            <button type="button" class="btn-sm violet" onclick="openCaseEditor(${c.id})">Изм.</button>
-            <button type="button" class="btn-sm red" onclick="deleteCase(${c.id})">Уд.</button>
+            <button type="button" class="n-btn pink" onclick="openCaseEditor(${c.id})">Изм.</button>
+            <button type="button" class="n-btn red" onclick="deleteCase(${c.id})">Уд.</button>
           </div>
         </div>
       `).join('');
@@ -1665,14 +1684,14 @@
       if (editingCaseId !== null) {
         const c = casesData.find(x => Number(x.id) === editingCaseId);
         if (c) {
-          document.getElementById('editorTitle').textContent = 'Редактировать кейс';
+          document.getElementById('editorTitle').textContent = 'РЕДАКТИРОВАТЬ КЕЙС';
           document.getElementById('editCaseName').value = c.name;
           document.getElementById('editCasePrice').value = c.price;
           document.getElementById('editCaseImg').value = c.img;
           tempGifts = JSON.parse(JSON.stringify(c.gifts || []));
         }
       } else {
-        document.getElementById('editorTitle').textContent = 'Новый кейс';
+        document.getElementById('editorTitle').textContent = 'НОВЫЙ КЕЙС';
         document.getElementById('editCaseName').value = '';
         document.getElementById('editCasePrice').value = 5;
         document.getElementById('editCaseImg').value = 'https://cdn-icons-png.flaticon.com/512/4213/4213958.png';
@@ -1694,21 +1713,21 @@
     function renderEditorGifts() {
       const container = document.getElementById('editorGiftsList');
       if (!tempGifts.length) {
-        container.innerHTML = '<div style="font-size:12px; color:var(--ink-3); margin-bottom:8px;">Пока нет подарков</div>';
+        container.innerHTML = '<div style="font-size:12px; color:var(--text-dim); margin-bottom:8px;">Пока нет подарков</div>';
         return;
       }
       container.innerHTML = tempGifts.map((g, idx) => `
-        <div class="gift-item">
+        <div class="gift-pill-row">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <img src="${g.img}" decoding="async" style="width:30px; height:30px; object-fit:contain; flex-shrink:0;">
             <div style="min-width:0;">
               <div style="font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${g.name}</div>
-              <div style="font-size:11px; color:var(--accent-cyan); font-weight:600;">${fmtTon(g.price)} • Вес: ${g.chance}</div>
+              <div style="font-family:'Orbitron',sans-serif; font-size:10px; color:var(--neon-cyan); font-weight:700;">${fmtTon(g.price)} • Вес: ${g.chance}</div>
             </div>
           </div>
           <div style="display:flex; gap:4px; flex-shrink:0;">
-            <button type="button" class="btn-sm violet" onclick="editGiftRow(${idx})">✎</button>
-            <button type="button" class="btn-sm red" onclick="deleteGiftRow(${idx})">✕</button>
+            <button type="button" class="n-btn pink" onclick="editGiftRow(${idx})">✎</button>
+            <button type="button" class="n-btn red" onclick="deleteGiftRow(${idx})">✕</button>
           </div>
         </div>
       `).join('');
@@ -1729,11 +1748,12 @@
       renderEditorGifts();
     }
 
-    async function persistCaseNow() {
+    function persistCaseInstant() {
       const name = document.getElementById('editCaseName').value.trim() || 'Новый кейс';
       const price = parseFloat(document.getElementById('editCasePrice').value) || 5;
       const img = document.getElementById('editCaseImg').value.trim() || 'https://cdn-icons-png.flaticon.com/512/4213/4213958.png';
 
+      hasLocalEdits = true;
       let obj;
       let idxPos = 0;
 
@@ -1756,21 +1776,13 @@
         casesData.push(obj);
       }
 
-      saveAll();
+      saveInstant();
       renderAdminCases();
       renderCases();
-
-      if (hasSupabase) {
-        try {
-          await sbUpsert(obj, idxPos);
-          setDbPill('БД онлайн', 'ok');
-        } catch (_) {
-          setDbPill('Кэш / офлайн', 'warn');
-        }
-      }
+      pushCaseBackground(obj, idxPos);
     }
 
-    async function saveGiftToCurrentCase() {
+    function saveGiftToCurrentCase() {
       const name = document.getElementById('giftNameInput').value.trim();
       const price = parseFloat(document.getElementById('giftPriceInput').value);
       const chance = parseFloat(document.getElementById('giftChanceInput').value) || 10;
@@ -1789,36 +1801,30 @@
         tempGifts.push(gift);
       }
 
-      await persistCaseNow();
+      persistCaseInstant();
       clearGiftInputs();
       renderEditorGifts();
-      showToast('Кейс сохранён');
+      showToast('Сохранено');
     }
 
-    async function saveCaseChanges() {
+    function saveCaseChanges() {
       const name = document.getElementById('editCaseName').value.trim();
       const price = parseFloat(document.getElementById('editCasePrice').value);
       if (!name || !Number.isFinite(price) || price <= 0) {
         return showToast('Заполни название и цену в TON');
       }
-      await persistCaseNow();
+      persistCaseInstant();
       closeModal('adminEditorModal');
       showToast('Кейс сохранён');
     }
 
-    async function deleteCase(id) {
+    function deleteCase(id) {
+      hasLocalEdits = true;
       casesData = casesData.filter(c => Number(c.id) !== Number(id));
-      saveAll();
+      saveInstant();
       renderAdminCases();
       renderCases();
-      if (hasSupabase) {
-        try {
-          await sbDelete(id);
-          setDbPill('БД онлайн', 'ok');
-        } catch (_) {
-          setDbPill('Кэш / офлайн', 'warn');
-        }
-      }
+      deleteCaseBackground(id);
       showToast('Кейс удалён');
     }
 
@@ -1851,6 +1857,7 @@
       reader.readAsDataURL(file);
     }
 
+    // PLINKO
     const plinkoMultsMap = {
       low:  [5.6, 2.1, 1.1, 1.0, 0.5, 1.0, 1.1, 2.1, 5.6],
       med:  [13,  3.0, 1.3, 0.7, 0.4, 0.7, 1.3, 3.0, 13],
@@ -1864,9 +1871,9 @@
     function renderPlinkoMultipliers() {
       const risk = document.getElementById('plinkoRisk').value;
       const mults = plinkoMultsMap[risk];
-      const colors = ['#f43f5e', '#fb923c', '#eab308', '#22d3ee', '#334155', '#22d3ee', '#eab308', '#fb923c', '#f43f5e'];
+      const colors = ['#ff1e56', '#ff7b00', '#ffe600', '#00f0ff', '#b026ff', '#00f0ff', '#ffe600', '#ff7b00', '#ff1e56'];
       document.getElementById('plinkoMultipliers').innerHTML = mults.map((m, i) => `
-        <div class="plinko-slot" style="background:${colors[i]}">${m}x</div>
+        <div class="plinko-cell" style="background:${colors[i]}">${m}x</div>
       `).join('');
     }
 
@@ -1907,7 +1914,7 @@
       if (!canvas.width || !plinkoPins.length) initPlinko();
 
       balance -= bet;
-      saveAll();
+      saveInstant();
 
       const risk = document.getElementById('plinkoRisk').value;
       const favorEdge = (Math.random() * 100) < gameChances.plinko;
@@ -1935,14 +1942,14 @@
       for (const pin of plinkoPins) {
         ctx.beginPath();
         ctx.arc(pin.x, pin.y, pin.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#e2e8f0';
+        ctx.fillStyle = '#00f0ff';
         ctx.fill();
       }
 
       for (const b of plinkoBalls) {
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fillStyle = '#22d3ee';
+        ctx.fillStyle = '#ff2a85';
         ctx.fill();
       }
     }
@@ -1981,7 +1988,7 @@
           const slotIndex = Math.min(8, Math.max(0, Math.floor((b.x / canvas.width) * 9)));
           const mult = plinkoMultsMap[b.risk][slotIndex];
           balance += b.bet * mult;
-          saveAll();
+          saveInstant();
           plinkoBalls.splice(i, 1);
         }
       }
@@ -1992,6 +1999,7 @@
       }
     }
 
+    // MINES
     let minesActive = false;
     let minesBoard = [];
     let minesRevealed = 0;
@@ -2003,7 +2011,7 @@
       let html = '';
       for (let i = 0; i < 25; i++) {
         const cell = minesBoard[i] || { isBomb: false, opened: false };
-        let cls = 'mine-tile';
+        let cls = 'm-cell';
         let icon = '';
         if (cell.opened || revealAll) {
           if (cell.isBomb) { cls += ' bomb'; icon = '💣'; }
@@ -2030,7 +2038,7 @@
         const bet = parseFloat(document.getElementById('minesBet').value);
         if (!bet || bet <= 0 || balance < bet) return showToast('Недостаточно TON');
         balance -= bet;
-        saveAll();
+        saveInstant();
 
         minesCurrentBet = bet;
         minesBombsCount = parseInt(document.getElementById('minesCount').value, 10);
@@ -2046,18 +2054,18 @@
 
         renderMinesBoard();
         btn.textContent = 'Забрать выигрыш';
-        btn.classList.add('success');
+        btn.classList.add('lime');
         updateMinesStats();
       } else {
         if (minesRevealed === 0) return showToast('Открой хотя бы 1 клетку');
         const mult = calcMinesMult(minesRevealed, minesBombsCount);
         const win = minesCurrentBet * mult;
         balance += win;
-        saveAll();
+        saveInstant();
         minesActive = false;
         renderMinesBoard(true);
         btn.textContent = 'Начать игру';
-        btn.classList.remove('success');
+        btn.classList.remove('lime');
         showToast(`Забрано: +${fmtTon(win)} (${mult}x)`);
       }
     }
@@ -2078,7 +2086,7 @@
         renderMinesBoard(true);
         const btn = document.getElementById('minesActionBtn');
         btn.textContent = 'Начать игру';
-        btn.classList.remove('success');
+        btn.classList.remove('lime');
         showToast('Мина');
       } else {
         minesRevealed++;
@@ -2094,6 +2102,7 @@
       document.getElementById('minesCurrentWin').textContent = fmtTon(minesCurrentBet * currMult);
     }
 
+    // SLOTS
     const slotSymbols = ['🍒', '🍋', '🍇', '🔥', '💎', '👑'];
     let slotsSpinning = false;
 
@@ -2103,7 +2112,7 @@
       if (!bet || bet <= 0 || balance < bet) return showToast('Недостаточно TON');
 
       balance -= bet;
-      saveAll();
+      saveInstant();
       slotsSpinning = true;
       document.getElementById('slotsSpinBtn').disabled = true;
 
@@ -2150,7 +2159,7 @@
         if (mult > 0) {
           const win = bet * mult;
           balance += win;
-          saveAll();
+          saveInstant();
           document.getElementById('slotsLastWin').textContent = `Выигрыш ${mult}x: +${fmtTon(win)}`;
           showToast(`+${fmtTon(win)} (${mult}x)`);
         } else {
@@ -2161,6 +2170,7 @@
       }, 1350);
     }
 
+    // CRASH
     let crashRunning = false;
     let crashMult = 1.00;
     let crashPoint = 1.00;
@@ -2173,7 +2183,7 @@
         const bet = parseFloat(document.getElementById('crashBet').value);
         if (!bet || bet <= 0 || balance < bet) return showToast('Недостаточно TON');
         balance -= bet;
-        saveAll();
+        saveInstant();
 
         crashBetAmount = bet;
         crashMult = 1.00;
@@ -2185,9 +2195,9 @@
           : +(1.05 + Math.random() * 0.85).toFixed(2);
 
         btn.textContent = `Забрать ${fmtTon(bet)}`;
-        btn.classList.add('success');
+        btn.classList.add('lime');
         const disp = document.getElementById('crashMultDisplay');
-        disp.style.color = '#f8fafc';
+        disp.style.color = '#fff';
 
         clearInterval(crashInterval);
         crashInterval = setInterval(() => {
@@ -2200,9 +2210,9 @@
             clearInterval(crashInterval);
             crashRunning = false;
             disp.textContent = `${crashPoint.toFixed(2)}x`;
-            disp.style.color = '#f43f5e';
+            disp.style.color = 'var(--neon-red)';
             btn.textContent = 'Запустить ракету';
-            btn.classList.remove('success');
+            btn.classList.remove('lime');
             showToast(`Краш на ${crashPoint.toFixed(2)}x`);
           }
         }, 60);
@@ -2211,10 +2221,10 @@
         crashRunning = false;
         const win = crashBetAmount * crashMult;
         balance += win;
-        saveAll();
-        document.getElementById('crashMultDisplay').style.color = '#34d399';
+        saveInstant();
+        document.getElementById('crashMultDisplay').style.color = 'var(--neon-lime)';
         btn.textContent = 'Запустить ракету';
-        btn.classList.remove('success');
+        btn.classList.remove('lime');
         showToast(`Забрано +${fmtTon(win)} (${crashMult.toFixed(2)}x)`);
       }
     }
@@ -2235,7 +2245,7 @@
       ctx.beginPath();
       ctx.moveTo(20, canvas.height - 20);
       ctx.quadraticCurveTo(endX * 0.5, canvas.height - 20, endX, endY);
-      ctx.strokeStyle = '#22d3ee';
+      ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 3.5;
       ctx.stroke();
 
@@ -2245,8 +2255,8 @@
 
     document.getElementById('balanceDisplay').textContent = fmtTon(balance);
     renderCases();
-    hydrateFromCloud();
-    syncSupabase();
+    hydrateCloudBackground();
+    pullSupabaseIfClean();
   </script>
 </body>
 </html>
