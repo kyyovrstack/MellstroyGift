@@ -3,19 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MellstroyGift — Neon TON Casino</title>
+<title>Mellstroy Gift — Winter Neon Casino</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   :root {
-    --bg: #09090f;
-    --panel: #121220;
-    --panel-2: #18182b;
+    --bg: #080a12;
+    --panel: #121524;
+    --panel-2: #191d32;
     --pink: #ff007f;
     --cyan: #00f0ff;
     --purple: #8a2be2;
+    --gold: #ffd166;
     --text: #ffffff;
-    --muted: #9d9db9;
-    --border: rgba(255, 255, 255, 0.1);
+    --muted: #9da3c2;
+    --border: rgba(255, 255, 255, 0.11);
   }
   * {
     box-sizing: border-box;
@@ -36,21 +37,62 @@
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(circle at 12% 10%, rgba(255, 0, 127, 0.17), transparent 42%),
-      radial-gradient(circle at 88% 18%, rgba(0, 240, 255, 0.14), transparent 42%),
-      radial-gradient(circle at 50% 85%, rgba(138, 43, 226, 0.18), transparent 50%);
+      radial-gradient(circle at 12% 8%, rgba(255, 0, 127, 0.18), transparent 42%),
+      radial-gradient(circle at 88% 14%, rgba(0, 240, 255, 0.16), transparent 42%),
+      radial-gradient(circle at 50% 88%, rgba(138, 43, 226, 0.2), transparent 52%);
     z-index: 0;
   }
 
-  /* ЗАКРЕПЛЁННАЯ ШАПКА С БАЛАНСОМ */
+  /* НОВОГОДНЯЯ ГИРЛЯНДА И СНЕГ */
+  .garland {
+    display: flex;
+    justify-content: space-around;
+    padding: 4px 10px 2px 10px;
+    background: rgba(10, 12, 22, 0.9);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .bulb {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    animation: blinkBulb 1.6s infinite alternate;
+  }
+  .bulb:nth-child(4n+1) { background: var(--pink); box-shadow: 0 0 8px var(--pink); animation-delay: 0s; }
+  .bulb:nth-child(4n+2) { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); animation-delay: 0.35s; }
+  .bulb:nth-child(4n+3) { background: var(--gold); box-shadow: 0 0 8px var(--gold); animation-delay: 0.7s; }
+  .bulb:nth-child(4n+4) { background: #38ff9c; box-shadow: 0 0 8px #38ff9c; animation-delay: 1.05s; }
+  @keyframes blinkBulb {
+    0% { opacity: 0.35; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1.15); }
+  }
+
+  .snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .flake {
+    position: absolute;
+    top: -16px;
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 12px;
+    animation: fallSnow linear infinite;
+  }
+  @keyframes fallSnow {
+    to { transform: translateY(105vh) rotate(240deg); }
+  }
+
+  /* ЗАКРЕПЛЁННАЯ ШАПКА */
   .sticky-header {
     position: sticky;
     top: 0;
     z-index: 500;
-    background: rgba(9, 9, 15, 0.94);
+    background: rgba(8, 10, 18, 0.94);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid rgba(0, 240, 255, 0.24);
-    padding: 8px 14px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.26);
+    padding: 7px 14px;
   }
   .sticky-inner {
     max-width: 520px;
@@ -93,8 +135,8 @@
     display: flex;
     align-items: center;
     gap: 7px;
-    background: rgba(0, 240, 255, 0.1);
-    border: 1px solid rgba(0, 240, 255, 0.48);
+    background: rgba(0, 240, 255, 0.11);
+    border: 1px solid rgba(0, 240, 255, 0.5);
     box-shadow: 0 0 14px rgba(0, 240, 255, 0.18);
     border-radius: 14px;
     padding: 7px 12px;
@@ -125,9 +167,9 @@
   }
 
   .hero {
-    background: linear-gradient(135deg, rgba(255, 0, 127, 0.18), rgba(138, 43, 226, 0.22) 55%, rgba(0, 240, 255, 0.12));
-    border: 1px solid rgba(255, 0, 127, 0.42);
-    box-shadow: 0 8px 28px rgba(255, 0, 127, 0.12);
+    background: linear-gradient(135deg, rgba(255, 0, 127, 0.19), rgba(138, 43, 226, 0.24) 55%, rgba(0, 240, 255, 0.14));
+    border: 1px solid rgba(255, 0, 127, 0.44);
+    box-shadow: 0 8px 28px rgba(255, 0, 127, 0.14);
     border-radius: 20px;
     padding: 16px;
     margin-bottom: 16px;
@@ -137,9 +179,9 @@
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.6px;
-    color: #ffd6eb;
-    background: rgba(255, 0, 127, 0.25);
-    border: 1px solid rgba(255, 0, 127, 0.45);
+    color: #ffe8b3;
+    background: rgba(255, 209, 102, 0.16);
+    border: 1px solid rgba(255, 209, 102, 0.42);
     padding: 4px 9px;
     border-radius: 999px;
     margin-bottom: 8px;
@@ -151,14 +193,14 @@
     line-height: 1.2;
   }
   .hero h1 span {
-    background: linear-gradient(90deg, var(--pink), var(--cyan));
+    background: linear-gradient(90deg, var(--pink), var(--cyan), var(--gold));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
   .hero p {
     margin: 0 0 13px 0;
     font-size: 13px;
-    color: #d2d2e8;
+    color: #d6daf0;
     line-height: 1.4;
   }
 
@@ -215,8 +257,8 @@
     margin: 18px 0 10px 0;
   }
   .sec-title {
-    font-size: 16px;
-    font-weight: 800;
+    font-size: 17px;
+    font-weight: 900;
   }
   .sec-hint {
     font-size: 11px;
@@ -228,18 +270,18 @@
     gap: 12px;
   }
   .neon-card {
-    background: linear-gradient(160deg, rgba(24, 24, 42, 0.95), rgba(14, 14, 24, 0.98));
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(160deg, rgba(24, 28, 48, 0.95), rgba(13, 16, 28, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.11);
     border-radius: 18px;
     padding: 13px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
   }
   .media-box {
     width: 100%;
     height: 112px;
     border-radius: 13px;
     overflow: hidden;
-    background: radial-gradient(circle at 50% 30%, rgba(138, 43, 226, 0.28), rgba(12, 12, 22, 0.96));
+    background: radial-gradient(circle at 50% 30%, rgba(138, 43, 226, 0.28), rgba(12, 14, 26, 0.96));
     border: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
@@ -274,7 +316,7 @@
 
   .input-neon {
     width: 100%;
-    background: #0b0b14;
+    background: #0c0e19;
     border: 1px solid rgba(0, 240, 255, 0.25);
     border-radius: 12px;
     padding: 10px 12px;
@@ -286,6 +328,17 @@
     outline: none;
     border-color: var(--cyan);
     box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+  }
+  select.select-sheet {
+    width: 100%;
+    background: #141724;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 12px;
+    padding: 11px 12px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
   }
   .field-label {
     font-size: 12px;
@@ -310,7 +363,7 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(5, 5, 11, 0.85);
+    background: rgba(5, 6, 12, 0.86);
     backdrop-filter: blur(8px);
     z-index: 95000;
     padding: 16px;
@@ -324,9 +377,9 @@
   .case-modal-card {
     width: 100%;
     max-width: 480px;
-    background: linear-gradient(160deg, #19192c, #0e0e19);
-    border: 1px solid rgba(0, 240, 255, 0.42);
-    box-shadow: 0 0 36px rgba(138, 43, 226, 0.35);
+    background: linear-gradient(160deg, #1b1f36, #0d101d);
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    box-shadow: 0 0 36px rgba(138, 43, 226, 0.38);
     border-radius: 22px;
     padding: 16px;
     max-height: 88vh;
@@ -337,7 +390,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .modal-title {
     font-size: 17px;
@@ -353,15 +406,31 @@
     font-weight: 800;
     cursor: pointer;
   }
+  .spin-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    background: rgba(255, 209, 102, 0.1);
+    border: 1px solid rgba(255, 209, 102, 0.3);
+    border-radius: 11px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
 
   .reel-viewport {
     position: relative;
-    height: 122px;
+    height: 128px;
     border-radius: 16px;
     overflow: hidden;
-    background: #080811;
-    border: 1px solid rgba(255, 0, 127, 0.42);
+    background: radial-gradient(circle at 50% 50%, rgba(138, 43, 226, 0.25), #070912 80%);
+    border: 1px solid rgba(255, 0, 127, 0.45);
     margin-bottom: 12px;
+  }
+  .reel-viewport.spinning {
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.35), inset 0 0 18px rgba(255, 0, 127, 0.25);
   }
   .reel-pointer {
     position: absolute;
@@ -370,7 +439,7 @@
     left: 50%;
     width: 2px;
     transform: translateX(-50%);
-    background: linear-gradient(to bottom, var(--cyan), var(--pink), var(--cyan));
+    background: linear-gradient(to bottom, var(--cyan), var(--gold), var(--pink));
     box-shadow: 0 0 12px var(--cyan);
     z-index: 4;
     pointer-events: none;
@@ -402,11 +471,11 @@
   .reel-card {
     width: 100px;
     min-width: 100px;
-    height: 100px;
+    height: 104px;
     margin: 0 5px;
     border-radius: 14px;
-    background: linear-gradient(160deg, #212138, #121220);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(160deg, #222640, #121526);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -453,7 +522,7 @@
     gap: 8px;
   }
   .content-item {
-    background: #121222;
+    background: #121526;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 8px;
@@ -488,8 +557,8 @@
 
   .drop-result-box {
     display: none;
-    background: linear-gradient(135deg, rgba(255, 0, 127, 0.18), rgba(0, 240, 255, 0.14));
-    border: 1px solid rgba(0, 240, 255, 0.45);
+    background: linear-gradient(135deg, rgba(255, 0, 127, 0.2), rgba(0, 240, 255, 0.16));
+    border: 1px solid rgba(0, 240, 255, 0.5);
     border-radius: 16px;
     padding: 12px;
     margin-bottom: 12px;
@@ -507,7 +576,7 @@
     width: 56px;
     height: 56px;
     border-radius: 14px;
-    background: #141425;
+    background: #14172a;
     border: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     align-items: center;
@@ -522,17 +591,68 @@
     object-fit: cover;
   }
 
-  /* КРУТЫЕ ИГРЫ НА 1 ЭКРАНЕ */
+  /* PLAY HUB: МИНЫ, ПЛИНКО, СЛОТЫ, РАКЕТКА (ЛАЙВ) */
+  .playhub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(90deg, rgba(255, 0, 127, 0.22), rgba(0, 240, 255, 0.2));
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--cyan);
+  }
   .games-stack {
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
+
+  .mines-hud {
+    display: flex;
+    justify-content: space-between;
+    background: #0c0f1b;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-top: 8px;
+  }
+  .mines-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .mine-btn {
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #171b2f;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .mine-btn.safe {
+    background: rgba(0, 240, 255, 0.18);
+    border-color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+  }
+  .mine-btn.boom {
+    background: rgba(255, 0, 127, 0.28);
+    border-color: var(--pink);
+    box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
+  }
+
   .plinko-stage {
     position: relative;
-    height: 185px;
+    height: 190px;
     border-radius: 16px;
-    background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.25), #090913 75%);
+    background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.26), #080b15 76%);
     border: 1px solid rgba(0, 240, 255, 0.25);
     overflow: hidden;
     margin: 10px 0;
@@ -542,8 +662,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.72);
-    box-shadow: 0 0 8px rgba(0, 240, 255, 0.55);
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
     transform: translate(-50%, -50%);
   }
   .plinko-ball {
@@ -567,7 +687,7 @@
     gap: 6px;
   }
   .plinko-bucket {
-    background: rgba(24, 24, 44, 0.92);
+    background: rgba(24, 28, 48, 0.94);
     border: 1px solid rgba(255, 0, 127, 0.45);
     border-radius: 9px;
     padding: 5px 2px;
@@ -577,8 +697,9 @@
     color: var(--cyan);
   }
   .plinko-bucket.hit {
-    background: rgba(255, 0, 127, 0.35);
-    border-color: var(--cyan);
+    background: rgba(255, 0, 127, 0.36);
+    border-color: var(--gold);
+    color: #fff;
     transform: scale(1.05);
   }
 
@@ -586,7 +707,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    background: #080812;
+    background: #080b14;
     border: 1px solid rgba(255, 0, 127, 0.38);
     box-shadow: inset 0 0 24px rgba(138, 43, 226, 0.25);
     border-radius: 16px;
@@ -594,22 +715,43 @@
     margin: 10px 0;
   }
   .slot-reel {
-    height: 76px;
+    height: 78px;
     border-radius: 12px;
-    background: linear-gradient(180deg, #161628, #0e0e1a);
-    border: 1px solid rgba(0, 240, 255, 0.22);
+    background: linear-gradient(180deg, #171c32, #0d101e);
+    border: 1px solid rgba(0, 240, 255, 0.24);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 34px;
     font-weight: 900;
   }
+  .slot-reel.locked {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(255, 209, 102, 0.3);
+  }
 
+  .crash-live-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+  .live-pill {
+    background: rgba(255, 0, 127, 0.22);
+    border: 1px solid var(--pink);
+    color: #ff99cc;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 10px;
+    font-weight: 900;
+  }
   .crash-stage {
     position: relative;
-    height: 155px;
+    height: 168px;
     border-radius: 16px;
-    background: linear-gradient(180deg, rgba(138, 43, 226, 0.18), #080812 85%);
+    background: linear-gradient(180deg, rgba(138, 43, 226, 0.2), #080b15 88%);
     border: 1px solid rgba(0, 240, 255, 0.28);
     overflow: hidden;
     margin: 10px 0;
@@ -621,52 +763,29 @@
     color: var(--cyan);
     text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
   }
+  .crash-mult-big.crashed {
+    color: var(--pink);
+    text-shadow: 0 0 18px rgba(255, 0, 127, 0.55);
+  }
   .crash-rocket {
     position: absolute;
     left: 16px;
     bottom: 16px;
     font-size: 32px;
-    transition: transform 0.12s linear;
+    transition: transform 0.1s linear;
     filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.7));
-  }
-
-  .mines-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
-    margin: 10px 0;
-  }
-  .mine-btn {
-    aspect-ratio: 1 / 1;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: #171729;
-    color: #fff;
-    font-size: 18px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-  .mine-btn.safe {
-    background: rgba(0, 240, 255, 0.18);
-    border-color: var(--cyan);
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-  }
-  .mine-btn.boom {
-    background: rgba(255, 0, 127, 0.28);
-    border-color: var(--pink);
-    box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
   }
 
   /* АДМИН-РЕДАКТОР КЕЙСОВ */
   .admin-case-card {
-    background: #0d0d18;
-    border: 1px solid rgba(138, 43, 226, 0.35);
+    background: #0d101c;
+    border: 1px solid rgba(138, 43, 226, 0.38);
     border-radius: 16px;
     padding: 12px;
-    margin-bottom: 12px;
+    margin-top: 10px;
   }
   .admin-item-row {
-    background: #131324;
+    background: #14182b;
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 9px;
@@ -675,12 +794,12 @@
 
   .toast {
     position: fixed;
-    top: 58px;
+    top: 66px;
     left: 50%;
     transform: translateX(-50%);
-    background: linear-gradient(135deg, #1b1b32, #121224);
+    background: linear-gradient(135deg, #1d223b, #121526);
     border: 1px solid var(--cyan);
-    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.32);
     color: #fff;
     padding: 9px 15px;
     border-radius: 13px;
@@ -692,16 +811,16 @@
     text-align: center;
   }
 
-  /* НИЖНЕЕ МЕНЮ БЕЗ КНОПКИ ИГР (5 РАЗДЕЛОВ) */
+  /* НИЖНЕЕ МЕНЮ (5 ВКЛАДОК) */
   .bottom-nav {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     height: 70px;
-    background: rgba(11, 11, 20, 0.96);
+    background: rgba(9, 11, 20, 0.96);
     backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(255, 0, 127, 0.32);
+    border-top: 1px solid rgba(255, 0, 127, 0.34);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     z-index: 99999;
@@ -726,21 +845,27 @@
   .nav-btn.active {
     color: var(--cyan);
     text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
-    background: linear-gradient(to top, rgba(0, 240, 255, 0.1), transparent);
+    background: linear-gradient(to top, rgba(0, 240, 255, 0.11), transparent);
   }
 </style>
 </head>
 <body>
 
+<div class="garland">
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+  <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
+</div>
+<div class="snow-layer" id="snowLayer"></div>
 <div id="toast" class="toast"></div>
 
 <div class="sticky-header">
   <div class="sticky-inner">
     <div class="brand-wrap">
-      <div class="logo-gem">💎</div>
+      <div class="logo-gem">🎄</div>
       <div>
-        <div class="brand-title">MellstroyGift</div>
-        <div class="brand-sub">NEON TON CASINO MINI APP</div>
+        <div class="brand-title">Mellstroy Gift</div>
+        <div class="brand-sub">WINTER NEON TON CASINO</div>
       </div>
     </div>
     <button type="button" class="bal-pill" onclick="goTab('deposit')">
@@ -751,28 +876,28 @@
 </div>
 
 <div class="app">
-  <!-- ГЛАВНАЯ: КЕЙСЫ + ВСЕ МИНИ-ИГРЫ НА 1 СТРАНИЦЕ -->
+  <!-- ГЛАВНАЯ: КЕЙСЫ + PLAY HUB -->
   <section id="screen-cases" class="screen active">
     <div class="hero">
-      <div class="hero-tag">⚡ МОМЕНТАЛЬНЫЙ ДЕПОЗИТ И ВЫВОД В TON</div>
-      <h1>Открывай кейсы <span>MellstroyGift</span></h1>
-      <p>Выбивай подарки, забирай в инвентарь или продавай за TON и играй в Плинко, Мины, Слоты и Ракетку на одной странице.</p>
+      <div class="hero-tag">❄️ WINTER EDITION • TON MINI APP</div>
+      <h1>Новогодний кейс-хаб <span>Mellstroy Gift</span></h1>
+      <p>Крути праздничные кейсы, забирай подарки в инвентарь или продавай за TON и играй в Play Hub.</p>
       <div class="row">
         <button type="button" class="btn btn-cyan" onclick="goTab('deposit')">💎 Пополнить TON</button>
-        <button type="button" class="btn btn-pink" onclick="scrollToGames()">🎮 К мини-играм</button>
+        <button type="button" class="btn btn-pink" onclick="scrollToPlayHub()">🎯 В Play Hub</button>
       </div>
     </div>
 
     <div class="sec-head">
-      <div class="sec-title">📦 Кейсы за TON</div>
+      <div class="sec-title">🎁 Кейсы за TON</div>
       <div class="sec-hint">Нажми на кейс</div>
     </div>
     <div id="casesGrid" class="grid-2"></div>
 
-    <!-- ВСЕ ИГРЫ НА 1 СТРАНИЦЕ -->
-    <div id="allGamesBlock" class="sec-head">
-      <div class="sec-title">🎮 Мини-игры на TON</div>
-      <div class="sec-hint">Общая ставка ниже</div>
+    <!-- PLAY HUB -->
+    <div id="playHubSection" class="sec-head">
+      <div class="sec-title">🎮 Play Hub</div>
+      <span class="playhub-badge">❄️ LIVE & ARCADE</span>
     </div>
 
     <div class="neon-card" style="margin-bottom:14px;">
@@ -785,9 +910,26 @@
     </div>
 
     <div class="games-stack">
-      <!-- 1. ПЛИНКО -->
+      <!-- 1. МИНЫ -->
       <div class="neon-card">
-        <div class="card-name">🔵 Плинко</div>
+        <div class="card-name">💣 Мины (5×5)</div>
+        <div class="field-label" style="margin-top:6px;">Количество мин (1–20)</div>
+        <input id="minesCount" class="input-neon" type="number" min="1" max="20" value="3">
+        <div class="row">
+          <button type="button" class="btn btn-purple" style="flex:1;" onclick="startMines()">Новая игра</button>
+          <button type="button" class="btn btn-cyan" style="flex:1;" onclick="cashoutMines()">Забрать</button>
+        </div>
+        <div class="mines-hud">
+          <span id="minesMultText">Множитель: 1.00x</span>
+          <span id="minesWinText" style="color:var(--cyan);">К выводу: 0.00 TON</span>
+        </div>
+        <div id="minesGrid" class="mines-grid"></div>
+        <div id="minesOut" class="info-box" style="display:none;"></div>
+      </div>
+
+      <!-- 2. ПЛИНКО -->
+      <div class="neon-card">
+        <div class="card-name">❄️ Плинко</div>
         <div class="plinko-stage" id="plinkoStage">
           <div class="plinko-ball" id="plinkoBall"></div>
           <div class="plinko-buckets">
@@ -797,46 +939,37 @@
             <div class="plinko-bucket" id="pb_3">5.0x</div>
           </div>
         </div>
-        <button type="button" id="plinkoBtn" class="btn btn-cyan" style="width:100%;" onclick="playPlinko()">Бросить шар</button>
+        <button type="button" class="btn btn-cyan" style="width:100%;" onclick="playPlinko()">Бросить снежный шар</button>
         <div id="plinkoOut" class="info-box" style="display:none;"></div>
-      </div>
-
-      <!-- 2. МИНЫ -->
-      <div class="neon-card">
-        <div class="card-name">💣 Мины (5×5)</div>
-        <div class="field-label" style="margin-top:6px;">Количество мин (1–20)</div>
-        <input id="minesCount" class="input-neon" type="number" min="1" max="20" value="3">
-        <div class="row">
-          <button type="button" class="btn btn-purple" style="flex:1;" onclick="startMines()">Новая игра</button>
-          <button type="button" class="btn btn-cyan" style="flex:1;" onclick="cashoutMines()">Забрать</button>
-        </div>
-        <div id="minesGrid" class="mines-grid"></div>
-        <div id="minesOut" class="info-box" style="display:none;"></div>
       </div>
 
       <!-- 3. СЛОТЫ -->
       <div class="neon-card">
-        <div class="card-name">🎰 Слоты 777</div>
+        <div class="card-name">🎰 Новогодние слоты</div>
         <div class="slots-machine">
-          <div class="slot-reel" id="slot_0">💎</div>
-          <div class="slot-reel" id="slot_1">🍒</div>
+          <div class="slot-reel" id="slot_0">🎄</div>
+          <div class="slot-reel" id="slot_1">💎</div>
           <div class="slot-reel" id="slot_2">7️⃣</div>
         </div>
-        <button type="button" id="slotsBtn" class="btn btn-pink" style="width:100%;" onclick="playSlots()">Крутить слоты</button>
+        <button type="button" class="btn btn-pink" style="width:100%;" onclick="playSlots()">Крутить барабаны</button>
         <div id="slotsOut" class="info-box" style="display:none;"></div>
       </div>
 
-      <!-- 4. РАКЕТКА -->
+      <!-- 4. РАКЕТКА (ЛАЙВ-РЕЖИМ) -->
       <div class="neon-card">
-        <div class="card-name">🚀 Ракетка (Crash)</div>
+        <div class="card-name">🚀 Ракетка <span class="live-pill" style="vertical-align:middle; margin-left:6px;">LIVE</span></div>
+        <div class="crash-live-bar">
+          <span id="liveRoundBadge" style="color:var(--gold);">Раунд #1</span>
+          <span id="livePhaseText" style="color:var(--cyan);">Идёт полёт</span>
+        </div>
         <div class="crash-stage" id="crashStage">
           <div id="crashMult" class="crash-mult-big">1.00x</div>
-          <div id="crashStatusMini" style="font-size:12px; color:var(--muted); margin-top:4px;">Готова к старту</div>
+          <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Ставка в лайве: нет (можно войти или забрать)</div>
           <div id="crashRocket" class="crash-rocket">🚀</div>
         </div>
         <div class="row">
-          <button type="button" id="crashStart" class="btn btn-cyan" style="flex:1;" onclick="startCrash()">Запустить</button>
-          <button type="button" id="crashCash" class="btn btn-pink" style="flex:1;" onclick="cashoutCrash()" disabled>Забрать</button>
+          <button type="button" id="crashJoinBtn" class="btn btn-cyan" style="flex:1;" onclick="joinLiveCrash()">Поставить в лайв</button>
+          <button type="button" id="crashTakeBtn" class="btn btn-pink" style="flex:1;" onclick="takeLiveCrash()" disabled>Забрать сейчас</button>
         </div>
         <div id="crashOut" class="info-box" style="display:none;"></div>
       </div>
@@ -873,7 +1006,7 @@
     </div>
   </section>
 
-  <!-- ПОДАРКИ (ИНВЕНТАРЬ) -->
+  <!-- ПОДАРКИ -->
   <section id="screen-gifts" class="screen">
     <div class="sec-head">
       <div class="sec-title">🎁 Мой инвентарь</div>
@@ -916,7 +1049,7 @@
       <div class="neon-card" style="margin-bottom:12px;">
         <div class="card-name">🎁 Добавить подарок в кейс</div>
         <div class="field-label" style="margin-top:8px;">Выбери кейс</div>
-        <select id="targetCaseSelect" class="input-neon"></select>
+        <select id="targetCaseSelect" class="select-sheet"></select>
 
         <div class="field-label">Название подарка</div>
         <input id="giftNameInput" class="input-neon" type="text" placeholder="Например: Neon Bear">
@@ -933,22 +1066,28 @@
         <button type="button" class="btn btn-cyan" onclick="addGiftToSelectedCase()">Добавить подарок в кейс</button>
       </div>
 
-      <!-- 3. РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ КЕЙСОВ И ИХ СОСТАВА -->
+      <!-- 3. РЕДАКТИРОВАНИЕ И УДАЛЕНИЕ КЕЙСОВ (ВЫБОР КАК НА ФОТО) -->
       <div class="neon-card">
-        <div class="card-name">✏️ Редактирование и удаление кейсов и состава</div>
-        <div class="field-label" style="margin-top:4px;">Меняй название, цену, фото кейса и подарков внутри, скрытый шанс (%) или удаляй подарки и кейсы.</div>
-        <div id="adminManageCasesBox" style="margin-top:10px;"></div>
+        <div class="card-name">✏️ Редактирование и удаление кейса</div>
+        <div class="field-label" style="margin-top:8px;">Выбери кейс</div>
+        <select id="editCaseSelect" class="select-sheet" onchange="onEditCaseSelectChange()"></select>
+        <div id="adminSelectedCaseEditor"></div>
       </div>
     </div>
   </section>
 </div>
 
-<!-- ОТДЕЛЬНОЕ ОКНО КЕЙСА -->
+<!-- МОДАЛЬНОЕ ОКНО ОТКРЫТИЯ КЕЙСА -->
 <div id="caseModal" class="modal-backdrop">
   <div class="case-modal-card">
     <div class="modal-head">
       <div id="modalCaseTitle" class="modal-title">Кейс</div>
       <button type="button" class="modal-close" onclick="closeCaseModal()">Закрыть</button>
+    </div>
+
+    <div class="spin-banner">
+      <span id="spinStageLabel">❄️ ГОТОВ К ОТКРЫТИЮ</span>
+      <span id="spinPoolCount">Призов: 0</span>
     </div>
 
     <div class="reel-viewport" id="reelViewport">
@@ -978,19 +1117,19 @@
   </div>
 </div>
 
-<!-- НИЖНЕЕ МЕНЮ БЕЗ КНОПКИ ИГР -->
+<!-- НИЖНЕЕ МЕНЮ -->
 <nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-tab="cases" onclick="goTab('cases')"><span>📦</span><span>Кейсы</span></button>
+  <button type="button" class="nav-btn active" data-tab="cases" onclick="goTab('cases')"><span>🎁</span><span>Кейсы</span></button>
   <button type="button" class="nav-btn" data-tab="deposit" onclick="goTab('deposit')"><span>💎</span><span>Депозит</span></button>
-  <button type="button" class="nav-btn" data-tab="gifts" onclick="goTab('gifts')"><span>🎁</span><span>Подарки</span></button>
+  <button type="button" class="nav-btn" data-tab="gifts" onclick="goTab('gifts')"><span>🎀</span><span>Подарки</span></button>
   <button type="button" class="nav-btn" data-tab="profile" onclick="goTab('profile')"><span>👤</span><span>Профиль</span></button>
   <button type="button" class="nav-btn" data-tab="admin" onclick="goTab('admin')"><span>👑</span><span>Админка</span></button>
 </nav>
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_neon_ton_v6";
-  var DB_NAME = "MellstroyGiftDB_v6";
+  var KEY = "mellstroy_gift_winter_neon_v7";
+  var DB_NAME = "MellstroyGiftDB_v7";
   var STORE_NAME = "app_state";
   var RECEIVER = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var ADMIN_ID = 5200591975;
@@ -1051,7 +1190,7 @@
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw && window.name && window.name.indexOf("MLL_TON_V6:") === 0) {
+    if (!raw && window.name && window.name.indexOf("MLL_WIN_V7:") === 0) {
       raw = window.name.slice(11);
     }
     if (!raw) return clone(BASE);
@@ -1114,10 +1253,26 @@
         localStorage.setItem(KEY, json);
       }
       if (json.length < 1800000) {
-        window.name = "MLL_TON_V6:" + json;
+        window.name = "MLL_WIN_V7:" + json;
       }
     } catch (e) {}
   }
+
+  function initSnow() {
+    var layer = document.getElementById("snowLayer");
+    if (!layer || layer.children.length > 0) return;
+    for (var i = 0; i < 16; i++) {
+      var f = document.createElement("div");
+      f.className = "flake";
+      f.textContent = "❄";
+      f.style.left = (i * 6.5 + Math.random() * 4) + "%";
+      f.style.fontSize = (10 + (i % 4) * 3) + "px";
+      f.style.animationDuration = (6 + (i % 5) * 2) + "s";
+      f.style.animationDelay = (-Math.random() * 6) + "s";
+      layer.appendChild(f);
+    }
+  }
+  initSnow();
 
   function round2(n) {
     return Math.round(Number(n) * 100) / 100;
@@ -1188,9 +1343,9 @@
     window.scrollTo(0, 0);
   };
 
-  window.scrollToGames = function() {
-    var g = document.getElementById("allGamesBlock");
-    if (g) g.scrollIntoView({ behavior: "smooth" });
+  window.scrollToPlayHub = function() {
+    var el = document.getElementById("playHubSection");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   // КЕЙСЫ И МОДАЛЬНОЕ ОКНО
@@ -1204,7 +1359,7 @@
     for (var i = 0; i < state.cases.length; i++) {
       var c = state.cases[i];
       html += '<div class="neon-card">';
-      html += mediaHtml(c.photo, "📦");
+      html += mediaHtml(c.photo, "🎄");
       html += '<div class="card-name">' + esc(c.name) + '</div>';
       html += '<div class="card-ton">' + Number(c.price).toFixed(2) + ' TON</div>';
       html += '<button type="button" class="btn btn-cyan" style="width:100%;" onclick="openCaseModal(\'' + c.id + '\')">Открыть кейс</button>';
@@ -1248,13 +1403,15 @@
     activeCaseId = cid;
     pendingDrop = null;
 
+    var pool = getCaseItems(c);
     document.getElementById("modalCaseTitle").textContent = c.name + " • " + round2(c.price).toFixed(2) + " TON";
+    document.getElementById("spinStageLabel").textContent = "❄️ ГОТОВ К ОТКРЫТИЮ";
+    document.getElementById("spinPoolCount").textContent = "Призов: " + pool.length;
     document.getElementById("dropResultBox").classList.remove("show");
     var spinBtn = document.getElementById("spinCaseBtn");
     spinBtn.disabled = false;
     spinBtn.textContent = "Открыть за " + round2(c.price).toFixed(2) + " TON";
 
-    var pool = getCaseItems(c);
     var cGrid = document.getElementById("modalCaseContents");
     var cHtml = "";
     for (var i = 0; i < pool.length; i++) {
@@ -1315,11 +1472,14 @@
     var track = document.getElementById("reelTrack");
     var viewport = document.getElementById("reelViewport");
     var spinBtn = document.getElementById("spinCaseBtn");
+    var stageLbl = document.getElementById("spinStageLabel");
     document.getElementById("dropResultBox").classList.remove("show");
     spinBtn.disabled = true;
+    viewport.classList.add("spinning");
+    stageLbl.textContent = "✨ РУЛЕТКА КРУТИТСЯ...";
 
-    var totalCards = 36;
-    var winIndex = 28;
+    var totalCards = 38;
+    var winIndex = 30;
     var stripHtml = "";
     for (var k = 0; k < totalCards; k++) {
       var item = (k === winIndex) ? winner : pool[Math.floor(Math.random() * pool.length)];
@@ -1344,18 +1504,20 @@
         var cardStep = 110;
         var cardCenter = winIndex * cardStep + 50;
         var viewportCenter = viewport.clientWidth / 2;
-        var jitter = Math.floor((Math.random() - 0.5) * 30);
+        var jitter = Math.floor((Math.random() - 0.5) * 28);
         var targetX = Math.max(0, cardCenter - viewportCenter + jitter);
 
-        track.style.transition = "transform 3.3s cubic-bezier(0.12, 0.85, 0.22, 1)";
+        track.style.transition = "transform 3.4s cubic-bezier(0.11, 0.86, 0.22, 1)";
         track.style.transform = "translateX(-" + targetX + "px)";
 
         setTimeout(function() {
           isSpinning = false;
+          viewport.classList.remove("spinning");
+          stageLbl.textContent = "🎉 ПРИЗ ОСТАНОВЛЕН";
           spinBtn.disabled = false;
           spinBtn.textContent = "Открыть ещё раз (" + price.toFixed(2) + " TON)";
           showDropChoice();
-        }, 3350);
+        }, 3450);
       });
     });
   };
@@ -1440,7 +1602,7 @@
     toast("Продано за +" + Number(it.price).toFixed(2) + " TON");
   };
 
-  // ИГРЫ НА 1 СТРАНИЦЕ
+  // PLAY HUB ИГРЫ
   window.setBet = function(val) {
     document.getElementById("betInput").value = val;
   };
@@ -1452,6 +1614,89 @@
     return b;
   }
 
+  // 1. МИНЫ
+  var mActive = false, mBet = 0, mBombs = [], mOpen = 0, mBombCnt = 3;
+
+  function calcMinesMult(openCount, bombsCount) {
+    if (openCount <= 0) return 1.0;
+    var factor = 1 + (bombsCount * 0.11);
+    return round2(1 + openCount * 0.24 * factor);
+  }
+
+  window.startMines = function() {
+    var b = getBet(); if (!b) return;
+    var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
+    state.balance = round2(state.balance - b);
+    syncBalanceUI();
+    save();
+    mActive = true; mBet = b; mOpen = 0; mBombCnt = cnt; mBombs = [];
+    while (mBombs.length < cnt) {
+      var idx = Math.floor(Math.random() * 25);
+      if (mBombs.indexOf(idx) === -1) mBombs.push(idx);
+    }
+    document.getElementById("minesMultText").textContent = "Множитель: 1.00x";
+    document.getElementById("minesWinText").textContent = "К выводу: 0.00 TON";
+    var g = document.getElementById("minesGrid"), h = "";
+    for (var i = 0; i < 25; i++) {
+      h += '<button type="button" class="mine-btn" id="mb_' + i + '" onclick="hitMine(' + i + ')">❄️</button>';
+    }
+    g.innerHTML = h;
+    var out = document.getElementById("minesOut");
+    out.style.display = "block";
+    out.textContent = "Раунд запущен: мин " + cnt + ". Открывай клетки или забирай выигрыш.";
+  };
+
+  function revealAllMines(hitIdx) {
+    for (var i = 0; i < 25; i++) {
+      var btn = document.getElementById("mb_" + i);
+      if (!btn) continue;
+      btn.disabled = true;
+      if (mBombs.indexOf(i) !== -1) {
+        btn.classList.add("boom");
+        btn.textContent = i === hitIdx ? "💥" : "💣";
+      } else if (!btn.classList.contains("safe")) {
+        btn.style.opacity = "0.55";
+        btn.textContent = "💎";
+      }
+    }
+  }
+
+  window.hitMine = function(idx) {
+    if (!mActive) return;
+    var btn = document.getElementById("mb_" + idx);
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    if (mBombs.indexOf(idx) !== -1) {
+      mActive = false;
+      revealAllMines(idx);
+      document.getElementById("minesWinText").textContent = "К выводу: 0.00 TON";
+      document.getElementById("minesOut").textContent = "Подорвался на мине! Потеряно " + mBet.toFixed(2) + " TON.";
+      return;
+    }
+    mOpen += 1;
+    btn.classList.add("safe");
+    btn.textContent = "💎";
+    var mult = calcMinesMult(mOpen, mBombCnt);
+    var cur = round2(mBet * mult);
+    document.getElementById("minesMultText").textContent = "Множитель: " + mult.toFixed(2) + "x";
+    document.getElementById("minesWinText").textContent = "К выводу: " + cur.toFixed(2) + " TON";
+    document.getElementById("minesOut").textContent = "Алмазов: " + mOpen + " | Текущий выигрыш: " + cur.toFixed(2) + " TON";
+  };
+
+  window.cashoutMines = function() {
+    if (!mActive || mOpen === 0) return;
+    var mult = calcMinesMult(mOpen, mBombCnt);
+    var win = round2(mBet * mult);
+    state.balance = round2(state.balance + win);
+    mActive = false;
+    revealAllMines(-1);
+    syncBalanceUI();
+    save();
+    document.getElementById("minesWinText").textContent = "Забрано: " + win.toFixed(2) + " TON";
+    document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
+  };
+
+  // 2. ПЛИНКО
   function initPlinkoPegs() {
     var stage = document.getElementById("plinkoStage");
     if (!stage) return;
@@ -1496,23 +1741,24 @@
     var ball = document.getElementById("plinkoBall");
     var stage = document.getElementById("plinkoStage");
     var w = stage.clientWidth || 300;
-    var startX = w * (0.35 + Math.random() * 0.3);
+    var startX = w * 0.5;
     var targetX = w * (0.125 + bucketIdx * 0.25);
-    var endY = (stage.clientHeight || 185) - 44;
+    var endY = (stage.clientHeight || 190) - 44;
 
     ball.style.display = "block";
     ball.style.left = startX + "px";
     ball.style.top = "12px";
 
     var startTime = performance.now();
-    var duration = 900;
+    var duration = 950;
 
     function step(now) {
       var p = Math.min(1, (now - startTime) / duration);
       var ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-      var zig = Math.sin(p * Math.PI * 5) * (1 - p) * 18;
+      var bounce = Math.abs(Math.sin(p * Math.PI * 5)) * (1 - p) * 10;
+      var zig = Math.sin(p * Math.PI * 5) * (1 - p) * 20;
       var curX = startX + (targetX - startX) * ease + zig;
-      var curY = 12 + (endY - 12) * (p * p * 0.7 + ease * 0.3);
+      var curY = 12 + (endY - 12) * ease - bounce;
       ball.style.left = curX + "px";
       ball.style.top = curY + "px";
 
@@ -1533,55 +1779,7 @@
     requestAnimationFrame(step);
   };
 
-  var mActive = false, mBet = 0, mBombs = [], mOpen = 0;
-
-  window.startMines = function() {
-    var b = getBet(); if (!b) return;
-    var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
-    state.balance = round2(state.balance - b);
-    syncBalanceUI();
-    save();
-    mActive = true; mBet = b; mOpen = 0; mBombs = [];
-    while (mBombs.length < cnt) {
-      var idx = Math.floor(Math.random() * 25);
-      if (mBombs.indexOf(idx) === -1) mBombs.push(idx);
-    }
-    var g = document.getElementById("minesGrid"), h = "";
-    for (var i = 0; i < 25; i++) {
-      h += '<button type="button" class="mine-btn" id="mb_' + i + '" onclick="hitMine(' + i + ')">?</button>';
-    }
-    g.innerHTML = h;
-    var out = document.getElementById("minesOut");
-    out.style.display = "block";
-    out.textContent = "Открывай ячейки или нажми «Забрать».";
-  };
-
-  window.hitMine = function(idx) {
-    if (!mActive) return;
-    var btn = document.getElementById("mb_" + idx);
-    if (!btn || btn.disabled) return;
-    btn.disabled = true;
-    if (mBombs.indexOf(idx) !== -1) {
-      btn.classList.add("boom"); btn.textContent = "💣"; mActive = false;
-      document.getElementById("minesOut").textContent = "Мина! Потеряно " + mBet.toFixed(2) + " TON.";
-      return;
-    }
-    mOpen += 1;
-    btn.classList.add("safe"); btn.textContent = "💎";
-    var cur = round2(mBet * (1 + mOpen * 0.25));
-    document.getElementById("minesOut").textContent = "Открыто: " + mOpen + " | Выигрыш: " + cur.toFixed(2) + " TON";
-  };
-
-  window.cashoutMines = function() {
-    if (!mActive || mOpen === 0) return;
-    var win = round2(mBet * (1 + mOpen * 0.25));
-    state.balance = round2(state.balance + win);
-    mActive = false;
-    syncBalanceUI();
-    save();
-    document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON!";
-  };
-
+  // 3. СЛОТЫ (ПОСЛЕДОВАТЕЛЬНАЯ ОСТАНОВКА БАРАБАНОВ)
   var slotsSpinning = false;
   window.playSlots = function() {
     if (slotsSpinning) return;
@@ -1591,90 +1789,163 @@
     syncBalanceUI();
     save();
 
-    var syms = ["💎", "🍒", "🍋", "7️⃣", "👑"];
-    var ticks = 0;
-    var iv = setInterval(function() {
-      ticks++;
-      document.getElementById("slot_0").textContent = syms[Math.floor(Math.random() * syms.length)];
-      document.getElementById("slot_1").textContent = syms[Math.floor(Math.random() * syms.length)];
-      document.getElementById("slot_2").textContent = syms[Math.floor(Math.random() * syms.length)];
-      if (ticks >= 10) {
-        clearInterval(iv);
-        var a = syms[Math.floor(Math.random() * syms.length)];
-        var b1 = syms[Math.floor(Math.random() * syms.length)];
-        var c = syms[Math.floor(Math.random() * syms.length)];
-        document.getElementById("slot_0").textContent = a;
-        document.getElementById("slot_1").textContent = b1;
-        document.getElementById("slot_2").textContent = c;
+    var syms = ["🎄", "💎", "🍒", "7️⃣", "👑"];
+    var r0 = document.getElementById("slot_0");
+    var r1 = document.getElementById("slot_1");
+    var r2 = document.getElementById("slot_2");
+    r0.classList.remove("locked"); r1.classList.remove("locked"); r2.classList.remove("locked");
 
+    var finalSyms = [
+      syms[Math.floor(Math.random() * syms.length)],
+      syms[Math.floor(Math.random() * syms.length)],
+      syms[Math.floor(Math.random() * syms.length)]
+    ];
+    var stopAt = [8, 14, 20];
+    var tick = 0;
+
+    var iv = setInterval(function() {
+      tick++;
+      if (tick < stopAt[0]) r0.textContent = syms[Math.floor(Math.random() * syms.length)];
+      else { r0.textContent = finalSyms[0]; r0.classList.add("locked"); }
+
+      if (tick < stopAt[1]) r1.textContent = syms[Math.floor(Math.random() * syms.length)];
+      else { r1.textContent = finalSyms[1]; r1.classList.add("locked"); }
+
+      if (tick < stopAt[2]) r2.textContent = syms[Math.floor(Math.random() * syms.length)];
+      else { r2.textContent = finalSyms[2]; r2.classList.add("locked"); }
+
+      if (tick >= stopAt[2]) {
+        clearInterval(iv);
+        var a = finalSyms[0], b1 = finalSyms[1], c = finalSyms[2];
         var win = 0;
-        if (a === b1 && b1 === c) win = round2(b * 10);
-        else if (a === b1 || b1 === c || a === c) win = round2(b * 1.5);
+        if (a === b1 && b1 === c) win = round2(b * (a === "7️⃣" || a === "👑" ? 15 : 10));
+        else if (a === b1 || b1 === c || a === c) win = round2(b * 1.6);
+
         state.balance = round2(state.balance + win);
         syncBalanceUI();
         save();
 
         var out = document.getElementById("slotsOut");
         out.style.display = "block";
-        out.textContent = win > 0 ? ("Выигрыш +" + win.toFixed(2) + " TON!") : ("Мимо — списано " + b.toFixed(2) + " TON");
+        out.textContent = win > 0 ? ("Комбо! Выигрыш +" + win.toFixed(2) + " TON") : ("Мимо — списано " + b.toFixed(2) + " TON");
         slotsSpinning = false;
       }
-    }, 75);
+    }, 65);
   };
 
-  var cTimer = null, cCur = 1.0, cLim = 1.0, cBet = 0;
+  // 4. РАКЕТКА В ЛАЙВ-РЕЖИМЕ (ОБЩИЙ НЕПРЕРЫВНЫЙ ЦИКЛ РАУНДОВ)
+  var liveRoundNum = 1;
+  var livePhase = "flying"; // "flying" | "crashed"
+  var liveMult = 1.0;
+  var liveCrashPoint = 2.4;
+  var liveUserBet = 0;
+  var liveUserCashed = false;
 
-  window.startCrash = function() {
-    if (cTimer) return;
+  function pickCrashPoint() {
+    var r = Math.random();
+    if (r < 0.25) return round2(1.05 + Math.random() * 0.45);
+    if (r < 0.75) return round2(1.5 + Math.random() * 2.2);
+    return round2(3.7 + Math.random() * 5.5);
+  }
+
+  function updateCrashButtons() {
+    var joinBtn = document.getElementById("crashJoinBtn");
+    var takeBtn = document.getElementById("crashTakeBtn");
+    var infoEl = document.getElementById("liveBetInfo");
+
+    if (liveUserBet > 0 && !liveUserCashed && livePhase === "flying") {
+      joinBtn.disabled = true;
+      takeBtn.disabled = false;
+      infoEl.textContent = "Ставка в лайве: " + liveUserBet.toFixed(2) + " TON -> сейчас " + round2(liveUserBet * liveMult).toFixed(2) + " TON";
+    } else if (liveUserBet > 0 && liveUserCashed) {
+      joinBtn.disabled = true;
+      takeBtn.disabled = true;
+      infoEl.textContent = "Выигрыш уже зафиксирован в этом раунде";
+    } else {
+      joinBtn.disabled = (livePhase !== "flying");
+      takeBtn.disabled = true;
+      infoEl.textContent = livePhase === "flying"
+        ? "Лайв идёт — можно войти текущей ставкой"
+        : "Следующий лайв-раунд стартует через пару секунд...";
+    }
+  }
+
+  window.joinLiveCrash = function() {
+    if (livePhase !== "flying" || liveUserBet > 0) return;
     var b = getBet(); if (!b) return;
-    cBet = b;
     state.balance = round2(state.balance - b);
     syncBalanceUI();
     save();
-    cCur = 1.0;
-    cLim = round2(1.1 + Math.random() * 3.5);
-    document.getElementById("crashStart").disabled = true;
-    document.getElementById("crashCash").disabled = false;
-    document.getElementById("crashOut").style.display = "none";
-    document.getElementById("crashStatusMini").textContent = "В полёте — успей забрать!";
-
-    var rocket = document.getElementById("crashRocket");
-    rocket.style.transform = "translate(0px, 0px) rotate(-25deg)";
-
-    cTimer = setInterval(function() {
-      cCur = round2(cCur + 0.08);
-      document.getElementById("crashMult").textContent = cCur.toFixed(2) + "x";
-      var prog = Math.min(1, (cCur - 1) / 3.2);
-      var tx = prog * 180;
-      var ty = -prog * 78;
-      rocket.style.transform = "translate(" + tx + "px, " + ty + "px) rotate(-25deg)";
-
-      if (cCur >= cLim) {
-        clearInterval(cTimer); cTimer = null;
-        document.getElementById("crashStart").disabled = false;
-        document.getElementById("crashCash").disabled = true;
-        document.getElementById("crashStatusMini").textContent = "Взрыв на " + cLim.toFixed(2) + "x";
-        var out = document.getElementById("crashOut");
-        out.style.display = "block";
-        out.textContent = "Ракетка взорвалась на " + cLim.toFixed(2) + "x";
-      }
-    }, 140);
+    liveUserBet = b;
+    liveUserCashed = false;
+    updateCrashButtons();
+    toast("Ставка " + b.toFixed(2) + " TON в лайве!");
   };
 
-  window.cashoutCrash = function() {
-    if (!cTimer) return;
-    clearInterval(cTimer); cTimer = null;
-    var win = round2(cBet * cCur);
+  window.takeLiveCrash = function() {
+    if (livePhase !== "flying" || liveUserBet <= 0 || liveUserCashed) return;
+    liveUserCashed = true;
+    var win = round2(liveUserBet * liveMult);
     state.balance = round2(state.balance + win);
     syncBalanceUI();
     save();
-    document.getElementById("crashStart").disabled = false;
-    document.getElementById("crashCash").disabled = true;
-    document.getElementById("crashStatusMini").textContent = "Забрано на " + cCur.toFixed(2) + "x";
     var out = document.getElementById("crashOut");
     out.style.display = "block";
-    out.textContent = "Забрал на " + cCur.toFixed(2) + "x -> +" + win.toFixed(2) + " TON";
+    out.textContent = "Забрал в лайве на " + liveMult.toFixed(2) + "x -> +" + win.toFixed(2) + " TON!";
+    updateCrashButtons();
+    toast("Забрано +" + win.toFixed(2) + " TON!");
   };
+
+  function startLiveRound() {
+    livePhase = "flying";
+    liveMult = 1.0;
+    liveCrashPoint = pickCrashPoint();
+    liveUserBet = 0;
+    liveUserCashed = false;
+
+    var multEl = document.getElementById("crashMult");
+    multEl.classList.remove("crashed");
+    multEl.textContent = "1.00x";
+    document.getElementById("liveRoundBadge").textContent = "Раунд #" + liveRoundNum;
+    document.getElementById("livePhaseText").textContent = "В полёте";
+    document.getElementById("livePhaseText").style.color = "var(--cyan)";
+    document.getElementById("crashRocket").style.transform = "translate(0px, 0px) rotate(-25deg)";
+    updateCrashButtons();
+  }
+
+  startLiveRound();
+
+  setInterval(function() {
+    var multEl = document.getElementById("crashMult");
+    var rocket = document.getElementById("crashRocket");
+    if (!multEl || !rocket) return;
+
+    if (livePhase === "flying") {
+      liveMult = round2(liveMult + 0.06);
+      multEl.textContent = liveMult.toFixed(2) + "x";
+      var prog = Math.min(1, (liveMult - 1) / 3.8);
+      rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
+      updateCrashButtons();
+
+      if (liveMult >= liveCrashPoint) {
+        livePhase = "crashed";
+        multEl.classList.add("crashed");
+        document.getElementById("livePhaseText").textContent = "Улетела на " + liveMult.toFixed(2) + "x";
+        document.getElementById("livePhaseText").style.color = "var(--pink)";
+        if (liveUserBet > 0 && !liveUserCashed) {
+          var out = document.getElementById("crashOut");
+          out.style.display = "block";
+          out.textContent = "Раунд #" + liveRoundNum + " закрылся на " + liveMult.toFixed(2) + "x — ставка " + liveUserBet.toFixed(2) + " TON сгорела.";
+        }
+        updateCrashButtons();
+
+        setTimeout(function() {
+          liveRoundNum++;
+          startLiveRound();
+        }, 2200);
+      }
+    }
+  }, 130);
 
   // ДЕПОЗИТ
   window.connectWallet = function() {
@@ -1783,7 +2054,7 @@
       document.getElementById("casePriceInput").value = "";
       fileInp.value = "";
       renderCases();
-      renderAdmin(newCase.id);
+      renderAdmin(newCase.id, newCase.id);
       toast("Кейс добавлен и сохранён");
     });
   };
@@ -1819,12 +2090,12 @@
       document.getElementById("giftPriceInput").value = "";
       document.getElementById("giftChanceInput").value = "";
       gFile.value = "";
-      renderAdmin(cid);
+      renderAdmin(cid, cid);
       toast("Подарок добавлен в «" + c.name + "»");
     });
   };
 
-  function syncCaseEditorFromDOM(cIdx) {
+  function syncEditorFromDOM(cIdx) {
     var c = state.cases[cIdx];
     if (!c) return;
     var nameEl = document.getElementById("ed_cn_" + cIdx);
@@ -1848,13 +2119,63 @@
     }
   }
 
+  window.onEditCaseSelectChange = function() {
+    var sel = document.getElementById("editCaseSelect");
+    renderSelectedCaseEditor(sel.value);
+  };
+
+  function renderSelectedCaseEditor(cid) {
+    var box = document.getElementById("adminSelectedCaseEditor");
+    if (!box) return;
+    var cIdx = -1;
+    for (var i = 0; i < state.cases.length; i++) {
+      if (state.cases[i].id === cid) { cIdx = i; break; }
+    }
+    if (cIdx === -1) {
+      box.innerHTML = '<div class="field-label">Кейсов пока нет</div>';
+      return;
+    }
+
+    var cs = state.cases[cIdx];
+    var items = cs.items || [];
+    var mHtml = '<div class="admin-case-card">';
+    mHtml += '<div class="card-name" style="color:var(--pink); margin-bottom:6px;">Кейс: ' + esc(cs.name) + '</div>';
+    mHtml += '<div class="field-label">Название кейса</div>';
+    mHtml += '<input id="ed_cn_' + cIdx + '" class="input-neon" type="text" value="' + escAttr(cs.name) + '">';
+    mHtml += '<div class="field-label">Цена кейса (TON)</div>';
+    mHtml += '<input id="ed_cp_' + cIdx + '" class="input-neon" type="number" step="0.1" value="' + round2(cs.price) + '">';
+    mHtml += '<div class="field-label">Новое фото кейса</div>';
+    mHtml += '<input id="ed_cf_' + cIdx + '" class="input-neon" type="file" accept="image/*">';
+
+    mHtml += '<div class="field-label" style="color:var(--cyan); font-weight:800; margin-top:4px;">Состав кейса (' + items.length + '):</div>';
+    for (var k = 0; k < items.length; k++) {
+      var it = items[k];
+      mHtml += '<div class="admin-item-row">';
+      mHtml += '<input id="ed_in_' + cIdx + '_' + k + '" class="input-neon" type="text" placeholder="Название подарка" value="' + escAttr(it.name) + '">';
+      mHtml += '<div class="row">';
+      mHtml += '<input id="ed_ip_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" placeholder="Цена TON" value="' + round2(it.price) + '">';
+      mHtml += '<input id="ed_ic_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" min="0" max="100" placeholder="Шанс %" value="' + (Number(it.chance) || 0) + '">';
+      mHtml += '</div>';
+      mHtml += '<div class="field-label">Новое фото подарка</div>';
+      mHtml += '<input id="ed_if_' + cIdx + '_' + k + '" class="input-neon" type="file" accept="image/*">';
+      mHtml += '<button type="button" class="btn btn-danger" style="padding:7px 11px; font-size:11px;" onclick="removeItemFromCase(' + cIdx + ',' + k + ')">Удалить подарок</button>';
+      mHtml += '</div>';
+    }
+
+    mHtml += '<div class="row" style="margin-top:8px;">';
+    mHtml += '<button type="button" class="btn btn-cyan" style="flex:1;" onclick="saveEditedCase(' + cIdx + ')">Сохранить кейс</button>';
+    mHtml += '<button type="button" class="btn btn-danger" onclick="deleteCaseByIndex(' + cIdx + ')">Удалить кейс</button>';
+    mHtml += '</div></div>';
+    box.innerHTML = mHtml;
+  }
+
   window.removeItemFromCase = function(cIdx, itemIdx) {
     var c = state.cases[cIdx];
     if (!c || !Array.isArray(c.items)) return;
-    syncCaseEditorFromDOM(cIdx);
+    syncEditorFromDOM(cIdx);
     c.items.splice(itemIdx, 1);
     save();
-    renderAdmin(c.id);
+    renderAdmin(c.id, c.id);
     toast("Подарок удалён из кейса");
   };
 
@@ -1871,14 +2192,14 @@
   window.saveEditedCase = function(cIdx) {
     var c = state.cases[cIdx];
     if (!c) return;
-    syncCaseEditorFromDOM(cIdx);
+    syncEditorFromDOM(cIdx);
     c.items = c.items || [];
     var pending = 0;
 
     function done() {
       save();
       renderCases();
-      renderAdmin(c.id);
+      renderAdmin(c.id, c.id);
       toast("Изменения кейса сохранены");
     }
 
@@ -1907,60 +2228,30 @@
     if (pending === 0) done();
   };
 
-  function renderAdmin(selectCaseId) {
+  function renderAdmin(addSelectId, editSelectId) {
     var ok = hasAdmin();
     document.getElementById("adminStatus").textContent =
       "ID: " + uid + " | Доступ: " + (ok ? "АДМИНИСТРАТОР" : "ИГРОК");
     document.getElementById("adminBody").style.display = ok ? "block" : "none";
     if (!ok) return;
 
-    var sel = document.getElementById("targetCaseSelect");
-    var prev = selectCaseId || sel.value;
+    var addSel = document.getElementById("targetCaseSelect");
+    var editSel = document.getElementById("editCaseSelect");
+    var prevAdd = addSelectId || addSel.value;
+    var prevEdit = editSelectId || editSel.value;
+
     var opts = "";
     for (var i = 0; i < state.cases.length; i++) {
       var c = state.cases[i];
       opts += '<option value="' + c.id + '">' + esc(c.name) + ' (' + round2(c.price).toFixed(2) + ' TON)</option>';
     }
-    sel.innerHTML = opts;
-    if (prev && getCaseById(prev)) {
-      sel.value = prev;
-    }
+    addSel.innerHTML = opts;
+    editSel.innerHTML = opts;
 
-    var mBox = document.getElementById("adminManageCasesBox");
-    var mHtml = "";
-    for (var cIdx = 0; cIdx < state.cases.length; cIdx++) {
-      var cs = state.cases[cIdx];
-      mHtml += '<div class="admin-case-card">';
-      mHtml += '<div class="card-name" style="color:var(--pink); margin-bottom:6px;">Кейс: ' + esc(cs.name) + '</div>';
-      mHtml += '<div class="field-label">Название кейса</div>';
-      mHtml += '<input id="ed_cn_' + cIdx + '" class="input-neon" type="text" value="' + escAttr(cs.name) + '">';
-      mHtml += '<div class="field-label">Цена кейса (TON)</div>';
-      mHtml += '<input id="ed_cp_' + cIdx + '" class="input-neon" type="number" step="0.1" value="' + round2(cs.price) + '">';
-      mHtml += '<div class="field-label">Новое фото кейса</div>';
-      mHtml += '<input id="ed_cf_' + cIdx + '" class="input-neon" type="file" accept="image/*">';
+    if (prevAdd && getCaseById(prevAdd)) addSel.value = prevAdd;
+    if (prevEdit && getCaseById(prevEdit)) editSel.value = prevEdit;
 
-      var items = cs.items || [];
-      mHtml += '<div class="field-label" style="color:var(--cyan); font-weight:800; margin-top:4px;">Состав кейса (' + items.length + '):</div>';
-      for (var k = 0; k < items.length; k++) {
-        var it = items[k];
-        mHtml += '<div class="admin-item-row">';
-        mHtml += '<input id="ed_in_' + cIdx + '_' + k + '" class="input-neon" type="text" placeholder="Название подарка" value="' + escAttr(it.name) + '">';
-        mHtml += '<div class="row">';
-        mHtml += '<input id="ed_ip_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" placeholder="Цена TON" value="' + round2(it.price) + '">';
-        mHtml += '<input id="ed_ic_' + cIdx + '_' + k + '" class="input-neon" style="flex:1;" type="number" step="0.1" min="0" max="100" placeholder="Шанс %" value="' + (Number(it.chance) || 0) + '">';
-        mHtml += '</div>';
-        mHtml += '<div class="field-label">Новое фото подарка</div>';
-        mHtml += '<input id="ed_if_' + cIdx + '_' + k + '" class="input-neon" type="file" accept="image/*">';
-        mHtml += '<button type="button" class="btn btn-danger" style="padding:7px 11px; font-size:11px;" onclick="removeItemFromCase(' + cIdx + ',' + k + ')">Удалить подарок</button>';
-        mHtml += '</div>';
-      }
-
-      mHtml += '<div class="row" style="margin-top:8px;">';
-      mHtml += '<button type="button" class="btn btn-cyan" style="flex:1;" onclick="saveEditedCase(' + cIdx + ')">Сохранить кейс</button>';
-      mHtml += '<button type="button" class="btn btn-danger" onclick="deleteCaseByIndex(' + cIdx + ')">Удалить кейс</button>';
-      mHtml += '</div></div>';
-    }
-    mBox.innerHTML = mHtml || '<div class="field-label">Кейсов нет</div>';
+    renderSelectedCaseEditor(editSel.value);
   }
 
   function renderProfile() {
