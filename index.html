@@ -1756,7 +1756,7 @@
       <div class="slots-frame">
         <div class="slots-payline-badge">
           <span>✨ 5×3 NEON REELS</span>
-          <span id="slotsChanceHint" style="color:var(--cyan);">Шанс: 45%</span>
+          <span>TON</span>
         </div>
         <div id="slots5Grid" class="slots-5x5-board"></div>
       </div>
@@ -1789,7 +1789,7 @@
     <div id="gpanel-plinko" class="gpanel" style="display:none;">
       <div class="plinko-top-banner">
         <span>🎄 НОВОГОДНИЙ ПЛИНКО</span>
-        <span id="plinkoChanceHint" style="color:var(--cyan);">Шанс: 55%</span>
+        <span>TON</span>
       </div>
       <div class="plinko-stage" id="plinkoStage">
         <span class="plinko-snow-tag" style="top:14px; left:14px;">❄️</span>
@@ -1897,7 +1897,7 @@
       crash: 55,
       slots: 45,
       plinko: 55,
-      mines: 70
+      mines: 50
     },
     inventory: [],
     cases: [
@@ -1941,7 +1941,7 @@
       out.gameChances.crash = Number(parsed.gameChances.crash) || 55;
       out.gameChances.slots = Number(parsed.gameChances.slots) || 45;
       out.gameChances.plinko = Number(parsed.gameChances.plinko) || 55;
-      out.gameChances.mines = Number(parsed.gameChances.mines) || 70;
+      out.gameChances.mines = Number(parsed.gameChances.mines) || 50;
     }
     if (Array.isArray(parsed.inventory)) out.inventory = parsed.inventory;
     if (Array.isArray(parsed.cases)) out.cases = parsed.cases;
@@ -3148,13 +3148,6 @@
     mines: "💣 Мины 5×5 (TON)"
   };
 
-  function updateChanceBadges() {
-    var sh = document.getElementById("slotsChanceHint");
-    if (sh) sh.textContent = "Шанс: " + getChance("slots") + "%";
-    var ph = document.getElementById("plinkoChanceHint");
-    if (ph) ph.textContent = "Шанс: " + getChance("plinko") + "%";
-  }
-
   window.openGameModal = function(gameKey) {
     currentGameKey = gameKey;
     var panels = document.querySelectorAll(".gpanel");
@@ -3163,7 +3156,6 @@
     if (target) target.style.display = "block";
     document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
     document.getElementById("gameModal").classList.add("open");
-    updateChanceBadges();
 
     if (gameKey === "crash") {
       updateCrashUI();
@@ -3432,10 +3424,6 @@
     g.innerHTML = h;
   }
 
-  function getSafeStartSteps(bombsCount) {
-    return normalizeAllowedMinesCount(bombsCount) === 10 ? 1 : 2;
-  }
-
   window.startMines = function() {
     var b = getBet(); if (!b) return;
     var cnt = normalizeAllowedMinesCount(document.getElementById("minesCount").value);
@@ -3460,10 +3448,9 @@
     document.getElementById("minesWinText").textContent = "К выводу: 0.00 TON";
     renderEmptyMinesBoard();
 
-    var safeSteps = getSafeStartSteps(cnt);
     var out = document.getElementById("minesOut");
     out.style.display = "block";
-    out.textContent = "Раунд начат (мин: " + cnt + "). Первые " + safeSteps + " хода сейф, далее шанс " + getChance("mines") + "%.";
+    out.textContent = "Раунд начат (мин: " + cnt + "). Открывайте клетки и забирайте выигрыш.";
   };
 
   function revealAllMines(hitIdx) {
@@ -3495,9 +3482,8 @@
     if (!btn || btn.disabled) return;
     btn.disabled = true;
 
-    var safeSteps = getSafeStartSteps(mBombCnt);
     var winChance = getChance("mines");
-    var isSafe = (mOpen < safeSteps) ? true : ((Math.random() * 100) < winChance);
+    var isSafe = (Math.random() * 100) < winChance;
 
     if (!isSafe) {
       if (mBombs.indexOf(idx) === -1 && mBombs.length > 0) {
@@ -4080,7 +4066,6 @@
       mines: clampChanceInput(document.getElementById("admChanceMines"), getChance("mines"))
     };
     save();
-    updateChanceBadges();
     if (showToast) {
       toast("Шансы игр сохранены (Мины: " + state.gameChances.mines + "%)");
     }
@@ -4404,7 +4389,6 @@
   function renderAll() {
     applyAdminVisibility();
     syncBalance();
-    updateChanceBadges();
     renderInvoiceUI();
     renderCases();
     renderInventory();
