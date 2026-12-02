@@ -1794,6 +1794,9 @@
   var SUPPORT_URL = "https://t.me/Ctotq";
   var COUPON_SECRET = "MG_SECRET_9102953454_5200591975";
 
+  var SUPABASE_URL = "https://ztjmebmpxmxtofnlboyo.supabase.co";
+  var SUPABASE_ANON_KEY = "Sb_publishable_tuZ8DhQusariwnue3dIwGg_MsfnMHCj";
+
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
     try { tg.ready(); tg.expand(); } catch (e) {}
@@ -1937,6 +1940,73 @@
         localStorage.setItem(KEY, json);
       }
     } catch (e) {}
+  }
+
+  function sbHeaders() {
+    return {
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    };
+  }
+
+  function syncCasesFromCloud(cb) {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      if (cb) cb();
+      return;
+    }
+    fetch(SUPABASE_URL + "/rest/v1/cases?select=id,data,sort_order&order=sort_order.asc", {
+      method: "GET",
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      }
+    })
+    .then(function(r) {
+      if (!r.ok) return Promise.reject(new Error("HTTP " + r.status));
+      return r.json();
+    })
+    .then(function(rows) {
+      if (Array.isArray(rows) && rows.length > 0) {
+        state.cases = rows.map(function(row) {
+          var d = row.data || {};
+          d.id = d.id || row.id;
+          return d;
+        });
+        save();
+        renderCases();
+        if (hasAdmin()) renderAdmin();
+      }
+      if (cb) cb();
+    })
+    .catch(function() {
+      if (cb) cb();
+    });
+  }
+
+  function upsertCaseToCloud(caseObj, index) {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !caseObj || !caseObj.id) return;
+    fetch(SUPABASE_URL + "/rest/v1/cases", {
+      method: "POST",
+      headers: sbHeaders(),
+      body: JSON.stringify([{
+        id: caseObj.id,
+        data: caseObj,
+        sort_order: typeof index === "number" && index >= 0 ? index : 0
+      }])
+    }).catch(function() {});
+  }
+
+  function deleteCaseFromCloud(caseId) {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !caseId) return;
+    fetch(SUPABASE_URL + "/rest/v1/cases?id=eq." + encodeURIComponent(caseId), {
+      method: "DELETE",
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY
+      }
+    }).catch(function() {});
   }
 
   function round2(n) {
@@ -2257,6 +2327,9 @@
       ns[j].classList.toggle("active", ns[j].getAttribute("data-tab") === tab);
     }
     renderAll();
+    if (tab === "cases") {
+      syncCasesFromCloud();
+    }
     if (tab === "withdrawals" && hasAdmin()) {
       renderWithdrawalsSection();
     }
@@ -3402,7 +3475,7 @@
   };
 
   var liveRoundNum = 1;
-  var livePhase = "waiting"; // "waiting" | "flying" | "crashed"
+  var livePhase = "waiting";
   var liveCountdown = 4;
   var liveMult = 1.0;
   var liveCrashPoint = 2.4;
@@ -3561,7 +3634,6 @@
       return;
     }
 
-    // crashed
     if (pt) {
       pt.textContent = "Остановлена на " + liveMult.toFixed(2) + "x";
       pt.style.color = "var(--pink)";
@@ -3790,12 +3862,13 @@
       };
       state.cases.push(newCase);
       save();
+      upsertCaseToCloud(newCase, state.cases.length - 1);
       document.getElementById("caseNameInput").value = "";
       document.getElementById("casePriceInput").value = "";
       fileInp.value = "";
       renderCases();
       renderAdmin(newCase.id, newCase.id);
-      toast("Кейс добавлен и сохранён");
+      toast("Кейс добавлен и отправлен в базу");
     });
   };
 
@@ -3827,6 +3900,7 @@
         photo: photoData
       });
       save();
+      upsertCaseToCloud(c, state.cases.indexOf(c));
       document.getElementById("giftNameInput").value = "";
       document.getElementById("giftPriceInput").value = "";
       document.getElementById("giftChanceInput").value = "";
@@ -3936,6 +4010,7 @@
     syncEditorFromDOM(cIdx);
     c.items.splice(itemIdx, 1);
     save();
+    upsertCaseToCloud(c, cIdx);
     renderAdmin(c.id, c.id);
     toast("Подарок удалён из кейса");
   };
@@ -3944,8 +4019,10 @@
     if (!hasAdmin()) return;
     var c = state.cases[cIdx];
     if (!c) return;
+    var deletedId = c.id;
     state.cases.splice(cIdx, 1);
     save();
+    deleteCaseFromCloud(deletedId);
     renderCases();
     renderAdmin();
     toast("Кейс удалён");
@@ -3961,6 +4038,7 @@
 
     function done() {
       save();
+      upsertCaseToCloud(c, cIdx);
       renderCases();
       renderAdmin(c.id, c.id);
       toast("Изменения кейса сохранены");
@@ -4085,6 +4163,7 @@
   }
 
   renderAll();
+  syncCasesFromCloud();
 
   loadFromIDB(function(idbData) {
     if (idbData) {
@@ -4093,6 +4172,7 @@
     } else {
       save();
     }
+    syncCasesFromCloud();
   });
 })();
 </script>
