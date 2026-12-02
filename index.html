@@ -1459,10 +1459,10 @@
     </div>
 
     <div class="neon-card" style="margin-bottom:12px;">
-      <div class="card-name">🎟 Активировать код выдачи от бота</div>
-      <div class="field-label" style="margin-top:8px;">Вставьте код вида <code>claim_10.00_c1234567890</code></div>
-      <input id="claimCodeInput" class="input-neon" type="text" placeholder="claim_10.00_c...">
-      <button type="button" class="btn btn-purple" style="width:100%;" onclick="applyClaimCode()">Зачислить по коду</button>
+      <div class="card-name">🎟 Активировать купон от админа (/grant)</div>
+      <div class="field-label" style="margin-top:8px;">Вставьте одноразовый купон вида <code>MG1.ID.СУММА.КОД.ПОДПИСЬ</code></div>
+      <input id="claimCodeInput" class="input-neon" type="text" placeholder="MG1.5200591975.10.00.abcdef123456.112233445566">
+      <button type="button" class="btn btn-purple" style="width:100%;" onclick="applyClaimCode()">Активировать купон</button>
       <div id="claimCodeOut" class="info-box" style="display:none;"></div>
     </div>
 
@@ -1764,14 +1764,15 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v4";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v4";
+  var KEY = "mellstroy_gift_invoices_ton_v5";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v5";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
   var TONAPI_BASE = "https://tonapi.io/v2/blockchain/accounts/";
   var ADMIN_ID = 5200591975;
   var BOT_USERNAME = "MellstoryApp_bot";
+  var COUPON_SECRET = "MG_SECRET_9102953454_5200591975";
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
@@ -1985,62 +1986,96 @@
     if (hb) hb.textContent = bal.toFixed(2);
   }
 
-  function redeemClaimString(rawCode) {
+  function computeHmacHex(message) {
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
+      return Promise.resolve("");
+    }
+    var enc = new TextEncoder();
+    return window.crypto.subtle.importKey(
+      "raw",
+      enc.encode(COUPON_SECRET),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    ).then(function(key) {
+      return window.crypto.subtle.sign("HMAC", key, enc.encode(message));
+    }).then(function(buf) {
+      var bytes = new Uint8Array(buf);
+      var hex = "";
+      for (var i = 0; i < bytes.length; i++) {
+        hex += ("0" + bytes[i].toString(16)).slice(-2);
+      }
+      return hex;
+    }).catch(function() {
+      return "";
+    });
+  }
+
+  // Формат купона от бота: MG1.<user_id>.<amount>.<nonce>.<sig>
+  function redeemSignedCoupon(rawCode) {
     var cleaned = String(rawCode || "").trim();
-    if (cleaned.indexOf("claim_") !== 0) {
-      return { ok: false, msg: "Код должен начинаться с claim_" };
+    var parts = cleaned.split(".");
+    if (parts.length !== 5 || parts[0] !== "MG1") {
+      return Promise.resolve({ ok: false, msg: "Неверный купон. Нужен купон, выданный ботом по /grant." });
     }
-    var parts = cleaned.split("_");
-    if (parts.length < 3) {
-      return { ok: false, msg: "Неверный формат кода" };
+
+    var targetUid = parts[1].trim();
+    var amtStr = parts[2].trim();
+    var nonce = parts[3].trim();
+    var sig = parts[4].trim().toLowerCase();
+    var amt = round2(amtStr);
+
+    if (!/^\d+$/.test(targetUid) || !amt || amt <= 0 || !nonce || !sig) {
+      return Promise.resolve({ ok: false, msg: "Некорректные данные купона." });
     }
-    var amt = round2(parts[1]);
-    var uniqueId = parts.slice(2).join("_").trim();
-    if (!amt || amt <= 0 || !uniqueId) {
-      return { ok: false, msg: "Некорректная сумма или идентификатор кода" };
+
+    if (String(targetUid) !== String(uid)) {
+      return Promise.resolve({ ok: false, msg: "Этот купон выдан для другого ID (" + targetUid + ")." });
     }
+
     if (!Array.isArray(state.claimedCodes)) state.claimedCodes = [];
     if (state.claimedCodes.indexOf(cleaned) !== -1) {
-      return { ok: false, msg: "Этот код уже был активирован" };
+      return Promise.resolve({ ok: false, msg: "Этот купон уже был активирован." });
     }
-    state.claimedCodes.push(cleaned);
-    state.claimedCodes = state.claimedCodes.slice(-300);
-    var nextBal = round2(getUserBalance(uid) + amt);
-    setUserBalance(uid, nextBal);
-    syncBalance();
-    save();
-    renderProfile();
-    return {
-      ok: true,
-      amount: amt,
-      balance: nextBal,
-      msg: "Зачислено +" + amt.toFixed(2) + " TON! Новый баланс: " + nextBal.toFixed(2) + " TON."
-    };
+
+    var payload = targetUid + ":" + amt.toFixed(2) + ":" + nonce;
+    return computeHmacHex(payload).then(function(fullHex) {
+      if (!fullHex || fullHex.slice(0, 12).toLowerCase() !== sig) {
+        return { ok: false, msg: "Купон недействителен или подделан." };
+      }
+
+      if (state.claimedCodes.indexOf(cleaned) !== -1) {
+        return { ok: false, msg: "Этот купон уже был активирован." };
+      }
+
+      state.claimedCodes.push(cleaned);
+      state.claimedCodes = state.claimedCodes.slice(-1000);
+      var nextBal = round2(getUserBalance(uid) + amt);
+      setUserBalance(uid, nextBal);
+      syncBalance();
+      save();
+      renderProfile();
+      return {
+        ok: true,
+        amount: amt,
+        balance: nextBal,
+        msg: "Купон активирован! Зачислено +" + amt.toFixed(2) + " TON. Баланс: " + nextBal.toFixed(2) + " TON."
+      };
+    });
   }
 
   window.applyClaimCode = function() {
     var inp = document.getElementById("claimCodeInput");
     var out = document.getElementById("claimCodeOut");
-    var res = redeemClaimString(inp ? inp.value : "");
-    if (out) {
-      out.style.display = "block";
-      out.textContent = res.msg;
-    }
-    toast(res.ok ? ("Зачислено +" + res.amount.toFixed(2) + " TON") : res.msg);
-    if (res.ok && inp) inp.value = "";
-  };
-
-  function checkStartParamClaim() {
-    var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
-      ? String(tg.initDataUnsafe.start_param)
-      : "";
-    if (startParam.indexOf("claim_") === 0) {
-      var res = redeemClaimString(startParam);
-      if (res.ok) {
-        toast("Зачислено +" + res.amount.toFixed(2) + " TON по ссылке бота!");
+    redeemSignedCoupon(inp ? inp.value : "").then(function(res) {
+      if (out) {
+        out.style.display = "block";
+        out.textContent = res.msg;
       }
-    }
-  }
+      toast(res.ok ? ("Зачислено +" + res.amount.toFixed(2) + " TON") : res.msg);
+      if (res.ok && inp) inp.value = "";
+    });
+  };
 
   function initSnow() {
     var layer = document.getElementById("snowLayer");
@@ -3497,26 +3532,16 @@
     if (!targetId) { toast("Укажи Telegram ID"); return; }
     if (!amt || amt <= 0) { toast("Укажи сумму в TON"); return; }
 
-    var nextForTarget = round2(getUserBalance(targetId) + amt);
-    setUserBalance(targetId, nextForTarget);
-
-    if (String(uid) === targetId) {
-      syncBalance();
-      renderProfile();
-    }
-
-    var codeStr = "claim_" + amt.toFixed(2) + "_c" + Date.now().toString(36) + Math.floor(Math.random() * 999);
     var grantCmd = "/grant " + targetId + " " + amt.toFixed(2);
     var botGrantUrl = "https://t.me/" + encodeURIComponent(BOT_USERNAME) + "?text=" + encodeURIComponent(grantCmd);
 
-    save();
     var out = document.getElementById("grantOut");
     out.style.display = "block";
     out.innerHTML =
-      "ID <b>" + esc(targetId) + "</b>: начислено +" + amt.toFixed(2) + " TON (баланс: " + nextForTarget.toFixed(2) + " TON).<br>" +
-      "Код для игрока: <code>" + esc(codeStr) + "</code><br>" +
-      "<a href='" + botGrantUrl + "' target='_blank' rel='noopener' style='color:var(--cyan);'>Отправить /grant через @" + esc(BOT_USERNAME) + "</a>";
-    toast("Выдано +" + amt.toFixed(2) + " TON для ID " + targetId);
+      "Чтобы сгенерировать одноразовый купон для ID <b>" + esc(targetId) + "</b> на <b>+" + amt.toFixed(2) + " TON</b>, отправь боту команду:<br>" +
+      "<code>" + esc(grantCmd) + "</code><br>" +
+      "<a href='" + botGrantUrl + "' target='_blank' rel='noopener' style='color:var(--cyan);'>Открыть @" + esc(BOT_USERNAME) + " с командой /grant</a>";
+    toast("Отправь /grant " + targetId + " " + amt.toFixed(2) + " в боте");
   };
 
   window.saveGameChances = function() {
@@ -3845,13 +3870,11 @@
   }
 
   renderAll();
-  checkStartParamClaim();
 
   loadFromIDB(function(idbData) {
     if (idbData) {
       state = mergeWithBase(idbData);
       renderAll();
-      checkStartParamClaim();
     } else {
       save();
     }
