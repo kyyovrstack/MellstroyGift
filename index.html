@@ -1764,8 +1764,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v6";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v6";
+  var KEY = "mellstroy_gift_invoices_ton_v7";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v7";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
@@ -2151,10 +2151,19 @@
   window.applyClaimCode = function() {
     var inp = document.getElementById("claimCodeInput");
     var out = document.getElementById("claimCodeOut");
-    redeemSignedCoupon(inp ? inp.value : "").then(function(res) {
+    var raw = inp ? (inp.value || "").trim() : "";
+    var parts = raw.split(".");
+
+    redeemSignedCoupon(raw).then(function(res) {
+      var detail = "";
+      if (!res.ok && parts.length === 5) {
+        detail = " [мой uid: " + uid + ", в купоне uid: " + parts[1] + ", частей: " + parts.length + "]";
+      } else if (!res.ok) {
+        detail = " [мой uid: " + uid + ", частей: " + parts.length + "]";
+      }
       if (out) {
         out.style.display = "block";
-        out.textContent = res.msg;
+        out.textContent = res.msg + detail;
       }
       toast(res.ok ? ("Зачислено +" + res.amount.toFixed(2) + " TON") : res.msg);
       if (res.ok && inp) inp.value = "";
