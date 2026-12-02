@@ -1886,7 +1886,6 @@
   }
 
   var state = loadSync();
-  var pendingRejectId = null;
 
   function save() {
     var snapshot = clone(state);
@@ -2075,8 +2074,9 @@
       var stClass = st === "approved" ? "wd-st-approved" : (st === "rejected" ? "wd-st-rejected" : "wd-st-pending");
       var amtNum = round2(w.amount || 0).toFixed(2);
       var userIdVal = w.user_id || w.userId || "—";
+      var safeId = escAttr(w.id);
 
-      h += '<div class="wd-item-card">';
+      h += '<div class="wd-item-card" id="wdCard_' + safeId + '">';
       h += '<div class="wd-item-top">';
       h += '<span style="font-weight:900; font-size:14px; color:var(--cyan);">' + amtNum + ' TON</span>';
       h += '<span class="wd-status-pill ' + stClass + '">' + stLabel + '</span>';
@@ -2087,19 +2087,18 @@
 
       if (st === "pending") {
         h += '<div class="wd-actions-row">';
-        h += '<button type="button" class="btn btn-approve-green" onclick="decideWithdrawal(\'' + escAttr(w.id) + '\', \'approved\')">Принять</button>';
-        h += '<button type="button" class="btn btn-reject-red" onclick="openRejectReasonBox(\'' + escAttr(w.id) + '\')">Отклонить</button>';
+        h += '<button type="button" class="btn btn-approve-green" onclick="decideWithdrawal(\'' + safeId + '\', \'approved\')">Принять</button>';
+        h += '<button type="button" class="btn btn-reject-red" onclick="openRejectReasonBox(\'' + safeId + '\')">Отклонить</button>';
         h += '</div>';
 
-        if (pendingRejectId === w.id) {
-          h += '<div style="margin-top:10px;">';
-          h += '<input id="rejectReasonInput_' + escAttr(w.id) + '" class="input-neon" type="text" placeholder="Укажите причину отклонения...">';
-          h += '<div class="row">';
-          h += '<button type="button" class="btn btn-reject-red" style="flex:1;" onclick="confirmRejectWithdrawal(\'' + escAttr(w.id) + '\')">Подтвердить отказ</button>';
-          h += '<button type="button" class="btn btn-dark" onclick="cancelRejectReasonBox()">Отмена</button>';
-          h += '</div>';
-          h += '</div>';
-        }
+        h += '<div id="rejectBox_' + safeId + '" style="display:none; margin-top:10px;">';
+        h += '<div class="field-label">Причина отклонения</div>';
+        h += '<input id="rejectReasonInput_' + safeId + '" class="input-neon" type="text" placeholder="Например: неверный адрес или лимит">';
+        h += '<div class="row">';
+        h += '<button type="button" class="btn btn-reject-red" style="flex:1;" onclick="confirmRejectWithdrawal(\'' + safeId + '\')">Подтвердить отказ</button>';
+        h += '<button type="button" class="btn btn-dark" onclick="cancelRejectReasonBox(\'' + safeId + '\')">Отмена</button>';
+        h += '</div>';
+        h += '</div>';
       } else {
         h += '<div class="wd-meta-line" style="margin-top:8px;"><b>Итог:</b> ' + esc(stLabel) + '</div>';
         if (st === "rejected") {
@@ -2125,15 +2124,22 @@
 
   window.openRejectReasonBox = function(wdId) {
     if (!hasAdmin()) return;
-    pendingRejectId = wdId;
-    renderWithdrawalsSection();
-    var inp = document.getElementById("rejectReasonInput_" + wdId);
-    if (inp) inp.focus();
+    var rBox = document.getElementById("rejectBox_" + wdId);
+    var rInp = document.getElementById("rejectReasonInput_" + wdId);
+    if (rBox) {
+      rBox.style.display = "block";
+      if (rInp) rInp.focus();
+    } else {
+      var reason = window.prompt("Укажите причину отклонения заявки:");
+      if (reason && reason.trim()) {
+        decideWithdrawal(wdId, "rejected", reason.trim());
+      }
+    }
   };
 
-  window.cancelRejectReasonBox = function() {
-    pendingRejectId = null;
-    renderWithdrawalsSection();
+  window.cancelRejectReasonBox = function(wdId) {
+    var rBox = document.getElementById("rejectBox_" + wdId);
+    if (rBox) rBox.style.display = "none";
   };
 
   window.confirmRejectWithdrawal = function(wdId) {
@@ -2142,6 +2148,7 @@
     var reason = inp ? (inp.value || "").trim() : "";
     if (!reason) {
       toast("Введите причину отклонения");
+      if (inp) inp.focus();
       return;
     }
     decideWithdrawal(wdId, "rejected", reason);
@@ -2160,7 +2167,6 @@
         break;
       }
     }
-    pendingRejectId = null;
     save();
     renderWithdrawalsSection();
     renderProfile();
