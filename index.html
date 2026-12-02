@@ -1605,22 +1605,22 @@
         <div class="row">
           <div style="flex:1;">
             <div class="field-label">Ракетка (%)</div>
-            <input id="admChanceCrash" class="input-neon" type="number" min="1" max="95" step="1" value="55">
+            <input id="admChanceCrash" class="input-neon" type="number" min="1" max="95" step="1" value="55" oninput="liveUpdateGameChances(false)">
           </div>
           <div style="flex:1;">
             <div class="field-label">Слоты (%)</div>
-            <input id="admChanceSlots" class="input-neon" type="number" min="1" max="95" step="1" value="45">
+            <input id="admChanceSlots" class="input-neon" type="number" min="1" max="95" step="1" value="45" oninput="liveUpdateGameChances(false)">
           </div>
         </div>
 
         <div class="row">
           <div style="flex:1;">
             <div class="field-label">Плинко (%)</div>
-            <input id="admChancePlinko" class="input-neon" type="number" min="1" max="95" step="1" value="55">
+            <input id="admChancePlinko" class="input-neon" type="number" min="1" max="95" step="1" value="55" oninput="liveUpdateGameChances(false)">
           </div>
           <div style="flex:1;">
             <div class="field-label">Мины (%)</div>
-            <input id="admChanceMines" class="input-neon" type="number" min="1" max="95" step="1" value="70">
+            <input id="admChanceMines" class="input-neon" type="number" min="1" max="95" step="1" value="70" oninput="liveUpdateGameChances(false)">
           </div>
         </div>
 
@@ -3432,6 +3432,10 @@
     g.innerHTML = h;
   }
 
+  function getSafeStartSteps(bombsCount) {
+    return normalizeAllowedMinesCount(bombsCount) === 10 ? 2 : 3;
+  }
+
   window.startMines = function() {
     var b = getBet(); if (!b) return;
     var cnt = normalizeAllowedMinesCount(document.getElementById("minesCount").value);
@@ -3456,9 +3460,10 @@
     document.getElementById("minesWinText").textContent = "К выводу: 0.00 TON";
     renderEmptyMinesBoard();
 
+    var safeSteps = getSafeStartSteps(cnt);
     var out = document.getElementById("minesOut");
     out.style.display = "block";
-    out.textContent = "Раунд начат (мин на поле: " + cnt + "). Шанс успеха: " + getChance("mines") + "%.";
+    out.textContent = "Раунд начат (мин: " + cnt + "). Первые " + safeSteps + " хода сейф, далее шанс " + getChance("mines") + "%.";
   };
 
   function revealAllMines(hitIdx) {
@@ -3484,32 +3489,24 @@
     }
   }
 
-  // Строго заданное число мин (3 / 5 / 10) и шанс успеха из админки
   window.hitMine = function(idx) {
     if (!mActive) return;
     var btn = document.getElementById("mb_" + idx);
     if (!btn || btn.disabled) return;
     btn.disabled = true;
 
+    var safeSteps = getSafeStartSteps(mBombCnt);
     var winChance = getChance("mines");
-    var isSafe = (Math.random() * 100) < winChance;
+    var isSafe = (mOpen < safeSteps) ? true : ((Math.random() * 100) < winChance);
 
     if (!isSafe) {
-      if (mBombs.indexOf(idx) === -1) {
-        if (mBombs.length >= mBombCnt) {
-          var replacePos = -1;
-          for (var k = 0; k < mBombs.length; k++) {
-            var candBtn = document.getElementById("mb_" + mBombs[k]);
-            if (!candBtn || !candBtn.classList.contains("safe")) {
-              replacePos = k;
-              break;
-            }
+      if (mBombs.indexOf(idx) === -1 && mBombs.length > 0) {
+        for (var k = 0; k < mBombs.length; k++) {
+          var candBtn = document.getElementById("mb_" + mBombs[k]);
+          if (!candBtn || !candBtn.classList.contains("safe")) {
+            mBombs[k] = idx;
+            break;
           }
-          if (replacePos !== -1) {
-            mBombs[replacePos] = idx;
-          }
-        } else {
-          mBombs.push(idx);
         }
       }
       mActive = false;
@@ -3522,17 +3519,6 @@
     var bPos = mBombs.indexOf(idx);
     if (bPos !== -1) {
       mBombs.splice(bPos, 1);
-      var pool = [];
-      for (var p = 0; p < 25; p++) {
-        if (p === idx || mBombs.indexOf(p) !== -1) continue;
-        var pBtn = document.getElementById("mb_" + p);
-        if (!pBtn || !pBtn.classList.contains("safe")) {
-          pool.push(p);
-        }
-      }
-      if (pool.length > 0 && mBombs.length < mBombCnt) {
-        mBombs.push(pool[Math.floor(Math.random() * pool.length)]);
-      }
     }
 
     mOpen += 1;
@@ -4076,17 +4062,33 @@
     toast("Отправь /grant " + targetId + " " + amt.toFixed(2) + " в боте");
   };
 
-  window.saveGameChances = function() {
+  function clampChanceInput(el, fallback) {
+    if (!el) return fallback;
+    var raw = el.value;
+    if (raw === "" || raw === null || raw === undefined) return fallback;
+    var num = Number(raw);
+    if (!isFinite(num)) return fallback;
+    return Math.max(1, Math.min(95, Math.round(num)));
+  }
+
+  window.liveUpdateGameChances = function(showToast) {
     if (!hasAdmin()) return;
     state.gameChances = {
-      crash: Math.max(1, Math.min(95, Number(document.getElementById("admChanceCrash").value) || 55)),
-      slots: Math.max(1, Math.min(95, Number(document.getElementById("admChanceSlots").value) || 45)),
-      plinko: Math.max(1, Math.min(95, Number(document.getElementById("admChancePlinko").value) || 55)),
-      mines: Math.max(1, Math.min(95, Number(document.getElementById("admChanceMines").value) || 70))
+      crash: clampChanceInput(document.getElementById("admChanceCrash"), getChance("crash")),
+      slots: clampChanceInput(document.getElementById("admChanceSlots"), getChance("slots")),
+      plinko: clampChanceInput(document.getElementById("admChancePlinko"), getChance("plinko")),
+      mines: clampChanceInput(document.getElementById("admChanceMines"), getChance("mines"))
     };
     save();
     updateChanceBadges();
-    toast("Шансы выигрыша в играх сохранены");
+    if (showToast) {
+      toast("Шансы игр сохранены (Мины: " + state.gameChances.mines + "%)");
+    }
+  };
+
+  window.saveGameChances = function() {
+    if (!hasAdmin()) return;
+    window.liveUpdateGameChances(true);
   };
 
   window.addCase = function() {
