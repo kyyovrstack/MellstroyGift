@@ -884,24 +884,47 @@
   }
   .bet-ton-val input:focus { outline: none; }
 
+  /* Улучшенные слоты */
+  .slots-frame {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255, 0, 127, 0.14), rgba(8, 11, 21, 0.96));
+    border: 1px solid rgba(0, 240, 255, 0.36);
+    box-shadow: inset 0 0 24px rgba(139, 61, 255, 0.25), 0 10px 26px rgba(0, 0, 0, 0.5);
+    border-radius: 18px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .slots-payline-badge {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
   .slots-5x5-board {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 6px;
-    background: #080b15;
-    border: 1px solid rgba(255, 0, 127, 0.38);
-    border-radius: 16px;
-    padding: 9px;
-    margin-bottom: 10px;
-    height: 218px;
+    background: #070912;
+    border: 1px solid rgba(255, 0, 127, 0.42);
+    border-radius: 14px;
+    padding: 8px;
+    height: 216px;
     overflow: hidden;
+  }
+  .slots-5x5-board.spinning .slot-cell-5 {
+    filter: blur(0.5px);
   }
   .slot-col-window {
     position: relative;
     height: 200px;
     overflow: hidden;
-    border-radius: 12px;
-    background: rgba(18, 22, 38, 0.72);
+    border-radius: 11px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(14, 17, 32, 0.85), rgba(255, 255, 255, 0.04));
   }
   .slot-col-strip {
     display: flex;
@@ -912,19 +935,21 @@
   .slot-cell-5 {
     width: 100%;
     height: 62px;
-    border-radius: 12px;
-    background: radial-gradient(circle at 35% 30%, #242946, #111424 75%);
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 11px;
+    background: radial-gradient(circle at 35% 25%, #272d4d, #0f1221 78%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 23px;
+    font-size: 24px;
     flex-shrink: 0;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
   }
   .slot-cell-5.win-glow {
     border-color: var(--gold);
-    box-shadow: 0 0 12px rgba(255, 209, 102, 0.55);
-    background: radial-gradient(circle at 35% 30%, rgba(255, 209, 102, 0.35), #19142c 75%);
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.72), inset 0 0 10px rgba(255, 209, 102, 0.35);
+    background: radial-gradient(circle at 35% 25%, rgba(255, 209, 102, 0.38), #1d1533 78%);
+    transform: scale(1.03);
   }
   .slots-ctrl-row {
     display: flex;
@@ -956,15 +981,39 @@
     height: 64px;
     border-radius: 50%;
     border: 2px solid var(--cyan);
-    background: radial-gradient(circle at 35% 30%, var(--purple), #2b1252);
+    background: radial-gradient(circle at 35% 30%, var(--pink), var(--purple) 65%, #241046);
     color: #fff;
     font-size: 24px;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
+    box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
     flex-shrink: 0;
   }
 
+  /* Выбор мин 3 / 5 / 10 */
+  .mines-preset-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mines-preset-btn {
+    border-radius: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    background: #121629;
+    color: #d6daf0;
+    padding: 9px 8px;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .mines-preset-btn.active {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(110, 86, 207, 0.35));
+    border-color: var(--cyan);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+  }
   .mines-mult-strip {
     display: flex;
     gap: 6px;
@@ -989,7 +1038,8 @@
   }
   .mines-hud {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
     background: #0c0f1b;
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 12px;
@@ -997,6 +1047,7 @@
     font-size: 12px;
     font-weight: 800;
     margin-top: 6px;
+    margin-bottom: 8px;
   }
   .mines-grid {
     display: grid;
@@ -1034,7 +1085,7 @@
 
   .plinko-stage {
     position: relative;
-    height: 254px;
+    height: 258px;
     border-radius: 16px;
     background: radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.28), #080b15 80%);
     border: 1px solid rgba(0, 240, 255, 0.28);
@@ -1090,30 +1141,6 @@
     color: #060910;
     border-color: var(--gold);
     transform: scale(1.12);
-  }
-  .risk-seg {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-    background: #141724;
-    padding: 4px;
-    border-radius: 12px;
-    margin-bottom: 10px;
-  }
-  .risk-btn {
-    border: none;
-    border-radius: 9px;
-    padding: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .risk-btn.active {
-    background: var(--purple);
-    color: #fff;
-    box-shadow: 0 0 12px rgba(138, 43, 226, 0.45);
   }
 
   .crash-live-bar {
@@ -1386,12 +1413,12 @@
           <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
         <div class="hub-tile-top">
-          <span class="hub-chip">5×5</span>
+          <span class="hub-chip">5×3</span>
           <span class="hub-art">🎰</span>
         </div>
         <div>
           <div class="hub-tile-title">Слоты</div>
-          <div class="hub-tile-sub">Плавный прокрут и линии</div>
+          <div class="hub-tile-sub">Неон-барабаны и линии</div>
         </div>
       </div>
 
@@ -1405,7 +1432,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Плинко</div>
-          <div class="hub-tile-sub">Треугольник и иксы от 0.3x</div>
+          <div class="hub-tile-sub">Треугольник и множители</div>
         </div>
       </div>
 
@@ -1414,12 +1441,12 @@
           <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
         <div class="hub-tile-top">
-          <span class="hub-chip">5×5</span>
+          <span class="hub-chip">3 / 5 / 10</span>
           <span class="hub-art">💣</span>
         </div>
         <div>
           <div class="hub-tile-title">Мины</div>
-          <div class="hub-tile-sub">Ищи кристаллы и забирай иксы</div>
+          <div class="hub-tile-sub">3, 5 или 10 мин и рост иксов</div>
         </div>
       </div>
     </div>
@@ -1695,7 +1722,13 @@
     </div>
 
     <div id="gpanel-slots" class="gpanel" style="display:none;">
-      <div id="slots5Grid" class="slots-5x5-board"></div>
+      <div class="slots-frame">
+        <div class="slots-payline-badge">
+          <span>✨ 5×3 NEON REELS</span>
+          <span id="slotsChanceHint" style="color:var(--cyan);">Шанс: 45%</span>
+        </div>
+        <div id="slots5Grid" class="slots-5x5-board"></div>
+      </div>
 
       <div class="ton-bet-bar">
         <button type="button" class="step-btn" onclick="stepBet(-0.1)">−</button>
@@ -1728,12 +1761,6 @@
         <div class="plinko-buckets" id="plinkoBuckets"></div>
       </div>
 
-      <div class="risk-seg">
-        <button type="button" id="rk_low" class="risk-btn" onclick="setPlinkoRisk('low')">Лёгкая</button>
-        <button type="button" id="rk_mid" class="risk-btn active" onclick="setPlinkoRisk('mid')">Средняя</button>
-        <button type="button" id="rk_high" class="risk-btn" onclick="setPlinkoRisk('high')">Сложная</button>
-      </div>
-
       <div class="ton-bet-bar">
         <button type="button" class="step-btn" onclick="stepBet(-0.5)">−</button>
         <div class="bet-ton-val"><input id="bet_plinko" type="number" step="0.1" min="0.1" value="1.0"> TON</div>
@@ -1745,16 +1772,22 @@
     </div>
 
     <div id="gpanel-mines" class="gpanel" style="display:none;">
+      <div class="field-label">Выберите количество мин:</div>
+      <div class="mines-preset-row">
+        <button type="button" id="minePreset_3" class="mines-preset-btn active" onclick="selectMinesPreset(3)">💣 3 мины</button>
+        <button type="button" id="minePreset_5" class="mines-preset-btn" onclick="selectMinesPreset(5)">💣 5 мин</button>
+        <button type="button" id="minePreset_10" class="mines-preset-btn" onclick="selectMinesPreset(10)">💣 10 мин</button>
+      </div>
+      <input id="minesCount" type="hidden" value="3">
+
       <div id="minesMultStrip" class="mines-mult-strip"></div>
 
       <div id="minesGrid" class="mines-grid"></div>
 
       <div class="mines-hud">
-        <span id="minesWinText" style="color:var(--cyan); width:100%; text-align:right;">К выводу: 0.00 TON</span>
+        <span id="minesModeInfo" style="color:var(--gold);">Режим: 3 мины</span>
+        <span id="minesWinText" style="color:var(--cyan);">К выводу: 0.00 TON</span>
       </div>
-
-      <div class="field-label" style="margin-top:8px;">Количество мин (1–20)</div>
-      <input id="minesCount" class="input-neon" type="number" min="1" max="20" value="3">
 
       <div class="ton-bet-bar">
         <button type="button" class="step-btn" onclick="stepBet(-0.5)">−</button>
@@ -3071,10 +3104,15 @@
   var currentGameKey = "crash";
   var gameTitles = {
     crash: "🚀 Ракетка LIVE (TON)",
-    slots: "🎰 Слоты 5×5 (TON)",
+    slots: "🎰 Слоты 5×3 (TON)",
     plinko: "❄️ Плинко (TON)",
     mines: "💣 Мины 5×5 (TON)"
   };
+
+  function updateChanceBadges() {
+    var sh = document.getElementById("slotsChanceHint");
+    if (sh) sh.textContent = "Шанс: " + getChance("slots") + "%";
+  }
 
   window.openGameModal = function(gameKey) {
     currentGameKey = gameKey;
@@ -3084,6 +3122,7 @@
     if (target) target.style.display = "block";
     document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
     document.getElementById("gameModal").classList.add("open");
+    updateChanceBadges();
 
     if (gameKey === "crash") {
       updateCrashUI();
@@ -3095,8 +3134,9 @@
       setTimeout(initPlinkoTriangle, 30);
     }
     if (gameKey === "mines") {
-      var cntNow = parseInt(document.getElementById("minesCount").value, 10) || mBombCnt || 3;
-      renderMinesStrip(mActive && mOpen > 0 ? Math.min(5, mOpen - 1) : -1, cntNow);
+      var chosen = normalizeAllowedMinesCount(mActive ? mBombCnt : (document.getElementById("minesCount").value || mBombCnt || 3));
+      syncMinesPresetButtons(chosen);
+      renderMinesStrip(mActive && mOpen > 0 ? Math.min(7, mOpen - 1) : -1, chosen);
       if (!mActive) renderEmptyMinesBoard();
     }
   };
@@ -3114,6 +3154,7 @@
 
   window.stepBet = function(delta) {
     if (currentGameKey === "crash" && (livePhase !== "waiting" || liveUserBet > 0)) return;
+    if (currentGameKey === "mines" && mActive) return;
     var inp = getGameBetInput();
     if (!inp) return;
     var v = round2((Number(inp.value) || 0.5) + delta);
@@ -3131,9 +3172,10 @@
 
   function getChance(key) {
     var c = state.gameChances && typeof state.gameChances[key] === "number" ? state.gameChances[key] : 50;
-    return Math.max(1, Math.min(95, c));
+    return Math.max(1, Math.min(95, Number(c) || 50));
   }
 
+  /* ================== СЛОТЫ ================== */
   var slotSyms = ["🎄", "💎", "7️⃣", "👑", "🍒", "❄️"];
   var slotsSpeed = 1;
   var slotsBusy = false;
@@ -3178,8 +3220,11 @@
 
   function runSlotsRound(baseBet) {
     slotsBusy = true;
+    var boardEl = document.getElementById("slots5Grid");
+    if (boardEl) boardEl.classList.add("spinning");
+
     var effChance = getChance("slots");
-    var hit = (Math.random() * 100) < Math.min(95, effChance);
+    var hit = (Math.random() * 100) < effChance;
 
     var targetGrid = [];
     for (var k = 0; k < 15; k++) {
@@ -3202,8 +3247,8 @@
     var cellH = 62;
     var gapH = 6;
     var stepPx = cellH + gapH;
-    var stripLen = 15;
-    var baseDur = slotsSpeed === 3 ? 650 : (slotsSpeed === 2 ? 950 : 1250);
+    var stripLen = 18;
+    var baseDur = slotsSpeed === 3 ? 620 : (slotsSpeed === 2 ? 920 : 1220);
 
     for (var col = 0; col < 5; col++) {
       var strip = document.getElementById("scol_" + col);
@@ -3224,16 +3269,16 @@
       strip.innerHTML = itemsHtml;
     }
 
-    var maxEnd = baseDur + 4 * 140;
+    var maxEnd = baseDur + 4 * 155;
     for (var col2 = 0; col2 < 5; col2++) {
       (function(cIdx) {
         var stripEl = document.getElementById("scol_" + cIdx);
         if (!stripEl) return;
         var targetY = -((stripLen - 3) * stepPx);
-        var dur = baseDur + cIdx * 140;
+        var dur = baseDur + cIdx * 155;
         requestAnimationFrame(function() {
           requestAnimationFrame(function() {
-            stripEl.style.transition = "transform " + dur + "ms cubic-bezier(0.14, 0.85, 0.24, 1)";
+            stripEl.style.transition = "transform " + dur + "ms cubic-bezier(0.12, 0.88, 0.22, 1.02)";
             stripEl.style.transform = "translateY(" + targetY + "px)";
           });
         });
@@ -3241,9 +3286,10 @@
     }
 
     setTimeout(function() {
+      if (boardEl) boardEl.classList.remove("spinning");
       var winAmount = 0;
       if (hit && winRow !== -1) {
-        var mult = (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
+        var mult = (winSym === "👑" || winSym === "7️⃣" ? 3.5 : (winSym === "💎" ? 2.6 : 2.1));
         winAmount = round2(baseBet * mult);
         setUserBalance(uid, getUserBalance(uid) + winAmount);
         syncBalance();
@@ -3252,7 +3298,7 @@
       var out = document.getElementById("slotsOut");
       out.style.display = "block";
       out.textContent = winAmount > 0
-        ? ("Линия собрана! Выигрыш +" + winAmount.toFixed(2) + " TON")
+        ? ("Линия " + winSym + " собрана! Выигрыш +" + winAmount.toFixed(2) + " TON (" + mult + "x)")
         : ("Спин без линии — попробуй ещё раз.");
       slotsBusy = false;
     }, maxEnd + 80);
@@ -3266,17 +3312,55 @@
         if (!slotsBusy && document.getElementById("gameModal").classList.contains("open")) {
           playSlots5();
         }
-      }, 1650);
+      }, 1700);
     }
   };
 
+  /* ================== МИНЫ (3 / 5 / 10) ================== */
   var mActive = false, mBet = 0, mBombs = [], mOpen = 0, mBombCnt = 3;
 
+  function normalizeAllowedMinesCount(val) {
+    var n = parseInt(val, 10);
+    if (n === 10) return 10;
+    if (n === 5) return 5;
+    return 3;
+  }
+
+  function syncMinesPresetButtons(cnt) {
+    var allowed = normalizeAllowedMinesCount(cnt);
+    mBombCnt = allowed;
+    var hid = document.getElementById("minesCount");
+    if (hid) hid.value = String(allowed);
+
+    [3, 5, 10].forEach(function(opt) {
+      var btn = document.getElementById("minePreset_" + opt);
+      if (btn) btn.classList.toggle("active", opt === allowed);
+    });
+
+    var modeEl = document.getElementById("minesModeInfo");
+    if (modeEl) modeEl.textContent = "Мин: " + allowed;
+  }
+
+  window.selectMinesPreset = function(cnt) {
+    if (mActive) {
+      toast("Завершите текущий раунд перед сменой числа мин");
+      return;
+    }
+    var allowed = normalizeAllowedMinesCount(cnt);
+    syncMinesPresetButtons(allowed);
+    renderMinesStrip(-1, allowed);
+  };
+
+  // При 3 минах прирост меньший, при 5 средний, при 10 самый крупный
   function getMinesProgressionParams(bombsCount) {
-    var b = Math.max(1, Math.min(20, Number(bombsCount) || 3));
-    var startMult = 1.05;
-    var ratio = round2(1.12 + b * 0.025);
-    return { startMult: startMult, ratio: ratio };
+    var b = normalizeAllowedMinesCount(bombsCount);
+    if (b === 10) {
+      return { startMult: 1.45, ratio: 1.52 };
+    }
+    if (b === 5) {
+      return { startMult: 1.18, ratio: 1.28 };
+    }
+    return { startMult: 1.06, ratio: 1.13 };
   }
 
   function calcMinesMult(openCount, bombsCount) {
@@ -3288,9 +3372,9 @@
   function renderMinesStrip(activeStep, bombsCount) {
     var strip = document.getElementById("minesMultStrip");
     if (!strip) return;
-    var b = Math.max(1, Math.min(20, Number(bombsCount) || mBombCnt || 3));
+    var b = normalizeAllowedMinesCount(bombsCount);
     var h = "";
-    for (var step = 1; step <= 6; step++) {
+    for (var step = 1; step <= 8; step++) {
       var val = calcMinesMult(step, b).toFixed(2) + "x";
       var cls = (step - 1) === activeStep ? "mines-step-chip active" : "mines-step-chip";
       h += '<div class="' + cls + '">' + val + '</div>';
@@ -3310,21 +3394,31 @@
 
   window.startMines = function() {
     var b = getBet(); if (!b) return;
-    var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
+    var cnt = normalizeAllowedMinesCount(document.getElementById("minesCount").value);
+    syncMinesPresetButtons(cnt);
+
     setUserBalance(uid, getUserBalance(uid) - b);
     syncBalance();
     save();
-    mActive = true; mBet = b; mOpen = 0; mBombCnt = cnt; mBombs = [];
+
+    mActive = true;
+    mBet = b;
+    mOpen = 0;
+    mBombCnt = cnt;
+    mBombs = [];
+
     while (mBombs.length < cnt) {
       var idx = Math.floor(Math.random() * 25);
       if (mBombs.indexOf(idx) === -1) mBombs.push(idx);
     }
+
     renderMinesStrip(-1, cnt);
     document.getElementById("minesWinText").textContent = "К выводу: 0.00 TON";
     renderEmptyMinesBoard();
+
     var out = document.getElementById("minesOut");
     out.style.display = "block";
-    out.textContent = "Раунд запущен: мин " + cnt + ". Открывай подарки или забирай кристаллы.";
+    out.textContent = "Раунд начат (" + cnt + " мин). Открывай ячейки и забирай иксы.";
   };
 
   function revealAllMines(hitIdx) {
@@ -3356,7 +3450,14 @@
     if (!btn || btn.disabled) return;
     btn.disabled = true;
 
+    var minesChance = getChance("mines");
     var isBomb = mBombs.indexOf(idx) !== -1;
+
+    // Если ячейка не была миной, но шанс удачи ниже порога — срабатывает мина
+    if (!isBomb && (Math.random() * 100) > minesChance) {
+      isBomb = true;
+      mBombs.push(idx);
+    }
 
     if (isBomb) {
       mActive = false;
@@ -3369,11 +3470,11 @@
     mOpen += 1;
     btn.classList.add("safe");
     btn.textContent = "💎";
-    renderMinesStrip(Math.min(5, mOpen - 1), mBombCnt);
+    renderMinesStrip(Math.min(7, mOpen - 1), mBombCnt);
     var mult = calcMinesMult(mOpen, mBombCnt);
     var cur = round2(mBet * mult);
-    document.getElementById("minesWinText").textContent = "К выводу: " + cur.toFixed(2) + " TON";
-    document.getElementById("minesOut").textContent = "Открыто: " + mOpen + " (" + mult.toFixed(2) + "x) | К выводу: " + cur.toFixed(2) + " TON";
+    document.getElementById("minesWinText").textContent = "К выводу: " + cur.toFixed(2) + " TON (" + mult.toFixed(2) + "x)";
+    document.getElementById("minesOut").textContent = "Открыто: " + mOpen + " • Множитель: " + mult.toFixed(2) + "x • К выводу: " + cur.toFixed(2) + " TON";
   };
 
   window.cashoutMines = function() {
@@ -3389,30 +3490,17 @@
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  var plinkoRisk = "mid";
-  var plinkoMirrorSets = {
-    low:  [4, 2.5, 1.8, 1.5, 1.2, 0.9, 0.6, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.5, 4],
-    mid:  [10, 3, 1.8, 1.5, 1.2, 0.9, 0.6, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 3, 10],
-    high: [10, 3, 1.8, 1.5, 1.2, 0.9, 0.6, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 3, 10]
-  };
-
-  window.setPlinkoRisk = function(rk) {
-    plinkoRisk = rk;
-    document.getElementById("rk_low").classList.toggle("active", rk === "low");
-    document.getElementById("rk_mid").classList.toggle("active", rk === "mid");
-    document.getElementById("rk_high").classList.toggle("active", rk === "high");
-    renderPlinkoBuckets();
-  };
+  /* ================== ПЛИНКО ================== */
+  var plinkoBucketsMults = [12, 5, 2.8, 1.8, 1.3, 0.8, 0.5, 0.3, 0.5, 0.8, 1.3, 1.8, 2.8, 5, 12];
 
   function renderPlinkoBuckets() {
     var box = document.getElementById("plinkoBuckets");
     if (!box) return;
-    var arr = plinkoMirrorSets[plinkoRisk] || plinkoMirrorSets.mid;
-    var midIdx = Math.floor(arr.length / 2);
+    var midIdx = Math.floor(plinkoBucketsMults.length / 2);
     var h = "";
-    for (var i = 0; i < arr.length; i++) {
+    for (var i = 0; i < plinkoBucketsMults.length; i++) {
       var cls = "plinko-bucket" + (i === midIdx ? " center-slot" : "");
-      h += '<div class="' + cls + '" id="pb_' + i + '">' + arr[i] + 'x</div>';
+      h += '<div class="' + cls + '" id="pb_' + i + '">' + plinkoBucketsMults[i] + 'x</div>';
     }
     box.innerHTML = h;
   }
@@ -3458,14 +3546,26 @@
     save();
 
     initPlinkoTriangle();
-    var arr = plinkoMirrorSets[plinkoRisk] || plinkoMirrorSets.mid;
+    var arr = plinkoBucketsMults;
     var centerIdx = Math.floor(arr.length / 2);
     var pChance = getChance("plinko");
 
-    var outerBuckets = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14];
-    var bucketIdx = ((Math.random() * 100) < pChance)
-      ? outerBuckets[Math.floor(Math.random() * outerBuckets.length)]
-      : centerIdx;
+    // Слот выбирается на основе настроенного в админке шанса pChance
+    var highBuckets = [0, 1, 2, 3, 4, 10, 11, 12, 13, 14];
+    var midBuckets = [5, 6, 8, 9];
+    var bucketIdx;
+    var roll = Math.random() * 100;
+
+    if (roll < pChance) {
+      // В зависимости от шанса чаще открываются крайние или средние слоты
+      if (pChance >= 60 && Math.random() < 0.55) {
+        bucketIdx = highBuckets[Math.floor(Math.random() * highBuckets.length)];
+      } else {
+        bucketIdx = midBuckets[Math.floor(Math.random() * midBuckets.length)];
+      }
+    } else {
+      bucketIdx = centerIdx;
+    }
 
     var m = arr[bucketIdx];
     var win = round2(b * m);
@@ -3479,7 +3579,7 @@
     var stage = document.getElementById("plinkoStage");
     var w = stage.clientWidth || 300;
     var finalSlotX = w * ((bucketIdx + 0.5) / arr.length);
-    var endY = (stage.clientHeight || 254) - 42;
+    var endY = (stage.clientHeight || 258) - 42;
 
     var waypoints = [{ x: w / 2, y: 8 }];
     var dirBias = (finalSlotX - w / 2) / (w / 2);
@@ -3487,7 +3587,7 @@
     for (var r = 0; r < triCoords.length; r++) {
       var rowArr = triCoords[r];
       var progress = (r + 1) / triCoords.length;
-      var desiredX = w / 2 + (finalSlotX - w / 2) * progress + (Math.random() - 0.5) * 14;
+      var desiredX = w / 2 + (finalSlotX - w / 2) * progress + (Math.random() - 0.5) * 12;
       var bestIdx = 0;
       var bestDist = Infinity;
       for (var c = 0; c < rowArr.length; c++) {
@@ -3508,7 +3608,7 @@
     ball.style.top = waypoints[0].y + "px";
 
     var segCount = waypoints.length - 1;
-    var segDur = 290;
+    var segDur = 280;
     var curSeg = 0;
 
     function runSegment() {
@@ -3550,6 +3650,7 @@
     runSegment();
   };
 
+  /* ================== РАКЕТКА LIVE ================== */
   var liveRoundNum = 1;
   var livePhase = "waiting";
   var liveCountdown = 4;
@@ -3840,6 +3941,7 @@
     }
   }, 130);
 
+  /* ================== ВЫВОДЫ, КУПОНЫ, АДМИНКА ================== */
   window.submitWithdrawRequest = function() {
     var addr = (document.getElementById("withdrawAddrInput").value || "").trim();
     var amt = round2(document.getElementById("withdrawAmountInput").value);
@@ -3916,6 +4018,7 @@
       mines: Math.max(1, Math.min(95, Number(document.getElementById("admChanceMines").value) || 65))
     };
     save();
+    updateChanceBadges();
     toast("Шансы выигрыша в играх сохранены");
   };
 
@@ -4232,6 +4335,7 @@
   function renderAll() {
     applyAdminVisibility();
     syncBalance();
+    updateChanceBadges();
     renderInvoiceUI();
     renderCases();
     renderInventory();
