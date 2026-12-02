@@ -1399,7 +1399,7 @@
       </button>
 
       <div id="invoiceCard" class="invoice-card" style="display:none;">
-        <div id="autoCheckBadge" class="auto-status-badge">⏳ Автопроверка активна (каждые 6 сек)</div>
+        <div id="autoCheckBadge" class="auto-status-badge">⏳ Автопроверка активна (каждые 15 сек)</div>
         <div class="invoice-row">
           <span class="invoice-k">Адрес кошелька:</span>
           <span id="invAddressText" class="invoice-v">UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4</span>
@@ -1722,11 +1722,12 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v1";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v1";
+  var KEY = "mellstroy_gift_invoices_ton_v2";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v2";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
+  var TONAPI_BASE = "https://tonapi.io/v2/blockchain/accounts/";
   var ADMIN_ID = 5200591975;
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1997,7 +1998,7 @@
   };
 
   // =========================================================================
-  // СЧЁТ НА ПОПОЛНЕНИЕ + АВТОМАТИЧЕСКАЯ ПРОВЕРКА БЛОКЧЕЙНА TON
+  // СЧЁТ НА ПОПОЛНЕНИЕ + АВТОПРОВЕРКА С РЕЗЕРВНЫМИ УЗЛАМИ TON
   // =========================================================================
   var autoDepositTimer = null;
   var depositCheckInFlight = false;
@@ -2029,7 +2030,7 @@
         return;
       }
       runDepositCheck(false);
-    }, 6000);
+    }, 15000);
   }
 
   function stopAutoDepositLoop() {
@@ -2059,7 +2060,7 @@
 
     var out = document.getElementById("depositOut");
     if (out) {
-      out.textContent = "Счёт создан на " + amt.toFixed(3) + " TON. Отправьте эту сумму на адрес " + DEPOSIT_ADDRESS + " (комментарий: " + comment + "). Автопроверка запущена.";
+      out.textContent = "Счёт создан на " + amt.toFixed(3) + " TON. Отправьте эту сумму на адрес " + DEPOSIT_ADDRESS + " (комментарий: " + comment + "). Автопроверка активна каждые 15 сек.";
     }
     toast("Счёт на " + amt.toFixed(3) + " TON создан");
     runDepositCheck(true);
@@ -2078,17 +2079,38 @@
     }
   };
 
-  function getTxUniqueKey(tx) {
-    var txIdObj = tx && tx.transaction_id ? tx.transaction_id : {};
-    var hash = txIdObj.hash || tx.hash || "";
-    var lt = txIdObj.lt || tx.lt || "";
-    var inMsg = tx && tx.in_msg ? tx.in_msg : {};
-    var src = inMsg.source || "";
-    var val = inMsg.value || "0";
-    return String(hash) + "_" + String(lt) + "_" + String(src) + "_" + String(val);
+  function fetchWithTimeout(url, timeoutMs) {
+    return new Promise(function(resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function() {
+        if (!done) {
+          done = true;
+          reject(new Error("timeout"));
+        }
+      }, timeoutMs || 8000);
+
+      fetch(url)
+        .then(function(res) {
+          clearTimeout(timer);
+          if (done) return;
+          done = true;
+          if (!res.ok) {
+            reject(new Error("HTTP " + res.status));
+            return;
+          }
+          return res.json().then(resolve, reject);
+        })
+        .catch(function(err) {
+          clearTimeout(timer);
+          if (!done) {
+            done = true;
+            reject(err);
+          }
+        });
+    });
   }
 
-  function extractIncomingTonTx(tx) {
+  function normalizeToncenterTx(tx) {
     if (!tx || !tx.in_msg) return null;
     var src = String(tx.in_msg.source || "").trim();
     var valStr = String(tx.in_msg.value || "0").trim();
@@ -2097,14 +2119,66 @@
     if (!isFinite(nano) || nano <= 0) return null;
     var tons = round3(nano / 1e9);
     if (tons <= 0) return null;
-    var messageText = String(tx.in_msg.message || "").trim();
-    var utime = Number(tx.utime || 0);
+    var txIdObj = tx.transaction_id || {};
+    var hash = txIdObj.hash || tx.hash || "";
+    var lt = txIdObj.lt || tx.lt || "";
     return {
+      key: String(hash) + "_" + String(lt) + "_" + src + "_" + String(valStr),
       tons: tons,
       source: src,
-      message: messageText,
-      utime: utime
+      message: String(tx.in_msg.message || "").trim()
     };
+  }
+
+  function normalizeTonApiTx(tx) {
+    if (!tx || !tx.in_msg) return null;
+    var inMsg = tx.in_msg;
+    var srcObj = inMsg.source || {};
+    var src = String(srcObj.address || srcObj || "").trim();
+    var nano = Number(inMsg.value || 0);
+    if (!src || !isFinite(nano) || nano <= 0) return null;
+    var tons = round3(nano / 1e9);
+    if (tons <= 0) return null;
+    var hash = String(tx.hash || "");
+    var lt = String(tx.lt || "");
+    var msgText = "";
+    if (inMsg.decoded_body && typeof inMsg.decoded_body.text === "string") {
+      msgText = inMsg.decoded_body.text.trim();
+    }
+    return {
+      key: hash + "_" + lt + "_" + src + "_" + String(nano),
+      tons: tons,
+      source: src,
+      message: msgText
+    };
+  }
+
+  function loadIncomingTonTxs(addr) {
+    var tcUrl = TONCENTER_API + "?address=" + encodeURIComponent(addr) + "&limit=20&archival=false";
+    return fetchWithTimeout(tcUrl, 7500)
+      .then(function(data) {
+        if (data && data.ok && Array.isArray(data.result)) {
+          var list = [];
+          for (var i = 0; i < data.result.length; i++) {
+            var item = normalizeToncenterTx(data.result[i]);
+            if (item) list.push(item);
+          }
+          return list;
+        }
+        throw new Error("bad toncenter payload");
+      })
+      .catch(function() {
+        var apiUrl = TONAPI_BASE + encodeURIComponent(addr) + "/transactions?limit=20";
+        return fetchWithTimeout(apiUrl, 8000).then(function(data2) {
+          var rawList = (data2 && Array.isArray(data2.transactions)) ? data2.transactions : [];
+          var list2 = [];
+          for (var j = 0; j < rawList.length; j++) {
+            var item2 = normalizeTonApiTx(rawList[j]);
+            if (item2) list2.push(item2);
+          }
+          return list2;
+        });
+      });
   }
 
   window.runDepositCheck = function(isManual) {
@@ -2123,60 +2197,41 @@
       manualBtn.textContent = "Проверяю...";
     }
 
-    var url = TONCENTER_API + "?address=" + encodeURIComponent(DEPOSIT_ADDRESS) + "&limit=20&archival=false";
-
-    fetch(url)
-      .then(function(res) {
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return res.json();
-      })
-      .then(function(data) {
-        var txs = (data && data.ok && Array.isArray(data.result)) ? data.result : [];
+    loadIncomingTonTxs(DEPOSIT_ADDRESS)
+      .then(function(incomingList) {
         if (!Array.isArray(state.creditedTxKeys)) {
           state.creditedTxKeys = [];
         }
 
         if (!state.baselineInitialized) {
-          for (var i = 0; i < txs.length; i++) {
-            var parsedInit = extractIncomingTonTx(txs[i]);
-            if (parsedInit) {
-              var kInit = getTxUniqueKey(txs[i]);
-              if (state.creditedTxKeys.indexOf(kInit) === -1) {
-                state.creditedTxKeys.push(kInit);
-              }
+          for (var i = 0; i < incomingList.length; i++) {
+            if (state.creditedTxKeys.indexOf(incomingList[i].key) === -1) {
+              state.creditedTxKeys.push(incomingList[i].key);
             }
           }
           state.baselineInitialized = true;
           save();
           if (out) {
-            out.textContent = "Счёт активен (" + round3(inv.amount).toFixed(3) + " TON). Отправьте перевод на " + DEPOSIT_ADDRESS + " — автопроверка ждёт поступления.";
+            out.textContent = "Счёт активен (" + round3(inv.amount).toFixed(3) + " TON). Отправьте перевод на " + DEPOSIT_ADDRESS + " — автопроверка ждёт новое поступление.";
           }
           return;
         }
 
-        var matchedTx = null;
-        var matchedKey = "";
-
-        for (var j = txs.length - 1; j >= 0; j--) {
-          var tx = txs[j];
-          var parsed = extractIncomingTonTx(tx);
-          if (!parsed) continue;
-          var key = getTxUniqueKey(tx);
-          if (state.creditedTxKeys.indexOf(key) !== -1) continue;
-
-          // Проверяем реальное поступление не меньше запрошенного счёта
-          if (parsed.tons + 1e-6 >= round3(inv.amount)) {
-            matchedTx = parsed;
-            matchedKey = key;
+        var matched = null;
+        for (var j = incomingList.length - 1; j >= 0; j--) {
+          var txItem = incomingList[j];
+          if (state.creditedTxKeys.indexOf(txItem.key) !== -1) continue;
+          if (txItem.tons + 1e-6 >= round3(inv.amount)) {
+            matched = txItem;
             break;
           }
         }
 
-        if (matchedTx && matchedKey) {
-          state.creditedTxKeys.push(matchedKey);
+        if (matched) {
+          state.creditedTxKeys.push(matched.key);
           inv.status = "paid";
-          inv.paidAmount = matchedTx.tons;
-          var nextBal = round3(getUserBalance(uid) + matchedTx.tons);
+          inv.paidAmount = matched.tons;
+          var nextBal = round3(getUserBalance(uid) + matched.tons);
           setUserBalance(uid, nextBal);
           syncBalance();
           save();
@@ -2184,16 +2239,16 @@
           renderProfile();
 
           if (out) {
-            out.textContent = "Пополнение подтверждено в блокчейне! Зачислено +" + matchedTx.tons.toFixed(3) + " TON. Баланс: " + nextBal.toFixed(3) + " TON.";
+            out.textContent = "Пополнение подтверждено в блокчейне! Зачислено +" + matched.tons.toFixed(3) + " TON. Баланс: " + nextBal.toFixed(3) + " TON.";
           }
-          toast("Зачислено +" + matchedTx.tons.toFixed(3) + " TON!");
+          toast("Зачислено +" + matched.tons.toFixed(3) + " TON!");
         } else if (isManual && out) {
-          out.textContent = "Платёж на " + round3(inv.amount).toFixed(3) + " TON пока не найден в блокчейне. Автопроверка продолжает работать каждые 6 сек.";
+          out.textContent = "Платёж от " + round3(inv.amount).toFixed(3) + " TON пока не найден. Автопроверка продолжает работать каждые 15 сек.";
         }
       })
       .catch(function() {
         if (isManual && out) {
-          out.textContent = "Временная ошибка запроса к блокчейну TON. Автопроверка повторит попытку.";
+          out.textContent = "Не удалось связаться с узлами TON прямо сейчас. Автопроверка повторит попытку через 15 сек.";
         }
       })
       .finally(function() {
