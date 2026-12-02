@@ -255,7 +255,12 @@
     cursor: pointer;
     transition: transform 0.12s ease;
   }
-  .btn:active {
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn:active:not(:disabled) {
     transform: scale(0.96);
   }
   .btn-pink {
@@ -857,6 +862,10 @@
     font-weight: 900;
     cursor: pointer;
   }
+  .step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
   .bet-ton-val {
     flex: 1;
     text-align: center;
@@ -1000,7 +1009,7 @@
     border-radius: 13px;
     border: 1px solid rgba(255, 255, 255, 0.11);
     background: #191d2e;
-    color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
     font-size: 20px;
     font-weight: 900;
     cursor: pointer;
@@ -1016,6 +1025,11 @@
     border-color: var(--pink);
     color: #fff;
     box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
+  }
+  .mine-btn.unopened-mine {
+    background: rgba(255, 0, 127, 0.14);
+    border-color: rgba(255, 0, 127, 0.55);
+    color: #fff;
   }
 
   .plinko-stage {
@@ -1134,6 +1148,10 @@
     font-weight: 900;
     color: var(--cyan);
     text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+  }
+  .crash-mult-big.waiting {
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
   }
   .crash-mult-big.crashed {
     color: var(--pink);
@@ -1359,7 +1377,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Ракетка</div>
-          <div class="hub-tile-sub">Лайв-полёт и забор x</div>
+          <div class="hub-tile-sub">Ставка до старта и забор x</div>
         </div>
       </div>
 
@@ -1401,7 +1419,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Мины</div>
-          <div class="hub-tile-sub">Ищи подарки и забирай иксы</div>
+          <div class="hub-tile-sub">Ищи кристаллы и забирай иксы</div>
         </div>
       </div>
     </div>
@@ -1648,11 +1666,11 @@
       <div class="crash-live-bar">
         <span id="liveRoundBadge" style="color:var(--gold);">Раунд #1</span>
         <span class="live-pill">● LIVE</span>
-        <span id="livePhaseText" style="color:var(--cyan);">В полёте</span>
+        <span id="livePhaseText" style="color:var(--gold);">Приём ставок</span>
       </div>
       <div class="crash-stage" id="crashStage">
-        <div id="crashMult" class="crash-mult-big">1.00x</div>
-        <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Лайв идёт — можно войти текущей ставкой</div>
+        <div id="crashMult" class="crash-mult-big waiting">Старт через 4с</div>
+        <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Сделайте 1 ставку до взлёта ракеты</div>
         <div id="crashRocket" class="crash-rocket">🚀</div>
       </div>
 
@@ -1665,12 +1683,12 @@
       </div>
 
       <div class="ton-bet-bar">
-        <button type="button" class="step-btn" onclick="stepBet(-0.5)">−</button>
+        <button type="button" id="crashStepMinus" class="step-btn" onclick="stepBet(-0.5)">−</button>
         <div class="bet-ton-val"><input id="bet_crash" type="number" step="0.1" min="0.1" value="1.0"> TON</div>
-        <button type="button" class="step-btn" onclick="stepBet(0.5)">+</button>
+        <button type="button" id="crashStepPlus" class="step-btn" onclick="stepBet(0.5)">+</button>
       </div>
       <div class="row">
-        <button type="button" id="crashJoinBtn" class="btn btn-cyan" style="flex:1;" onclick="joinLiveCrash()">Поставить в лайв</button>
+        <button type="button" id="crashJoinBtn" class="btn btn-cyan" style="flex:1;" onclick="joinLiveCrash()">Поставить</button>
         <button type="button" id="crashTakeBtn" class="btn btn-pink" style="flex:1;" onclick="takeLiveCrash()" disabled>Забрать сейчас</button>
       </div>
       <div id="crashOut" class="info-box" style="display:none;"></div>
@@ -2926,7 +2944,10 @@
     document.getElementById("gameModalTitle").textContent = gameTitles[gameKey] || "Игра";
     document.getElementById("gameModal").classList.add("open");
 
-    if (gameKey === "crash") renderCrashPlayers();
+    if (gameKey === "crash") {
+      updateCrashUI();
+      renderCrashPlayers();
+    }
     if (gameKey === "slots" && !slotsBusy) renderSlots5Board();
     if (gameKey === "plinko") {
       renderPlinkoBuckets();
@@ -2950,6 +2971,7 @@
   }
 
   window.stepBet = function(delta) {
+    if (currentGameKey === "crash" && (livePhase !== "waiting" || liveUserBet > 0)) return;
     var inp = getGameBetInput();
     if (!inp) return;
     var v = round2((Number(inp.value) || 0.5) + delta);
@@ -3125,7 +3147,7 @@
     if (!g) return;
     var h = "";
     for (var i = 0; i < 25; i++) {
-      h += '<button type="button" class="mine-btn" id="mb_' + i + '" onclick="hitMine(' + i + ')">💎</button>';
+      h += '<button type="button" class="mine-btn" id="mb_' + i + '" onclick="hitMine(' + i + ')">🎁</button>';
     }
     g.innerHTML = h;
   }
@@ -3152,7 +3174,7 @@
     renderEmptyMinesBoard();
     var out = document.getElementById("minesOut");
     out.style.display = "block";
-    out.textContent = "Раунд запущен: мин " + cnt + ". Открывай клетки или забирай выигрыш.";
+    out.textContent = "Раунд запущен: мин " + cnt + ". Открывай подарки или забирай кристаллы.";
   };
 
   function revealAllMines(hitIdx) {
@@ -3161,11 +3183,19 @@
       if (!btn) continue;
       btn.disabled = true;
       if (mBombs.indexOf(i) !== -1) {
-        btn.classList.add("boom");
-        btn.textContent = i === hitIdx ? "💥" : "💣";
-      } else if (!btn.classList.contains("safe")) {
-        btn.style.opacity = "0.6";
+        btn.classList.remove("safe");
+        if (i === hitIdx) {
+          btn.classList.add("boom");
+          btn.textContent = "💥";
+        } else {
+          btn.classList.add("unopened-mine");
+          btn.textContent = "💣";
+        }
+      } else if (btn.classList.contains("safe")) {
         btn.textContent = "💎";
+      } else {
+        btn.style.opacity = "0.65";
+        btn.textContent = "🎁";
       }
     }
   }
@@ -3372,11 +3402,13 @@
   };
 
   var liveRoundNum = 1;
-  var livePhase = "flying";
+  var livePhase = "waiting"; // "waiting" | "flying" | "crashed"
+  var liveCountdown = 4;
   var liveMult = 1.0;
   var liveCrashPoint = 2.4;
   var liveUserBet = 0;
   var liveUserCashed = false;
+  var liveUserCashMult = 0;
   var crashBots = [];
 
   var DISTINCT_NICKS = [
@@ -3412,9 +3444,11 @@
     if (liveUserBet > 0) {
       var myStatus = "";
       if (liveUserCashed) {
-        myStatus = '<span class="cp-out-win">Забрал +' + round2(liveUserBet * liveMult).toFixed(2) + ' TON</span>';
+        myStatus = '<span class="cp-out-win">Забрал ' + liveUserCashMult.toFixed(2) + 'x (+' + round2(liveUserBet * liveUserCashMult).toFixed(2) + ')</span>';
       } else if (livePhase === "crashed") {
         myStatus = '<span class="cp-out-lost">Сгорело</span>';
+      } else if (livePhase === "waiting") {
+        myStatus = '<span class="cp-out-fly">Готово к старту</span>';
       } else {
         myStatus = '<span class="cp-out-fly">' + liveMult.toFixed(2) + 'x</span>';
       }
@@ -3434,6 +3468,8 @@
         stHtml = '<span class="cp-out-win">' + b.cashAt.toFixed(2) + 'x (+' + round2(b.bet * b.cashAt).toFixed(2) + ')</span>';
       } else if (b.lost) {
         stHtml = '<span class="cp-out-lost">Сгорело</span>';
+      } else if (livePhase === "waiting") {
+        stHtml = '<span class="cp-out-fly">В очереди</span>';
       } else {
         stHtml = '<span class="cp-out-fly">В полёте</span>';
       }
@@ -3458,92 +3494,168 @@
     return round2(1.05 + Math.random() * 0.55);
   }
 
-  function updateCrashButtons() {
+  function updateCrashUI() {
     var joinBtn = document.getElementById("crashJoinBtn");
     var takeBtn = document.getElementById("crashTakeBtn");
     var infoEl = document.getElementById("liveBetInfo");
+    var betInp = document.getElementById("bet_crash");
+    var minusBtn = document.getElementById("crashStepMinus");
+    var plusBtn = document.getElementById("crashStepPlus");
+    var multEl = document.getElementById("crashMult");
+    var pt = document.getElementById("livePhaseText");
 
-    if (liveUserBet > 0 && !liveUserCashed && livePhase === "flying") {
+    var canPlaceBet = (livePhase === "waiting" && liveUserBet === 0);
+    if (betInp) betInp.disabled = !canPlaceBet;
+    if (minusBtn) minusBtn.disabled = !canPlaceBet;
+    if (plusBtn) plusBtn.disabled = !canPlaceBet;
+
+    if (livePhase === "waiting") {
+      if (pt) {
+        pt.textContent = "Приём ставок";
+        pt.style.color = "var(--gold)";
+      }
+      if (multEl) {
+        multEl.classList.remove("crashed");
+        multEl.classList.add("waiting");
+        multEl.textContent = "Старт через " + Math.max(1, Math.ceil(liveCountdown)) + "с";
+      }
+      if (joinBtn) {
+        joinBtn.disabled = !canPlaceBet;
+        joinBtn.textContent = liveUserBet > 0 ? ("Ставка принята (" + liveUserBet.toFixed(2) + " TON)") : "Поставить";
+      }
+      if (takeBtn) takeBtn.disabled = true;
+      if (infoEl) {
+        infoEl.textContent = liveUserBet > 0
+          ? ("Ставка " + liveUserBet.toFixed(2) + " TON зафиксирована. Ждём взлёт ракеты...")
+          : "Раунд не начался — можно сделать 1 ставку";
+      }
+      return;
+    }
+
+    if (livePhase === "flying") {
+      if (pt) {
+        pt.textContent = "В полёте";
+        pt.style.color = "var(--cyan)";
+      }
+      if (multEl) {
+        multEl.classList.remove("waiting");
+        multEl.classList.remove("crashed");
+        multEl.textContent = liveMult.toFixed(2) + "x";
+      }
+      if (joinBtn) {
+        joinBtn.disabled = true;
+        joinBtn.textContent = "Раунд в полёте";
+      }
+      if (takeBtn) {
+        takeBtn.disabled = !(liveUserBet > 0 && !liveUserCashed);
+      }
+      if (infoEl) {
+        if (liveUserBet > 0 && !liveUserCashed) {
+          infoEl.textContent = "Ракетка летит! Забирай сейчас: " + round2(liveUserBet * liveMult).toFixed(2) + " TON";
+        } else if (liveUserCashed) {
+          infoEl.textContent = "Ставка забрана на " + liveUserCashMult.toFixed(2) + "x. Жди остановки ракетки.";
+        } else {
+          infoEl.textContent = "Ракетка уже летит — ставки закрыты до следующего раунда";
+        }
+      }
+      return;
+    }
+
+    // crashed
+    if (pt) {
+      pt.textContent = "Остановлена на " + liveMult.toFixed(2) + "x";
+      pt.style.color = "var(--pink)";
+    }
+    if (multEl) {
+      multEl.classList.remove("waiting");
+      multEl.classList.add("crashed");
+      multEl.textContent = liveMult.toFixed(2) + "x";
+    }
+    if (joinBtn) {
       joinBtn.disabled = true;
-      takeBtn.disabled = false;
-      infoEl.textContent = "Ставка в лайве: " + liveUserBet.toFixed(2) + " TON -> сейчас " + round2(liveUserBet * liveMult).toFixed(2) + " TON";
-    } else if (liveUserBet > 0 && liveUserCashed) {
-      joinBtn.disabled = true;
-      takeBtn.disabled = true;
-      infoEl.textContent = "Выигрыш уже зафиксирован в этом раунде";
-    } else {
-      joinBtn.disabled = (livePhase !== "flying");
-      takeBtn.disabled = true;
-      infoEl.textContent = livePhase === "flying"
-        ? "Лайв идёт — можно войти текущей ставкой"
-        : "Следующий лайв-раунд стартует через пару секунд...";
+      joinBtn.textContent = "Ожидание раунда";
+    }
+    if (takeBtn) takeBtn.disabled = true;
+    if (infoEl) {
+      infoEl.textContent = "Ракетка остановилась на " + liveMult.toFixed(2) + "x. Следующий приём ставок скоро...";
     }
   }
 
   window.joinLiveCrash = function() {
-    if (livePhase !== "flying" || liveUserBet > 0) return;
+    if (livePhase !== "waiting" || liveUserBet > 0) {
+      toast("Ставку можно сделать только до взлёта ракеты");
+      return;
+    }
     var b = getBet(); if (!b) return;
     setUserBalance(uid, getUserBalance(uid) - b);
     syncBalance();
     save();
     liveUserBet = b;
     liveUserCashed = false;
-    updateCrashButtons();
+    liveUserCashMult = 0;
+    updateCrashUI();
     renderCrashPlayers();
-    toast("Ставка " + b.toFixed(2) + " TON в лайве!");
+    toast("Ставка " + b.toFixed(2) + " TON принята на раунд");
   };
 
   window.takeLiveCrash = function() {
     if (livePhase !== "flying" || liveUserBet <= 0 || liveUserCashed) return;
     liveUserCashed = true;
+    liveUserCashMult = liveMult;
     var win = round2(liveUserBet * liveMult);
     setUserBalance(uid, getUserBalance(uid) + win);
     syncBalance();
     save();
     var out = document.getElementById("crashOut");
     out.style.display = "block";
-    out.textContent = "Забрал в лайве на " + liveMult.toFixed(2) + "x -> +" + win.toFixed(2) + " TON!";
-    updateCrashButtons();
+    out.textContent = "Забрал на " + liveMult.toFixed(2) + "x -> +" + win.toFixed(2) + " TON!";
+    updateCrashUI();
     renderCrashPlayers();
     toast("Забрано +" + win.toFixed(2) + " TON!");
   };
 
-  function startLiveRound() {
-    livePhase = "flying";
+  function prepareWaitingRound() {
+    livePhase = "waiting";
+    liveCountdown = 4.0;
     liveMult = 1.0;
     liveCrashPoint = pickCrashPoint();
     liveUserBet = 0;
     liveUserCashed = false;
+    liveUserCashMult = 0;
     crashBots = generateCrashBots();
 
-    var multEl = document.getElementById("crashMult");
-    if (multEl) {
-      multEl.classList.remove("crashed");
-      multEl.textContent = "1.00x";
-    }
     var rb = document.getElementById("liveRoundBadge");
     if (rb) rb.textContent = "Раунд #" + liveRoundNum;
-    var pt = document.getElementById("livePhaseText");
-    if (pt) {
-      pt.textContent = "В полёте";
-      pt.style.color = "var(--cyan)";
-    }
     var rk = document.getElementById("crashRocket");
     if (rk) rk.style.transform = "translate(0px, 0px) rotate(-25deg)";
-    updateCrashButtons();
+    updateCrashUI();
     renderCrashPlayers();
   }
 
-  startLiveRound();
+  function launchFlyingRound() {
+    livePhase = "flying";
+    liveMult = 1.0;
+    updateCrashUI();
+    renderCrashPlayers();
+  }
+
+  prepareWaitingRound();
 
   setInterval(function() {
-    var multEl = document.getElementById("crashMult");
     var rocket = document.getElementById("crashRocket");
-    if (!multEl || !rocket) return;
+    if (!rocket) return;
+
+    if (livePhase === "waiting") {
+      liveCountdown = Math.max(0, liveCountdown - 0.13);
+      updateCrashUI();
+      if (liveCountdown <= 0) {
+        launchFlyingRound();
+      }
+      return;
+    }
 
     if (livePhase === "flying") {
       liveMult = round2(liveMult + 0.06);
-      multEl.textContent = liveMult.toFixed(2) + "x";
       var prog = Math.min(1, (liveMult - 1) / 3.8);
       rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
 
@@ -3554,33 +3666,27 @@
         }
       }
 
-      updateCrashButtons();
+      updateCrashUI();
       renderCrashPlayers();
 
       if (liveMult >= liveCrashPoint) {
         livePhase = "crashed";
-        multEl.classList.add("crashed");
         for (var j = 0; j < crashBots.length; j++) {
           if (!crashBots[j].cashed) crashBots[j].lost = true;
-        }
-        var pt = document.getElementById("livePhaseText");
-        if (pt) {
-          pt.textContent = "Улетела на " + liveMult.toFixed(2) + "x";
-          pt.style.color = "var(--pink)";
         }
         if (liveUserBet > 0 && !liveUserCashed) {
           var out = document.getElementById("crashOut");
           if (out) {
             out.style.display = "block";
-            out.textContent = "Раунд #" + liveRoundNum + " закрылся на " + liveMult.toFixed(2) + "x — ставка " + liveUserBet.toFixed(2) + " TON сгорела.";
+            out.textContent = "Раунд #" + liveRoundNum + " остановился на " + liveMult.toFixed(2) + "x — ставка " + liveUserBet.toFixed(2) + " TON сгорела.";
           }
         }
-        updateCrashButtons();
+        updateCrashUI();
         renderCrashPlayers();
 
         setTimeout(function() {
           liveRoundNum++;
-          startLiveRound();
+          prepareWaitingRound();
         }, 2200);
       }
     }
