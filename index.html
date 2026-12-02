@@ -1831,7 +1831,7 @@
     inventory: [],
     cases: [
       {
-        id: "c1",
+        id: 1,
         name: "Старт TON",
         price: 2.0,
         photo: "",
@@ -1842,7 +1842,7 @@
         ]
       },
       {
-        id: "c2",
+        id: 2,
         name: "VIP Неон",
         price: 8.0,
         photo: "",
@@ -1951,12 +1951,68 @@
     };
   }
 
+  function toNumericCaseId(rawId) {
+    if (typeof rawId === "number" && isFinite(rawId)) return Math.floor(rawId);
+    var digits = String(rawId || "").replace(/\D+/g, "");
+    if (digits) {
+      var n = Number(digits);
+      if (isFinite(n) && n > 0) return Math.floor(n);
+    }
+    return Date.now() + Math.floor(Math.random() * 900);
+  }
+
+  function mapRowToCase(row) {
+    var rawGifts = Array.isArray(row.gifts) ? row.gifts : [];
+    var items = rawGifts.map(function(g, idx) {
+      return {
+        id: g && g.id ? g.id : ("gi_" + (row.id || "c") + "_" + idx),
+        name: g && g.name ? String(g.name) : "Подарок",
+        price: round2(g && g.price ? g.price : 1),
+        chance: Number(g && g.chance != null ? g.chance : 25),
+        photo: g && g.photo ? String(g.photo) : ""
+      };
+    });
+
+    return {
+      id: Number(row.id),
+      name: String(row.name || "Кейс"),
+      price: round2(row.price || 0),
+      photo: String(row.img || ""),
+      sort_order: Number(row.sort_order || 0),
+      items: items
+    };
+  }
+
+  function mapCaseToRow(caseObj, index) {
+    var numId = toNumericCaseId(caseObj.id);
+    caseObj.id = numId;
+
+    var cleanItems = Array.isArray(caseObj.items) ? caseObj.items.map(function(it, i) {
+      return {
+        id: it.id || ("gi_" + numId + "_" + i),
+        name: String(it.name || "Подарок"),
+        price: round2(it.price || 0),
+        chance: Number(it.chance != null ? it.chance : 0),
+        photo: String(it.photo || "")
+      };
+    }) : [];
+
+    return {
+      id: numId,
+      name: String(caseObj.name || "Кейс"),
+      price: round2(caseObj.price || 0),
+      img: String(caseObj.photo || ""),
+      gifts: cleanItems,
+      sort_order: typeof index === "number" && index >= 0 ? index : Number(caseObj.sort_order || 0)
+    };
+  }
+
   function syncCasesFromCloud(cb) {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
       if (cb) cb();
       return;
     }
-    fetch(SUPABASE_URL + "/rest/v1/cases?select=id,data,sort_order&order=sort_order.asc", {
+    fetch(SUPABASE_URL + "/rest/v1/cases?select=id,name,price,img,gifts,sort_order&order=sort_order.asc,id.asc", {
       method: "GET",
       headers: {
         "apikey": SUPABASE_ANON_KEY,
@@ -1964,49 +2020,59 @@
       }
     })
     .then(function(r) {
-      if (!r.ok) return Promise.reject(new Error("HTTP " + r.status));
+      if (!r.ok) return r.text().then(function(t) { return Promise.reject(new Error(t || ("HTTP " + r.status))); });
       return r.json();
     })
     .then(function(rows) {
-      if (Array.isArray(rows) && rows.length > 0) {
-        state.cases = rows.map(function(row) {
-          var d = row.data || {};
-          d.id = d.id || row.id;
-          return d;
-        });
+      if (Array.isArray(rows)) {
+        state.cases = rows.map(mapRowToCase);
         save();
         renderCases();
         if (hasAdmin()) renderAdmin();
       }
       if (cb) cb();
     })
-    .catch(function() {
+    .catch(function(err) {
+      console.warn("syncCasesFromCloud error:", err);
       if (cb) cb();
     });
   }
 
   function upsertCaseToCloud(caseObj, index) {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !caseObj || !caseObj.id) return;
-    fetch(SUPABASE_URL + "/rest/v1/cases", {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !caseObj) return;
+    var payloadRow = mapCaseToRow(caseObj, index);
+    save();
+
+    fetch(SUPABASE_URL + "/rest/v1/cases?on_conflict=id", {
       method: "POST",
       headers: sbHeaders(),
-      body: JSON.stringify([{
-        id: caseObj.id,
-        data: caseObj,
-        sort_order: typeof index === "number" && index >= 0 ? index : 0
-      }])
-    }).catch(function() {});
+      body: JSON.stringify([payloadRow])
+    })
+    .then(function(r) {
+      if (!r.ok) return r.text().then(function(t) { return Promise.reject(new Error(t || ("HTTP " + r.status))); });
+      return r.json();
+    })
+    .then(function() {
+      toast("Кейс сохранён в Supabase");
+    })
+    .catch(function(err) {
+      console.warn("upsertCaseToCloud error:", err);
+      toast("Ошибка записи в Supabase: " + err.message);
+    });
   }
 
   function deleteCaseFromCloud(caseId) {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !caseId) return;
-    fetch(SUPABASE_URL + "/rest/v1/cases?id=eq." + encodeURIComponent(caseId), {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY || caseId == null) return;
+    var numId = toNumericCaseId(caseId);
+    fetch(SUPABASE_URL + "/rest/v1/cases?id=eq." + encodeURIComponent(numId), {
       method: "DELETE",
       headers: {
         "apikey": SUPABASE_ANON_KEY,
         "Authorization": "Bearer " + SUPABASE_ANON_KEY
       }
-    }).catch(function() {});
+    }).catch(function(err) {
+      console.warn("deleteCaseFromCloud error:", err);
+    });
   }
 
   function round2(n) {
@@ -2767,8 +2833,11 @@
   }
 
   function getCaseById(cid) {
+    var numTarget = toNumericCaseId(cid);
     for (var i = 0; i < state.cases.length; i++) {
-      if (state.cases[i].id === cid) return state.cases[i];
+      if (String(state.cases[i].id) === String(cid) || toNumericCaseId(state.cases[i].id) === numTarget) {
+        return state.cases[i];
+      }
     }
     return null;
   }
@@ -2798,7 +2867,7 @@
   window.openCaseModal = function(cid) {
     var c = getCaseById(cid);
     if (!c) return;
-    activeCaseId = cid;
+    activeCaseId = c.id;
     pendingDrop = null;
 
     var pool = getCaseItems(c);
@@ -3854,7 +3923,7 @@
     }
     readPhoto(fileInp, function(photoData) {
       var newCase = {
-        id: "c_" + Date.now(),
+        id: Date.now(),
         name: name,
         price: price,
         photo: photoData,
@@ -3956,8 +4025,10 @@
     var box = document.getElementById("adminSelectedCaseEditor");
     if (!box) return;
     var cIdx = -1;
+    var targetObj = getCaseById(cid);
     for (var i = 0; i < state.cases.length; i++) {
-      if (state.cases[i].id === cid) { cIdx = i; break; }
+      if (targetObj && state.cases[i] === targetObj) { cIdx = i; break; }
+      if (String(state.cases[i].id) === String(cid)) { cIdx = i; break; }
     }
     if (cIdx === -1) {
       box.innerHTML = '<div class="field-label">Кейсов пока нет</div>';
@@ -4092,8 +4163,8 @@
     addSel.innerHTML = opts;
     editSel.innerHTML = opts;
 
-    if (prevAdd && getCaseById(prevAdd)) addSel.value = prevAdd;
-    if (prevEdit && getCaseById(prevEdit)) editSel.value = prevEdit;
+    if (prevAdd && getCaseById(prevAdd)) addSel.value = String(getCaseById(prevAdd).id);
+    if (prevEdit && getCaseById(prevEdit)) editSel.value = String(getCaseById(prevEdit).id);
 
     renderSelectedCaseEditor(editSel.value);
   }
