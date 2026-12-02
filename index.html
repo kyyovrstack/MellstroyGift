@@ -1281,7 +1281,7 @@
         <div class="bal-amount-row" onclick="goTab('deposit')">
           <span class="bal-plus-sign">+</span>
           <span class="bal-gem-icon">❖</span>
-          <span id="headerBalance" class="bal-num-text">0.000</span>
+          <span id="headerBalance" class="bal-num-text">0.00</span>
         </div>
       </div>
     </div>
@@ -1377,7 +1377,7 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ЭКРАН ПОПОЛНЕНИЯ: ГЕНЕРАЦИЯ СЧЁТА + АВТОПРОВЕРКА БЛОКЧЕЙНА TON -->
+  <!-- ЭКРАН ПОПОЛНЕНИЯ: ГЕНЕРАЦИЯ СЧЁТА + МГНОВЕННАЯ АВТОПРОВЕРКА БЛОКЧЕЙНА TON -->
   <section id="screen-deposit" class="screen">
     <div class="dep-top-bar">
       <button type="button" class="dep-back-btn" onclick="goTab('cases')">←</button>
@@ -1399,14 +1399,14 @@
       </button>
 
       <div id="invoiceCard" class="invoice-card" style="display:none;">
-        <div id="autoCheckBadge" class="auto-status-badge">⏳ Автопроверка активна (каждые 15 сек)</div>
+        <div id="autoCheckBadge" class="auto-status-badge">⚡ Автопроверка активна (моментально)</div>
         <div class="invoice-row">
           <span class="invoice-k">Адрес кошелька:</span>
           <span id="invAddressText" class="invoice-v">UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4</span>
         </div>
         <div class="invoice-row">
           <span class="invoice-k">Сумма к отправке:</span>
-          <span id="invAmountText" class="invoice-v">5.000 TON</span>
+          <span id="invAmountText" class="invoice-v">5.00 TON</span>
         </div>
         <div class="invoice-row">
           <span class="invoice-k">Комментарий:</span>
@@ -1420,7 +1420,7 @@
       </div>
 
       <div id="depositOut" class="info-box">
-        Укажите сумму в TON и нажмите «Создать счёт». Отправьте реальные TON на указанный адрес в своём кошельке — проверка по блокчейну запустится автоматически.
+        Укажите сумму в TON и нажмите «Создать счёт». Проверка по блокчейну запускается сразу.
       </div>
     </div>
 
@@ -1722,8 +1722,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v2";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v2";
+  var KEY = "mellstroy_gift_invoices_ton_v3";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v3";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
@@ -1883,16 +1883,12 @@
     return Math.round(Number(n) * 100) / 100;
   }
 
-  function round3(n) {
-    return Math.round(Number(n) * 1000) / 1000;
-  }
-
   function toast(msg) {
     var el = document.getElementById("toast");
     el.textContent = msg;
     el.style.display = "block";
     clearTimeout(toast._t);
-    toast._t = setTimeout(function() { el.style.display = "none"; }, 2800);
+    toast._t = setTimeout(function() { el.style.display = "none"; }, 2600);
   }
 
   function esc(s) {
@@ -1941,7 +1937,7 @@
     var k = String(userKey);
     if (!state.profiles || typeof state.profiles !== "object") state.profiles = {};
     if (!state.profiles[k]) state.profiles[k] = { balance: 0.0 };
-    var val = round3(state.profiles[k].balance || 0);
+    var val = round2(state.profiles[k].balance || 0);
     state.profiles[k].balance = Math.max(0, val);
     return state.profiles[k].balance;
   }
@@ -1950,14 +1946,14 @@
     var k = String(userKey);
     if (!state.profiles || typeof state.profiles !== "object") state.profiles = {};
     if (!state.profiles[k]) state.profiles[k] = { balance: 0.0 };
-    state.profiles[k].balance = Math.max(0, round3(nextVal));
+    state.profiles[k].balance = Math.max(0, round2(nextVal));
     return state.profiles[k].balance;
   }
 
   function syncBalance() {
     var bal = getUserBalance(uid);
     var hb = document.getElementById("headerBalance");
-    if (hb) hb.textContent = bal.toFixed(3);
+    if (hb) hb.textContent = bal.toFixed(2);
   }
 
   function applyAdminVisibility() {
@@ -1989,6 +1985,9 @@
       ns[j].classList.toggle("active", ns[j].getAttribute("data-tab") === tab);
     }
     renderAll();
+    if (tab === "deposit" && state.activeInvoice && state.activeInvoice.userId === uid && state.activeInvoice.status === "pending") {
+      runDepositCheck(false);
+    }
     window.scrollTo(0, 0);
   };
 
@@ -1998,7 +1997,7 @@
   };
 
   // =========================================================================
-  // СЧЁТ НА ПОПОЛНЕНИЕ + АВТОПРОВЕРКА С РЕЗЕРВНЫМИ УЗЛАМИ TON
+  // СЧЁТ НА ПОПОЛНЕНИЕ + МГНОВЕННАЯ АВТОПРОВЕРКА БЛОКЧЕЙНА TON
   // =========================================================================
   var autoDepositTimer = null;
   var depositCheckInFlight = false;
@@ -2016,7 +2015,7 @@
 
     card.style.display = "block";
     document.getElementById("invAddressText").textContent = inv.address || DEPOSIT_ADDRESS;
-    document.getElementById("invAmountText").textContent = round3(inv.amount).toFixed(3) + " TON";
+    document.getElementById("invAmountText").textContent = round2(inv.amount).toFixed(2) + " TON";
     document.getElementById("invCommentText").textContent = inv.comment || "—";
     startAutoDepositLoop();
   }
@@ -2030,7 +2029,7 @@
         return;
       }
       runDepositCheck(false);
-    }, 15000);
+    }, 3000);
   }
 
   function stopAutoDepositLoop() {
@@ -2039,7 +2038,7 @@
   }
 
   window.createDepositInvoice = function() {
-    var amt = round3(document.getElementById("depositAmountInput").value);
+    var amt = round2(document.getElementById("depositAmountInput").value);
     if (!amt || amt <= 0) {
       toast("Введите сумму в TON");
       return;
@@ -2060,9 +2059,9 @@
 
     var out = document.getElementById("depositOut");
     if (out) {
-      out.textContent = "Счёт создан на " + amt.toFixed(3) + " TON. Отправьте эту сумму на адрес " + DEPOSIT_ADDRESS + " (комментарий: " + comment + "). Автопроверка активна каждые 15 сек.";
+      out.textContent = "Счёт создан на " + amt.toFixed(2) + " TON. Проверка по блокчейну запущена сразу.";
     }
-    toast("Счёт на " + amt.toFixed(3) + " TON создан");
+    toast("Счёт на " + amt.toFixed(2) + " TON создан");
     runDepositCheck(true);
   };
 
@@ -2087,7 +2086,7 @@
           done = true;
           reject(new Error("timeout"));
         }
-      }, timeoutMs || 8000);
+      }, timeoutMs || 5000);
 
       fetch(url)
         .then(function(res) {
@@ -2117,7 +2116,7 @@
     if (!src || src === DEPOSIT_ADDRESS) return null;
     var nano = Number(valStr);
     if (!isFinite(nano) || nano <= 0) return null;
-    var tons = round3(nano / 1e9);
+    var tons = round2(nano / 1e9);
     if (tons <= 0) return null;
     var txIdObj = tx.transaction_id || {};
     var hash = txIdObj.hash || tx.hash || "";
@@ -2137,7 +2136,7 @@
     var src = String(srcObj.address || srcObj || "").trim();
     var nano = Number(inMsg.value || 0);
     if (!src || !isFinite(nano) || nano <= 0) return null;
-    var tons = round3(nano / 1e9);
+    var tons = round2(nano / 1e9);
     if (tons <= 0) return null;
     var hash = String(tx.hash || "");
     var lt = String(tx.lt || "");
@@ -2155,7 +2154,7 @@
 
   function loadIncomingTonTxs(addr) {
     var tcUrl = TONCENTER_API + "?address=" + encodeURIComponent(addr) + "&limit=20&archival=false";
-    return fetchWithTimeout(tcUrl, 7500)
+    return fetchWithTimeout(tcUrl, 4500)
       .then(function(data) {
         if (data && data.ok && Array.isArray(data.result)) {
           var list = [];
@@ -2169,7 +2168,7 @@
       })
       .catch(function() {
         var apiUrl = TONAPI_BASE + encodeURIComponent(addr) + "/transactions?limit=20";
-        return fetchWithTimeout(apiUrl, 8000).then(function(data2) {
+        return fetchWithTimeout(apiUrl, 5000).then(function(data2) {
           var rawList = (data2 && Array.isArray(data2.transactions)) ? data2.transactions : [];
           var list2 = [];
           for (var j = 0; j < rawList.length; j++) {
@@ -2212,7 +2211,7 @@
           state.baselineInitialized = true;
           save();
           if (out) {
-            out.textContent = "Счёт активен (" + round3(inv.amount).toFixed(3) + " TON). Отправьте перевод на " + DEPOSIT_ADDRESS + " — автопроверка ждёт новое поступление.";
+            out.textContent = "Счёт активен (" + round2(inv.amount).toFixed(2) + " TON). Автопроверка проверяет блокчейн сразу.";
           }
           return;
         }
@@ -2221,7 +2220,7 @@
         for (var j = incomingList.length - 1; j >= 0; j--) {
           var txItem = incomingList[j];
           if (state.creditedTxKeys.indexOf(txItem.key) !== -1) continue;
-          if (txItem.tons + 1e-6 >= round3(inv.amount)) {
+          if (txItem.tons + 1e-6 >= round2(inv.amount)) {
             matched = txItem;
             break;
           }
@@ -2231,7 +2230,7 @@
           state.creditedTxKeys.push(matched.key);
           inv.status = "paid";
           inv.paidAmount = matched.tons;
-          var nextBal = round3(getUserBalance(uid) + matched.tons);
+          var nextBal = round2(getUserBalance(uid) + matched.tons);
           setUserBalance(uid, nextBal);
           syncBalance();
           save();
@@ -2239,16 +2238,16 @@
           renderProfile();
 
           if (out) {
-            out.textContent = "Пополнение подтверждено в блокчейне! Зачислено +" + matched.tons.toFixed(3) + " TON. Баланс: " + nextBal.toFixed(3) + " TON.";
+            out.textContent = "Пополнение подтверждено! Зачислено +" + matched.tons.toFixed(2) + " TON. Баланс: " + nextBal.toFixed(2) + " TON.";
           }
-          toast("Зачислено +" + matched.tons.toFixed(3) + " TON!");
+          toast("Зачислено +" + matched.tons.toFixed(2) + " TON!");
         } else if (isManual && out) {
-          out.textContent = "Платёж от " + round3(inv.amount).toFixed(3) + " TON пока не найден. Автопроверка продолжает работать каждые 15 сек.";
+          out.textContent = "Платёж от " + round2(inv.amount).toFixed(2) + " TON пока не найден. Автопроверка продолжает работать.";
         }
       })
       .catch(function() {
         if (isManual && out) {
-          out.textContent = "Не удалось связаться с узлами TON прямо сейчас. Автопроверка повторит попытку через 15 сек.";
+          out.textContent = "Временная ошибка запроса к узлу TON. Автопроверка повторит сразу.";
         }
       })
       .finally(function() {
@@ -2259,6 +2258,12 @@
         }
       });
   };
+
+  document.addEventListener("visibilitychange", function() {
+    if (!document.hidden && state.activeInvoice && state.activeInvoice.userId === uid && state.activeInvoice.status === "pending") {
+      runDepositCheck(false);
+    }
+  });
 
   var activeCaseId = null;
   var isSpinning = false;
@@ -3266,11 +3271,11 @@
   window.grantBalanceById = function() {
     if (!hasAdmin()) return;
     var targetId = String((document.getElementById("grantUserIdInput").value || "")).trim();
-    var amt = round3(document.getElementById("grantAmountInput").value);
+    var amt = round2(document.getElementById("grantAmountInput").value);
     if (!targetId) { toast("Укажи Telegram ID"); return; }
     if (!amt || amt <= 0) { toast("Укажи сумму в TON"); return; }
 
-    var nextForTarget = round3(getUserBalance(targetId) + amt);
+    var nextForTarget = round2(getUserBalance(targetId) + amt);
     setUserBalance(targetId, nextForTarget);
 
     if (String(uid) === targetId) {
@@ -3281,7 +3286,7 @@
     save();
     var out = document.getElementById("grantOut");
     out.style.display = "block";
-    out.textContent = "ID " + targetId + ": начислено +" + amt.toFixed(3) + " TON (баланс этого ID: " + nextForTarget.toFixed(3) + " TON).";
+    out.textContent = "ID " + targetId + ": начислено +" + amt.toFixed(2) + " TON (баланс этого ID: " + nextForTarget.toFixed(2) + " TON).";
     toast("Выдано +" + amt.toFixed(2) + " TON для ID " + targetId);
   };
 
@@ -3550,7 +3555,7 @@
     var bal = getUserBalance(uid);
     document.getElementById("profileDetails").innerHTML =
       "Telegram ID: <b>" + esc(uid) + "</b><br>" +
-      "Баланс аккаунта: <b>" + bal.toFixed(3) + " TON</b><br>" +
+      "Баланс аккаунта: <b>" + bal.toFixed(2) + " TON</b><br>" +
       "Адрес пополнения: <b>" + esc(DEPOSIT_ADDRESS) + "</b><br>" +
       "Подарков в инвентаре: <b>" + state.inventory.length + "</b><br>" +
       "Заявок на вывод: <b>" + state.withdrawals.length + "</b>";
@@ -3561,7 +3566,7 @@
     state = clone(BASE);
     save();
     renderAll();
-    toast("Данные сброшены, баланс 0.000");
+    toast("Данные сброшены, баланс 0.00");
   };
 
   function renderAll() {
