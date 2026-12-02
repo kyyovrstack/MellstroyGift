@@ -895,31 +895,6 @@
     box-shadow: 0 0 20px rgba(138, 43, 226, 0.5);
     flex-shrink: 0;
   }
-  .slots-side-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .side-act-btn {
-    border: none;
-    border-radius: 14px;
-    padding: 10px;
-    color: #fff;
-    font-weight: 900;
-    font-size: 12px;
-    cursor: pointer;
-    text-align: center;
-  }
-  .side-act-bonus {
-    background: linear-gradient(135deg, #ff7a00, var(--pink));
-  }
-  .side-act-chance {
-    background: linear-gradient(135deg, #00c49a, #0077ff);
-  }
-  .side-act-chance.on {
-    box-shadow: 0 0 14px var(--cyan);
-    outline: 2px solid var(--cyan);
-  }
 
   .mines-mult-strip {
     display: flex;
@@ -1337,7 +1312,7 @@
         </div>
         <div>
           <div class="hub-tile-title">Слоты</div>
-          <div class="hub-tile-sub">Плавный прокрут и бонус</div>
+          <div class="hub-tile-sub">Плавный прокрут и линии</div>
         </div>
       </div>
 
@@ -1648,15 +1623,6 @@
           <span>Автоспин</span>
           <input id="autoSpinToggle" type="checkbox" onchange="onAutoSpinChange()">
         </label>
-      </div>
-
-      <div class="slots-side-actions">
-        <button type="button" class="side-act-btn side-act-bonus" onclick="buyBonusSlots()">
-          🎁 Купить бонус<br><span style="color:#ffe8b3;">10.00 TON</span>
-        </button>
-        <button type="button" id="doubleChanceBtn" class="side-act-btn side-act-chance" onclick="toggleDoubleChance()">
-          ⚡ Двойной шанс<br><span id="doubleChanceLabel">+0.25 TON</span>
-        </button>
       </div>
 
       <div id="slotsOut" class="info-box" style="display:none;"></div>
@@ -2566,7 +2532,6 @@
     var v = round2((Number(inp.value) || 0.5) + delta);
     if (v < 0.1) v = 0.1;
     inp.value = v.toFixed(1);
-    updateDoubleChanceLabel();
   };
 
   function getBet() {
@@ -2585,7 +2550,6 @@
   var slotSyms = ["🎄", "💎", "7️⃣", "👑", "🍒", "❄️"];
   var slotsSpeed = 1;
   var slotsBusy = false;
-  var doubleChanceOn = false;
   var autoSpinTimer = null;
 
   function renderSlots5Board(finalGrid, winIndices) {
@@ -2614,48 +2578,20 @@
     }
   };
 
-  function updateDoubleChanceLabel() {
-    var inp = document.getElementById("bet_slots");
-    var baseB = round2(inp ? inp.value : 0.5) || 0.5;
-    var extra = round2(baseB * 0.5);
-    var lbl = document.getElementById("doubleChanceLabel");
-    if (lbl) lbl.textContent = "+" + extra.toFixed(2) + " TON";
-  }
-
-  window.toggleDoubleChance = function() {
-    doubleChanceOn = !doubleChanceOn;
-    var btn = document.getElementById("doubleChanceBtn");
-    if (btn) btn.classList.toggle("on", doubleChanceOn);
-    toast(doubleChanceOn ? "Двойной шанс включён" : "Двойной шанс выключён");
-  };
-
-  window.buyBonusSlots = function() {
-    if (slotsBusy) return;
-    var cost = 10.0;
-    var curBal = getUserBalance(uid);
-    if (curBal < cost) { toast("Нужно 10.00 TON для бонуса"); return; }
-    setUserBalance(uid, curBal - cost);
-    syncBalance();
-    save();
-    runSlotsRound(cost, true);
-  };
-
   window.playSlots5 = function() {
     if (slotsBusy) return;
     var b = getBet(); if (!b) return;
-    var extra = doubleChanceOn ? round2(b * 0.5) : 0;
-    var totalCost = round2(b + extra);
     var curBal = getUserBalance(uid);
-    if (curBal < totalCost) { toast("Не хватает TON на спин"); return; }
-    setUserBalance(uid, curBal - totalCost);
+    if (curBal < b) { toast("Не хватает TON на спин"); return; }
+    setUserBalance(uid, curBal - b);
     syncBalance();
     save();
-    runSlotsRound(b, false);
+    runSlotsRound(b);
   };
 
-  function runSlotsRound(baseBet, isBonus) {
+  function runSlotsRound(baseBet) {
     slotsBusy = true;
-    var effChance = getChance("slots") + (doubleChanceOn ? 22 : 0) + (isBonus ? 30 : 0);
+    var effChance = getChance("slots");
     var hit = (Math.random() * 100) < Math.min(95, effChance);
 
     var targetGrid = [];
@@ -2720,7 +2656,7 @@
     setTimeout(function() {
       var winAmount = 0;
       if (hit && winRow !== -1) {
-        var mult = isBonus ? 4.5 : (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
+        var mult = (winSym === "👑" || winSym === "7️⃣" ? 3.5 : 2.2);
         winAmount = round2(baseBet * mult);
         setUserBalance(uid, getUserBalance(uid) + winAmount);
         syncBalance();
@@ -3577,7 +3513,6 @@
     renderInventory();
     renderAdmin();
     renderProfile();
-    updateDoubleChanceLabel();
   }
 
   renderAll();
