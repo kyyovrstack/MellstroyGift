@@ -1458,6 +1458,14 @@
       </div>
     </div>
 
+    <div class="neon-card" style="margin-bottom:12px;">
+      <div class="card-name">🎟 Активировать код выдачи от бота</div>
+      <div class="field-label" style="margin-top:8px;">Вставьте код вида <code>claim_10.00_c1234567890</code></div>
+      <input id="claimCodeInput" class="input-neon" type="text" placeholder="claim_10.00_c...">
+      <button type="button" class="btn btn-purple" style="width:100%;" onclick="applyClaimCode()">Зачислить по коду</button>
+      <div id="claimCodeOut" class="info-box" style="display:none;"></div>
+    </div>
+
     <div class="neon-card">
       <div class="card-name">📤 Вывод средств</div>
       <div class="field-label" style="margin-top:8px;">Адрес криптокошелька</div>
@@ -1777,6 +1785,7 @@
     profiles: {},
     withdrawals: [],
     creditedTxKeys: [],
+    claimedCodes: [],
     baselineInitialized: false,
     activeInvoice: null,
     gameChances: {
@@ -1820,6 +1829,7 @@
     if (parsed.profiles && typeof parsed.profiles === "object") out.profiles = parsed.profiles;
     if (Array.isArray(parsed.withdrawals)) out.withdrawals = parsed.withdrawals;
     if (Array.isArray(parsed.creditedTxKeys)) out.creditedTxKeys = parsed.creditedTxKeys;
+    if (Array.isArray(parsed.claimedCodes)) out.claimedCodes = parsed.claimedCodes;
     if (typeof parsed.baselineInitialized === "boolean") out.baselineInitialized = parsed.baselineInitialized;
     if (parsed.activeInvoice && typeof parsed.activeInvoice === "object") out.activeInvoice = parsed.activeInvoice;
     if (parsed.gameChances && typeof parsed.gameChances === "object") {
@@ -1898,22 +1908,6 @@
     } catch (e) {}
   }
 
-  function initSnow() {
-    var layer = document.getElementById("snowLayer");
-    if (!layer || layer.children.length > 0) return;
-    for (var i = 0; i < 16; i++) {
-      var f = document.createElement("div");
-      f.className = "flake";
-      f.textContent = "❄";
-      f.style.left = (i * 6.5 + Math.random() * 4) + "%";
-      f.style.fontSize = (10 + (i % 4) * 3) + "px";
-      f.style.animationDuration = (6 + (i % 5) * 2) + "s";
-      f.style.animationDelay = (-Math.random() * 6) + "s";
-      layer.appendChild(f);
-    }
-  }
-  initSnow();
-
   function round2(n) {
     return Math.round(Number(n) * 100) / 100;
   }
@@ -1990,6 +1984,79 @@
     var hb = document.getElementById("headerBalance");
     if (hb) hb.textContent = bal.toFixed(2);
   }
+
+  function redeemClaimString(rawCode) {
+    var cleaned = String(rawCode || "").trim();
+    if (cleaned.indexOf("claim_") !== 0) {
+      return { ok: false, msg: "Код должен начинаться с claim_" };
+    }
+    var parts = cleaned.split("_");
+    if (parts.length < 3) {
+      return { ok: false, msg: "Неверный формат кода" };
+    }
+    var amt = round2(parts[1]);
+    var uniqueId = parts.slice(2).join("_").trim();
+    if (!amt || amt <= 0 || !uniqueId) {
+      return { ok: false, msg: "Некорректная сумма или идентификатор кода" };
+    }
+    if (!Array.isArray(state.claimedCodes)) state.claimedCodes = [];
+    if (state.claimedCodes.indexOf(cleaned) !== -1) {
+      return { ok: false, msg: "Этот код уже был активирован" };
+    }
+    state.claimedCodes.push(cleaned);
+    state.claimedCodes = state.claimedCodes.slice(-300);
+    var nextBal = round2(getUserBalance(uid) + amt);
+    setUserBalance(uid, nextBal);
+    syncBalance();
+    save();
+    renderProfile();
+    return {
+      ok: true,
+      amount: amt,
+      balance: nextBal,
+      msg: "Зачислено +" + amt.toFixed(2) + " TON! Новый баланс: " + nextBal.toFixed(2) + " TON."
+    };
+  }
+
+  window.applyClaimCode = function() {
+    var inp = document.getElementById("claimCodeInput");
+    var out = document.getElementById("claimCodeOut");
+    var res = redeemClaimString(inp ? inp.value : "");
+    if (out) {
+      out.style.display = "block";
+      out.textContent = res.msg;
+    }
+    toast(res.ok ? ("Зачислено +" + res.amount.toFixed(2) + " TON") : res.msg);
+    if (res.ok && inp) inp.value = "";
+  };
+
+  function checkStartParamClaim() {
+    var startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
+      ? String(tg.initDataUnsafe.start_param)
+      : "";
+    if (startParam.indexOf("claim_") === 0) {
+      var res = redeemClaimString(startParam);
+      if (res.ok) {
+        toast("Зачислено +" + res.amount.toFixed(2) + " TON по ссылке бота!");
+      }
+    }
+  }
+
+  function initSnow() {
+    var layer = document.getElementById("snowLayer");
+    if (!layer || layer.children.length > 0) return;
+    for (var i = 0; i < 16; i++) {
+      var f = document.createElement("div");
+      f.className = "flake";
+      f.textContent = "❄";
+      f.style.left = (i * 6.5 + Math.random() * 4) + "%";
+      f.style.fontSize = (10 + (i % 4) * 3) + "px";
+      f.style.animationDuration = (6 + (i % 5) * 2) + "s";
+      f.style.animationDelay = (-Math.random() * 6) + "s";
+      layer.appendChild(f);
+    }
+  }
+  initSnow();
 
   function applyAdminVisibility() {
     var isAdm = hasAdmin();
@@ -3438,10 +3505,17 @@
       renderProfile();
     }
 
+    var codeStr = "claim_" + amt.toFixed(2) + "_c" + Date.now().toString(36) + Math.floor(Math.random() * 999);
+    var grantCmd = "/grant " + targetId + " " + amt.toFixed(2);
+    var botGrantUrl = "https://t.me/" + encodeURIComponent(BOT_USERNAME) + "?text=" + encodeURIComponent(grantCmd);
+
     save();
     var out = document.getElementById("grantOut");
     out.style.display = "block";
-    out.textContent = "ID " + targetId + ": начислено +" + amt.toFixed(2) + " TON (баланс этого ID: " + nextForTarget.toFixed(2) + " TON).";
+    out.innerHTML =
+      "ID <b>" + esc(targetId) + "</b>: начислено +" + amt.toFixed(2) + " TON (баланс: " + nextForTarget.toFixed(2) + " TON).<br>" +
+      "Код для игрока: <code>" + esc(codeStr) + "</code><br>" +
+      "<a href='" + botGrantUrl + "' target='_blank' rel='noopener' style='color:var(--cyan);'>Отправить /grant через @" + esc(BOT_USERNAME) + "</a>";
     toast("Выдано +" + amt.toFixed(2) + " TON для ID " + targetId);
   };
 
@@ -3771,11 +3845,13 @@
   }
 
   renderAll();
+  checkStartParamClaim();
 
   loadFromIDB(function(idbData) {
     if (idbData) {
       state = mergeWithBase(idbData);
       renderAll();
+      checkStartParamClaim();
     } else {
       save();
     }
