@@ -3392,7 +3392,6 @@
     renderMinesStrip(-1, allowed);
   };
 
-  // При 3 минах на 8-м шаге ровно 5.00x; при 5 и 10 минах рост выше и круче
   function getMinesProgressionParams(bombsCount) {
     var b = normalizeAllowedMinesCount(bombsCount);
     if (b === 10) {
@@ -3401,7 +3400,6 @@
     if (b === 5) {
       return { startMult: 1.25, ratio: 1.38 };
     }
-    // 1.12 * (1.2377^7) = 5.00
     return { startMult: 1.12, ratio: 1.2377 };
   }
 
@@ -3460,7 +3458,7 @@
 
     var out = document.getElementById("minesOut");
     out.style.display = "block";
-    out.textContent = "Раунд начат (" + cnt + " мин). Шанс успеха: " + getChance("mines") + "%.";
+    out.textContent = "Раунд начат (мин на поле: " + cnt + "). Шанс успеха: " + getChance("mines") + "%.";
   };
 
   function revealAllMines(hitIdx) {
@@ -3486,7 +3484,7 @@
     }
   }
 
-  // Исход клика по ячейке напрямую управляется процентом шанса выигрыша из админки
+  // Строго заданное число мин (3 / 5 / 10) и шанс успеха из админки
   window.hitMine = function(idx) {
     if (!mActive) return;
     var btn = document.getElementById("mb_" + idx);
@@ -3498,7 +3496,21 @@
 
     if (!isSafe) {
       if (mBombs.indexOf(idx) === -1) {
-        mBombs.push(idx);
+        if (mBombs.length >= mBombCnt) {
+          var replacePos = -1;
+          for (var k = 0; k < mBombs.length; k++) {
+            var candBtn = document.getElementById("mb_" + mBombs[k]);
+            if (!candBtn || !candBtn.classList.contains("safe")) {
+              replacePos = k;
+              break;
+            }
+          }
+          if (replacePos !== -1) {
+            mBombs[replacePos] = idx;
+          }
+        } else {
+          mBombs.push(idx);
+        }
       }
       mActive = false;
       revealAllMines(idx);
@@ -3510,6 +3522,17 @@
     var bPos = mBombs.indexOf(idx);
     if (bPos !== -1) {
       mBombs.splice(bPos, 1);
+      var pool = [];
+      for (var p = 0; p < 25; p++) {
+        if (p === idx || mBombs.indexOf(p) !== -1) continue;
+        var pBtn = document.getElementById("mb_" + p);
+        if (!pBtn || !pBtn.classList.contains("safe")) {
+          pool.push(p);
+        }
+      }
+      if (pool.length > 0 && mBombs.length < mBombCnt) {
+        mBombs.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
     }
 
     mOpen += 1;
@@ -3536,7 +3559,7 @@
   };
 
   /* ================== НОВОГОДНИЙ ПЛИНКО ================== */
-  var plinkoBucketsMults = [12, 6, 3.5, 2.2, 1.6, 1.2, 1.1, 0.7, 1.1, 1.2, 1.6, 2.2, 3.5, 6, 12];
+  var plinkoBucketsMults = [12, 6, 3.5, 2.2, 1.6, 1.1, 0.6, 0.3, 0.6, 1.1, 1.6, 2.2, 3.5, 6, 12];
 
   function renderPlinkoBuckets() {
     var box = document.getElementById("plinkoBuckets");
