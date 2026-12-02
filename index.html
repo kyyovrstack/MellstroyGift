@@ -1412,7 +1412,6 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ЭКРАН ПОПОЛНЕНИЯ + ВЫВОД СРЕДСТВ -->
   <section id="screen-deposit" class="screen">
     <div class="dep-top-bar">
       <button type="button" class="dep-back-btn" onclick="goTab('cases')">←</button>
@@ -1473,7 +1472,6 @@
     </div>
   </section>
 
-  <!-- РАЗДЕЛ «ЗАЯВКИ НА ВЫВОД» -->
   <section id="screen-withdrawals" class="screen">
     <div class="sec-head">
       <div class="sec-title">💸 Заявки на вывод</div>
@@ -1765,10 +1763,7 @@
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
   var TONAPI_BASE = "https://tonapi.io/v2/blockchain/accounts/";
   var ADMIN_ID = 5200591975;
-
-  // Опционально: вставь URL и anon key проекта Supabase для синхронизации заявок между устройствами
-  var SUPABASE_URL = "";
-  var SUPABASE_ANON_KEY = "";
+  var BOT_USERNAME = "MellstoryApp_bot";
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
@@ -1891,6 +1886,7 @@
   }
 
   var state = loadSync();
+  var pendingRejectId = null;
 
   function save() {
     var snapshot = clone(state);
@@ -2030,7 +2026,7 @@
     }
     renderAll();
     if (tab === "withdrawals" && hasAdmin()) {
-      refreshWithdrawalsSection();
+      renderWithdrawalsSection();
     }
     if (tab === "deposit" && state.activeInvoice && state.activeInvoice.userId === uid && state.activeInvoice.status === "pending") {
       runDepositCheck(false);
@@ -2043,71 +2039,29 @@
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
-  function supabaseReady() {
-    return !!(SUPABASE_URL && SUPABASE_URL.trim() && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.trim());
-  }
-
-  function pushWithdrawalToSupabase(wdObj) {
-    if (!supabaseReady()) return;
-    var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/withdrawals";
-    fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY.trim(),
-        "Authorization": "Bearer " + SUPABASE_ANON_KEY.trim(),
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify(wdObj)
-    }).catch(function() {});
-  }
-
-  function patchWithdrawalStatusSupabase(wdId, newStatus) {
-    if (!supabaseReady()) return;
-    var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/withdrawals?id=eq." + encodeURIComponent(wdId);
-    fetch(url, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_ANON_KEY.trim(),
-        "Authorization": "Bearer " + SUPABASE_ANON_KEY.trim(),
-        "Prefer": "return=minimal"
-      },
-      body: JSON.stringify({ status: newStatus })
-    }).catch(function() {});
-  }
-
   window.refreshWithdrawalsSection = function() {
     if (!hasAdmin()) return;
-    if (supabaseReady()) {
-      var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/withdrawals?order=created_at.desc&limit=50";
-      fetch(url, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY.trim(),
-          "Authorization": "Bearer " + SUPABASE_ANON_KEY.trim()
-        }
-      })
-        .then(function(r) { return r.ok ? r.json() : null; })
-        .then(function(rows) {
-          if (Array.isArray(rows)) {
-            state.withdrawals = rows;
-            save();
-          }
-          renderWithdrawalsSection();
-        })
-        .catch(function() {
-          renderWithdrawalsSection();
-        });
-    } else {
-      renderWithdrawalsSection();
+    var fresh = loadSync();
+    if (fresh && Array.isArray(fresh.withdrawals)) {
+      state.withdrawals = fresh.withdrawals;
+      if (fresh.profiles) state.profiles = fresh.profiles;
     }
+    loadFromIDB(function(idbData) {
+      if (idbData && Array.isArray(idbData.withdrawals)) {
+        state.withdrawals = idbData.withdrawals;
+        if (idbData.profiles) state.profiles = idbData.profiles;
+      }
+      renderWithdrawalsSection();
+      renderProfile();
+      toast("Список заявок обновлён");
+    });
   };
 
   function renderWithdrawalsSection() {
     if (!hasAdmin()) return;
     var box = document.getElementById("withdrawalsAdminList");
     if (!box) return;
-    var list = Array.isArray(state.withdrawals) ? state.withdrawals.slice().reverse() : [];
+    var list = Array.isArray(state.withdrawals) ? state.withdrawals.slice() : [];
     if (list.length === 0) {
       box.innerHTML = '<div class="neon-card" style="color:var(--muted);">Заявок на вывод пока нет.</div>';
       return;
@@ -2117,47 +2071,102 @@
     for (var i = 0; i < list.length; i++) {
       var w = list[i];
       var st = w.status || "pending";
-      var stLabel = st === "approved" ? "Принята" : (st === "rejected" ? "Отклонена" : "Ожидает");
+      var stLabel = st === "approved" ? "Принято" : (st === "rejected" ? "Отклонена" : "Ожидает");
       var stClass = st === "approved" ? "wd-st-approved" : (st === "rejected" ? "wd-st-rejected" : "wd-st-pending");
       var amtNum = round2(w.amount || 0).toFixed(2);
+      var userIdVal = w.user_id || w.userId || "—";
 
       h += '<div class="wd-item-card">';
       h += '<div class="wd-item-top">';
       h += '<span style="font-weight:900; font-size:14px; color:var(--cyan);">' + amtNum + ' TON</span>';
       h += '<span class="wd-status-pill ' + stClass + '">' + stLabel + '</span>';
       h += '</div>';
-      h += '<div class="wd-meta-line"><b>Игрок:</b> ' + esc(w.player_name || "Игрок") + ' (' + esc(w.username || "нет @username") + ') • ID: <code>' + esc(w.user_id || w.userId || "—") + '</code></div>';
+      h += '<div class="wd-meta-line"><b>Игрок:</b> ' + esc(w.player_name || "Игрок") + ' (' + esc(w.username || "нет @username") + ') • ID: <code>' + esc(userIdVal) + '</code></div>';
       h += '<div class="wd-meta-line"><b>Адрес:</b> <code>' + esc(w.address || "—") + '</code></div>';
       h += '<div class="wd-meta-line" style="color:var(--muted); font-size:11px;"><b>ID заявки:</b> ' + esc(w.id || "") + '</div>';
 
       if (st === "pending") {
         h += '<div class="wd-actions-row">';
         h += '<button type="button" class="btn btn-approve-green" onclick="decideWithdrawal(\'' + escAttr(w.id) + '\', \'approved\')">Принять</button>';
-        h += '<button type="button" class="btn btn-reject-red" onclick="decideWithdrawal(\'' + escAttr(w.id) + '\', \'rejected\')">Отклонить</button>';
+        h += '<button type="button" class="btn btn-reject-red" onclick="openRejectReasonBox(\'' + escAttr(w.id) + '\')">Отклонить</button>';
+        h += '</div>';
+
+        if (pendingRejectId === w.id) {
+          h += '<div style="margin-top:10px;">';
+          h += '<input id="rejectReasonInput_' + escAttr(w.id) + '" class="input-neon" type="text" placeholder="Укажите причину отклонения...">';
+          h += '<div class="row">';
+          h += '<button type="button" class="btn btn-reject-red" style="flex:1;" onclick="confirmRejectWithdrawal(\'' + escAttr(w.id) + '\')">Подтвердить отказ</button>';
+          h += '<button type="button" class="btn btn-dark" onclick="cancelRejectReasonBox()">Отмена</button>';
+          h += '</div>';
+          h += '</div>';
+        }
+      } else {
+        h += '<div class="wd-meta-line" style="margin-top:8px;"><b>Итог:</b> ' + esc(stLabel) + '</div>';
+        if (st === "rejected") {
+          h += '<div class="wd-meta-line" style="color:#fca5a5;"><b>Причина:</b> ' + esc(w.reject_reason || "Не указана") + '</div>';
+        }
+        if (st === "approved") {
+          h += '<div class="wd-meta-line" style="color:#4ade80;">Ton были зачислены на ваш криптокошелек</div>';
+        }
+      }
+
+      if (BOT_USERNAME) {
+        var cmdText = "/notify_wd " + (w.id || "wd") + " " + userIdVal + " " + (w.address || "addr") + " " + amtNum;
+        var botShareUrl = "https://t.me/" + encodeURIComponent(BOT_USERNAME) + "?text=" + encodeURIComponent(cmdText);
+        h += '<div style="margin-top:8px;">';
+        h += '<a href="' + botShareUrl + '" target="_blank" rel="noopener" class="btn btn-dark" style="display:block; text-align:center; text-decoration:none; font-size:12px;">[Новая заявка на вывод!] — открыть в боте</a>';
         h += '</div>';
       }
+
       h += '</div>';
     }
     box.innerHTML = h;
   }
 
-  window.decideWithdrawal = function(wdId, decision) {
+  window.openRejectReasonBox = function(wdId) {
+    if (!hasAdmin()) return;
+    pendingRejectId = wdId;
+    renderWithdrawalsSection();
+    var inp = document.getElementById("rejectReasonInput_" + wdId);
+    if (inp) inp.focus();
+  };
+
+  window.cancelRejectReasonBox = function() {
+    pendingRejectId = null;
+    renderWithdrawalsSection();
+  };
+
+  window.confirmRejectWithdrawal = function(wdId) {
+    if (!hasAdmin()) return;
+    var inp = document.getElementById("rejectReasonInput_" + wdId);
+    var reason = inp ? (inp.value || "").trim() : "";
+    if (!reason) {
+      toast("Введите причину отклонения");
+      return;
+    }
+    decideWithdrawal(wdId, "rejected", reason);
+  };
+
+  window.decideWithdrawal = function(wdId, decision, rejectReason) {
     if (!hasAdmin()) return;
     for (var i = 0; i < state.withdrawals.length; i++) {
       if (state.withdrawals[i].id === wdId) {
         state.withdrawals[i].status = decision;
+        if (decision === "rejected") {
+          state.withdrawals[i].reject_reason = rejectReason || "Не указана";
+        } else {
+          state.withdrawals[i].reject_reason = "";
+        }
         break;
       }
     }
+    pendingRejectId = null;
     save();
-    patchWithdrawalStatusSupabase(wdId, decision);
     renderWithdrawalsSection();
+    renderProfile();
     toast(decision === "approved" ? "Заявка принята" : "Заявка отклонена");
   };
 
-  // =========================================================================
-  // СЧЁТ НА ПОПОЛНЕНИЕ + МГНОВЕННАЯ АВТОПРОВЕРКА БЛОКЧЕЙНА TON
-  // =========================================================================
   var autoDepositTimer = null;
   var depositCheckInFlight = false;
 
@@ -3391,21 +3400,21 @@
       address: addr,
       amount: amt,
       status: "pending",
+      reject_reason: "",
       created_at: new Date().toISOString()
     };
 
     state.withdrawals.push(wdRecord);
     save();
-    pushWithdrawalToSupabase(wdRecord);
     renderProfile();
     renderWithdrawalsSection();
 
     var wOut = document.getElementById("withdrawOut");
     wOut.style.display = "block";
-    wOut.textContent = "Заявка на вывод " + amt.toFixed(2) + " TON на адрес " + addr + " подана.";
+    wOut.textContent = "Заявка на вывод " + amt.toFixed(2) + " TON на адрес " + addr + " подана и добавлена в раздел «Заявки на вывод».";
     document.getElementById("withdrawAddrInput").value = "";
     document.getElementById("withdrawAmountInput").value = "";
-    toast("Заявка на вывод подана");
+    toast("Заявка добавлена в раздел выводов");
   };
 
   window.grantBalanceById = function() {
@@ -3693,12 +3702,47 @@
 
   function renderProfile() {
     var bal = getUserBalance(uid);
+    var userWds = (Array.isArray(state.withdrawals) ? state.withdrawals : []).filter(function(w) {
+      return String(w.user_id || w.userId || "") === String(uid);
+    });
+
+    var histHtml = '<div style="margin-top:12px;"><div class="card-name" style="font-size:15px; margin-bottom:8px;">📜 История выводов</div>';
+    if (userWds.length === 0) {
+      histHtml += '<div class="info-box" style="margin-top:0;">Заявок на вывод пока нет.</div>';
+    } else {
+      for (var i = userWds.length - 1; i >= 0; i--) {
+        var w = userWds[i];
+        var st = w.status || "pending";
+        var amtStr = round2(w.amount || 0).toFixed(2);
+        var statusLine = "";
+        var extraLine = "";
+
+        if (st === "approved") {
+          statusLine = '<span style="color:#4ade80; font-weight:900;">Принято</span>';
+          extraLine = '<div style="color:#4ade80; margin-top:4px;">Ton были зачислены на ваш криптокошелек</div>';
+        } else if (st === "rejected") {
+          statusLine = '<span style="color:#f87171; font-weight:900;">Отклонена</span>';
+          extraLine = '<div style="color:#fca5a5; margin-top:4px;"><b>Причина:</b> ' + esc(w.reject_reason || "Не указана") + '</div>';
+        } else {
+          statusLine = '<span style="color:var(--gold); font-weight:900;">Ожидает</span>';
+        }
+
+        histHtml += '<div class="info-box" style="margin-top:8px;">' +
+          '<div><b>' + amtStr + ' TON</b> • Статус: ' + statusLine + '</div>' +
+          '<div style="color:var(--muted); margin-top:3px;">Кошелёк: <code>' + esc(w.address || "—") + '</code></div>' +
+          extraLine +
+        '</div>';
+      }
+    }
+    histHtml += '</div>';
+
     document.getElementById("profileDetails").innerHTML =
       "Telegram ID: <b>" + esc(uid) + "</b><br>" +
       "Баланс аккаунта: <b>" + bal.toFixed(2) + " TON</b><br>" +
       "Адрес пополнения: <b>" + esc(DEPOSIT_ADDRESS) + "</b><br>" +
       "Подарков в инвентаре: <b>" + state.inventory.length + "</b><br>" +
-      "Заявок на вывод: <b>" + state.withdrawals.length + "</b>";
+      "Заявок на вывод: <b>" + userWds.length + "</b>" +
+      histHtml;
   }
 
   window.resetState = function() {
