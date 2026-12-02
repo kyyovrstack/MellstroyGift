@@ -1764,8 +1764,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v7";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v7";
+  var KEY = "mellstroy_gift_invoices_ton_v8";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v8";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
@@ -2095,18 +2095,27 @@
     return Promise.resolve(hmacSha256JsHex(COUPON_SECRET, message));
   }
 
-  // Формат купона от бота: MG1.<user_id>.<amount>.<nonce>.<sig>
+  // Формат купона от бота: MG1.<user_id>.<amount>.<nonce>.<sig> (поддерживает сумму с точкой как 20.00)
   function redeemSignedCoupon(rawCode) {
     var cleaned = String(rawCode || "").trim();
     var parts = cleaned.split(".");
-    if (parts.length !== 5 || parts[0] !== "MG1") {
+    if (parts[0] !== "MG1" || (parts.length !== 5 && parts.length !== 6)) {
       return Promise.resolve({ ok: false, msg: "Неверный купон. Нужен купон, выданный ботом по /grant." });
     }
 
-    var targetUid = parts[1].trim();
-    var amtStr = parts[2].trim();
-    var nonce = parts[3].trim();
-    var sig = parts[4].trim().toLowerCase();
+    var targetUid, amtStr, nonce, sig;
+    if (parts.length === 5) {
+      targetUid = parts[1].trim();
+      amtStr = parts[2].trim();
+      nonce = parts[3].trim();
+      sig = parts[4].trim().toLowerCase();
+    } else {
+      targetUid = parts[1].trim();
+      amtStr = parts[2].trim() + "." + parts[3].trim();
+      nonce = parts[4].trim();
+      sig = parts[5].trim().toLowerCase();
+    }
+
     var amt = round2(amtStr);
 
     if (!/^\d+$/.test(targetUid) || !amt || amt <= 0 || !nonce || !sig) {
@@ -2156,7 +2165,7 @@
 
     redeemSignedCoupon(raw).then(function(res) {
       var detail = "";
-      if (!res.ok && parts.length === 5) {
+      if (!res.ok && (parts.length === 5 || parts.length === 6)) {
         detail = " [мой uid: " + uid + ", в купоне uid: " + parts[1] + ", частей: " + parts.length + "]";
       } else if (!res.ok) {
         detail = " [мой uid: " + uid + ", частей: " + parts.length + "]";
