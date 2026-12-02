@@ -14,6 +14,8 @@
     --cyan: #00f0ff;
     --purple: #6e56cf;
     --gold: #ffd166;
+    --green: #16a34a;
+    --red: #dc2626;
     --text: #ffffff;
     --muted: #9da3c2;
     --border: rgba(255, 255, 255, 0.11);
@@ -279,6 +281,16 @@
     border: 1px solid rgba(255, 0, 127, 0.5);
     color: #ff99cc;
   }
+  .btn-approve-green {
+    background: var(--green);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(22, 163, 74, 0.4);
+  }
+  .btn-reject-red {
+    background: var(--red);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(220, 38, 38, 0.4);
+  }
 
   .sec-head {
     display: flex;
@@ -540,6 +552,54 @@
     margin-top: 10px;
     line-height: 1.45;
     word-break: break-word;
+  }
+
+  .wd-item-card {
+    background: #0d101d;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .wd-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .wd-status-pill {
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .wd-st-pending {
+    background: rgba(255, 209, 102, 0.18);
+    color: var(--gold);
+    border: 1px solid rgba(255, 209, 102, 0.4);
+  }
+  .wd-st-approved {
+    background: rgba(22, 163, 74, 0.22);
+    color: #4ade80;
+    border: 1px solid rgba(22, 163, 74, 0.5);
+  }
+  .wd-st-rejected {
+    background: rgba(220, 38, 38, 0.22);
+    color: #f87171;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+  }
+  .wd-meta-line {
+    font-size: 12px;
+    color: #d6daf0;
+    margin-bottom: 5px;
+    word-break: break-all;
+  }
+  .wd-actions-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
   }
 
   .modal-backdrop {
@@ -1211,7 +1271,7 @@
     z-index: 99999;
   }
   .bottom-nav.has-admin {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
   }
   .nav-btn {
     background: transparent;
@@ -1222,13 +1282,13 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
     cursor: pointer;
     padding: 4px 2px;
   }
   .nav-btn span:first-child {
-    font-size: 18px;
+    font-size: 17px;
   }
   .nav-btn.active {
     color: var(--cyan);
@@ -1352,7 +1412,7 @@
     <div id="casesGrid" class="grid-2"></div>
   </section>
 
-  <!-- ЭКРАН ПОПОЛНЕНИЯ: ГЕНЕРАЦИЯ СЧЁТА + МГНОВЕННАЯ АВТОПРОВЕРКА БЛОКЧЕЙНА TON -->
+  <!-- ЭКРАН ПОПОЛНЕНИЯ + ВЫВОД СРЕДСТВ -->
   <section id="screen-deposit" class="screen">
     <div class="dep-top-bar">
       <button type="button" class="dep-back-btn" onclick="goTab('cases')">←</button>
@@ -1411,6 +1471,15 @@
 
       <div id="withdrawOut" class="info-box" style="display:none;"></div>
     </div>
+  </section>
+
+  <!-- РАЗДЕЛ «ЗАЯВКИ НА ВЫВОД» -->
+  <section id="screen-withdrawals" class="screen">
+    <div class="sec-head">
+      <div class="sec-title">💸 Заявки на вывод</div>
+      <button type="button" class="btn btn-dark" style="padding:7px 11px; font-size:11px;" onclick="refreshWithdrawalsSection()">Обновить</button>
+    </div>
+    <div id="withdrawalsAdminList"></div>
   </section>
 
   <section id="screen-gifts" class="screen">
@@ -1683,18 +1752,23 @@
   <button type="button" class="nav-btn" data-tab="deposit" onclick="goTab('deposit')"><span>💎</span><span>Депозит</span></button>
   <button type="button" class="nav-btn" data-tab="gifts" onclick="goTab('gifts')"><span>🎀</span><span>Подарки</span></button>
   <button type="button" class="nav-btn" data-tab="profile" onclick="goTab('profile')"><span>👤</span><span>Профиль</span></button>
+  <button type="button" id="withdrawalsNavBtn" class="nav-btn" data-tab="withdrawals" onclick="goTab('withdrawals')"><span>💸</span><span>Выводы</span></button>
   <button type="button" id="adminNavBtn" class="nav-btn" data-tab="admin" onclick="goTab('admin')"><span>👑</span><span>Админка</span></button>
 </nav>
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v3";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v3";
+  var KEY = "mellstroy_gift_invoices_ton_v4";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v4";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
   var TONAPI_BASE = "https://tonapi.io/v2/blockchain/accounts/";
   var ADMIN_ID = 5200591975;
+
+  // Опционально: вставь URL и anon key проекта Supabase для синхронизации заявок между устройствами
+  var SUPABASE_URL = "";
+  var SUPABASE_ANON_KEY = "";
 
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
@@ -1926,19 +2000,23 @@
     var isAdm = hasAdmin();
     var nav = document.getElementById("bottomNav");
     var adminBtn = document.getElementById("adminNavBtn");
+    var wdNavBtn = document.getElementById("withdrawalsNavBtn");
     var adminScreen = document.getElementById("screen-admin");
+    var wdScreen = document.getElementById("screen-withdrawals");
     if (adminBtn) adminBtn.style.display = isAdm ? "flex" : "none";
+    if (wdNavBtn) wdNavBtn.style.display = isAdm ? "flex" : "none";
     if (nav) {
       if (isAdm) nav.classList.add("has-admin");
       else nav.classList.remove("has-admin");
     }
-    if (!isAdm && adminScreen && adminScreen.classList.contains("active")) {
-      goTab("cases");
+    if (!isAdm) {
+      if (adminScreen && adminScreen.classList.contains("active")) goTab("cases");
+      if (wdScreen && wdScreen.classList.contains("active")) goTab("cases");
     }
   }
 
   window.goTab = function(tab) {
-    if (tab === "admin" && !hasAdmin()) {
+    if ((tab === "admin" || tab === "withdrawals") && !hasAdmin()) {
       tab = "cases";
     }
     var ss = document.querySelectorAll(".screen");
@@ -1951,6 +2029,9 @@
       ns[j].classList.toggle("active", ns[j].getAttribute("data-tab") === tab);
     }
     renderAll();
+    if (tab === "withdrawals" && hasAdmin()) {
+      refreshWithdrawalsSection();
+    }
     if (tab === "deposit" && state.activeInvoice && state.activeInvoice.userId === uid && state.activeInvoice.status === "pending") {
       runDepositCheck(false);
     }
@@ -1960,6 +2041,118 @@
   window.scrollToCases = function() {
     var el = document.getElementById("casesSectionTitle");
     if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  function supabaseReady() {
+    return !!(SUPABASE_URL && SUPABASE_URL.trim() && SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.trim());
+  }
+
+  function pushWithdrawalToSupabase(wdObj) {
+    if (!supabaseReady()) return;
+    var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/withdrawals";
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY.trim(),
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY.trim(),
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(wdObj)
+    }).catch(function() {});
+  }
+
+  function patchWithdrawalStatusSupabase(wdId, newStatus) {
+    if (!supabaseReady()) return;
+    var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/withdrawals?id=eq." + encodeURIComponent(wdId);
+    fetch(url, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY.trim(),
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY.trim(),
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify({ status: newStatus })
+    }).catch(function() {});
+  }
+
+  window.refreshWithdrawalsSection = function() {
+    if (!hasAdmin()) return;
+    if (supabaseReady()) {
+      var url = SUPABASE_URL.replace(/\/+$/, "") + "/rest/v1/withdrawals?order=created_at.desc&limit=50";
+      fetch(url, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY.trim(),
+          "Authorization": "Bearer " + SUPABASE_ANON_KEY.trim()
+        }
+      })
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(rows) {
+          if (Array.isArray(rows)) {
+            state.withdrawals = rows;
+            save();
+          }
+          renderWithdrawalsSection();
+        })
+        .catch(function() {
+          renderWithdrawalsSection();
+        });
+    } else {
+      renderWithdrawalsSection();
+    }
+  };
+
+  function renderWithdrawalsSection() {
+    if (!hasAdmin()) return;
+    var box = document.getElementById("withdrawalsAdminList");
+    if (!box) return;
+    var list = Array.isArray(state.withdrawals) ? state.withdrawals.slice().reverse() : [];
+    if (list.length === 0) {
+      box.innerHTML = '<div class="neon-card" style="color:var(--muted);">Заявок на вывод пока нет.</div>';
+      return;
+    }
+
+    var h = "";
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i];
+      var st = w.status || "pending";
+      var stLabel = st === "approved" ? "Принята" : (st === "rejected" ? "Отклонена" : "Ожидает");
+      var stClass = st === "approved" ? "wd-st-approved" : (st === "rejected" ? "wd-st-rejected" : "wd-st-pending");
+      var amtNum = round2(w.amount || 0).toFixed(2);
+
+      h += '<div class="wd-item-card">';
+      h += '<div class="wd-item-top">';
+      h += '<span style="font-weight:900; font-size:14px; color:var(--cyan);">' + amtNum + ' TON</span>';
+      h += '<span class="wd-status-pill ' + stClass + '">' + stLabel + '</span>';
+      h += '</div>';
+      h += '<div class="wd-meta-line"><b>Игрок:</b> ' + esc(w.player_name || "Игрок") + ' (' + esc(w.username || "нет @username") + ') • ID: <code>' + esc(w.user_id || w.userId || "—") + '</code></div>';
+      h += '<div class="wd-meta-line"><b>Адрес:</b> <code>' + esc(w.address || "—") + '</code></div>';
+      h += '<div class="wd-meta-line" style="color:var(--muted); font-size:11px;"><b>ID заявки:</b> ' + esc(w.id || "") + '</div>';
+
+      if (st === "pending") {
+        h += '<div class="wd-actions-row">';
+        h += '<button type="button" class="btn btn-approve-green" onclick="decideWithdrawal(\'' + escAttr(w.id) + '\', \'approved\')">Принять</button>';
+        h += '<button type="button" class="btn btn-reject-red" onclick="decideWithdrawal(\'' + escAttr(w.id) + '\', \'rejected\')">Отклонить</button>';
+        h += '</div>';
+      }
+      h += '</div>';
+    }
+    box.innerHTML = h;
+  }
+
+  window.decideWithdrawal = function(wdId, decision) {
+    if (!hasAdmin()) return;
+    for (var i = 0; i < state.withdrawals.length; i++) {
+      if (state.withdrawals[i].id === wdId) {
+        state.withdrawals[i].status = decision;
+        break;
+      }
+    }
+    save();
+    patchWithdrawalStatusSupabase(wdId, decision);
+    renderWithdrawalsSection();
+    toast(decision === "approved" ? "Заявка принята" : "Заявка отклонена");
   };
 
   // =========================================================================
@@ -3184,17 +3377,28 @@
       return;
     }
 
-    setUserBalance(uid, curBal - amt);
+    var nextBal = round2(curBal - amt);
+    setUserBalance(uid, nextBal);
     syncBalance();
-    state.withdrawals.push({
-      id: "wd_" + Date.now(),
-      userId: uid,
+
+    var wdRecord = {
+      id: "wd_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      user_id: Number(uid),
+      player_name: (tgUser && (tgUser.first_name || tgUser.last_name))
+        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+        : "Игрок",
+      username: (tgUser && tgUser.username) ? "@" + tgUser.username : "нет @username",
       address: addr,
       amount: amt,
-      createdAt: new Date().toISOString()
-    });
+      status: "pending",
+      created_at: new Date().toISOString()
+    };
+
+    state.withdrawals.push(wdRecord);
     save();
+    pushWithdrawalToSupabase(wdRecord);
     renderProfile();
+    renderWithdrawalsSection();
 
     var wOut = document.getElementById("withdrawOut");
     wOut.style.display = "block";
@@ -3511,6 +3715,7 @@
     renderInvoiceUI();
     renderCases();
     renderInventory();
+    renderWithdrawalsSection();
     renderAdmin();
     renderProfile();
   }
