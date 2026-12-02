@@ -989,7 +989,7 @@
   }
   .mines-hud {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     background: #0c0f1b;
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 12px;
@@ -1750,8 +1750,7 @@
       <div id="minesGrid" class="mines-grid"></div>
 
       <div class="mines-hud">
-        <span id="minesMultText">Множитель: 1.00x</span>
-        <span id="minesWinText" style="color:var(--cyan);">К выводу: 0.00 TON</span>
+        <span id="minesWinText" style="color:var(--cyan); width:100%; text-align:right;">К выводу: 0.00 TON</span>
       </div>
 
       <div class="field-label" style="margin-top:8px;">Количество мин (1–20)</div>
@@ -3096,7 +3095,8 @@
       setTimeout(initPlinkoTriangle, 30);
     }
     if (gameKey === "mines") {
-      renderMinesStrip(0);
+      var cntNow = parseInt(document.getElementById("minesCount").value, 10) || mBombCnt || 3;
+      renderMinesStrip(mActive && mOpen > 0 ? Math.min(5, mOpen - 1) : -1, cntNow);
       if (!mActive) renderEmptyMinesBoard();
     }
   };
@@ -3271,15 +3271,29 @@
   };
 
   var mActive = false, mBet = 0, mBombs = [], mOpen = 0, mBombCnt = 3;
-  var minesSteps = ["1.10x", "1.26x", "1.45x", "1.68x", "1.96x", "5.60x"];
 
-  function renderMinesStrip(activeStep) {
+  function getMinesProgressionParams(bombsCount) {
+    var b = Math.max(1, Math.min(20, Number(bombsCount) || 3));
+    var startMult = 1.05;
+    var ratio = round2(1.12 + b * 0.025);
+    return { startMult: startMult, ratio: ratio };
+  }
+
+  function calcMinesMult(openCount, bombsCount) {
+    if (openCount <= 0) return 1.0;
+    var p = getMinesProgressionParams(bombsCount);
+    return round2(p.startMult * Math.pow(p.ratio, openCount - 1));
+  }
+
+  function renderMinesStrip(activeStep, bombsCount) {
     var strip = document.getElementById("minesMultStrip");
     if (!strip) return;
+    var b = Math.max(1, Math.min(20, Number(bombsCount) || mBombCnt || 3));
     var h = "";
-    for (var i = 0; i < minesSteps.length; i++) {
-      var cls = i === activeStep ? "mines-step-chip active" : "mines-step-chip";
-      h += '<div class="' + cls + '">' + minesSteps[i] + '</div>';
+    for (var step = 1; step <= 6; step++) {
+      var val = calcMinesMult(step, b).toFixed(2) + "x";
+      var cls = (step - 1) === activeStep ? "mines-step-chip active" : "mines-step-chip";
+      h += '<div class="' + cls + '">' + val + '</div>';
     }
     strip.innerHTML = h;
   }
@@ -3294,11 +3308,6 @@
     g.innerHTML = h;
   }
 
-  function calcMinesMult(openCount, bombsCount) {
-    if (openCount <= 0) return 1.0;
-    return round2(1 + openCount * (0.16 + bombsCount * 0.03));
-  }
-
   window.startMines = function() {
     var b = getBet(); if (!b) return;
     var cnt = Math.max(1, Math.min(20, parseInt(document.getElementById("minesCount").value, 10) || 3));
@@ -3310,8 +3319,7 @@
       var idx = Math.floor(Math.random() * 25);
       if (mBombs.indexOf(idx) === -1) mBombs.push(idx);
     }
-    renderMinesStrip(0);
-    document.getElementById("minesMultText").textContent = "Множитель: 1.00x";
+    renderMinesStrip(-1, cnt);
     document.getElementById("minesWinText").textContent = "К выводу: 0.00 TON";
     renderEmptyMinesBoard();
     var out = document.getElementById("minesOut");
@@ -3361,12 +3369,11 @@
     mOpen += 1;
     btn.classList.add("safe");
     btn.textContent = "💎";
-    renderMinesStrip(Math.min(minesSteps.length - 1, mOpen - 1));
+    renderMinesStrip(Math.min(5, mOpen - 1), mBombCnt);
     var mult = calcMinesMult(mOpen, mBombCnt);
     var cur = round2(mBet * mult);
-    document.getElementById("minesMultText").textContent = "Множитель: " + mult.toFixed(2) + "x";
     document.getElementById("minesWinText").textContent = "К выводу: " + cur.toFixed(2) + " TON";
-    document.getElementById("minesOut").textContent = "Открыто: " + mOpen + " | Текущий выигрыш: " + cur.toFixed(2) + " TON";
+    document.getElementById("minesOut").textContent = "Открыто: " + mOpen + " (" + mult.toFixed(2) + "x) | К выводу: " + cur.toFixed(2) + " TON";
   };
 
   window.cashoutMines = function() {
