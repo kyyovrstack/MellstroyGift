@@ -990,7 +990,7 @@
     flex-shrink: 0;
   }
 
-  /* Мины (3 / 5 / 10) */
+  /* ================== ГЕОМЕТРИЧЕСКИЕ МИНЫ (3 / 5 / 10) ================== */
   .mines-preset-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -998,43 +998,49 @@
     margin-bottom: 10px;
   }
   .mines-preset-btn {
+    height: 38px;
     border-radius: 12px;
-    border: 1px solid rgba(0, 240, 255, 0.28);
+    border: 1px solid rgba(0, 240, 255, 0.25);
     background: #121629;
     color: #d6daf0;
-    padding: 9px 8px;
+    padding: 0 8px;
     font-size: 12px;
     font-weight: 900;
     cursor: pointer;
-    transition: all 0.14s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
   }
   .mines-preset-btn.active {
     background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(110, 86, 207, 0.35));
     border-color: var(--cyan);
     color: #ffffff;
-    box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.28);
   }
   .mines-mult-strip {
-    display: flex;
-    gap: 6px;
-    overflow-x: auto;
-    padding-bottom: 4px;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
     margin-bottom: 8px;
   }
   .mines-step-chip {
-    background: #14182b;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #121628;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 9px;
-    padding: 5px 8px;
-    font-size: 11px;
-    font-weight: 800;
+    padding: 6px 2px;
+    font-size: 10.5px;
+    font-weight: 900;
     color: var(--muted);
-    white-space: nowrap;
+    text-align: center;
+    letter-spacing: -0.2px;
   }
   .mines-step-chip.active {
     background: rgba(255, 209, 102, 0.18);
     border-color: var(--gold);
     color: var(--gold);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.25);
   }
   .mines-hud {
     display: flex;
@@ -1043,47 +1049,67 @@
     background: #0c0f1b;
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 12px;
-    padding: 8px 10px;
+    padding: 9px 12px;
     font-size: 12px;
     font-weight: 800;
-    margin-top: 6px;
+    margin-top: 8px;
     margin-bottom: 8px;
+  }
+  .mines-board-shell {
+    background: #090c17;
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 16px;
+    padding: 10px;
+    margin: 8px 0;
   }
   .mines-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     gap: 8px;
-    margin: 10px 0;
   }
   .mine-btn {
     aspect-ratio: 1 / 1;
-    border-radius: 13px;
-    border: 1px solid rgba(255, 255, 255, 0.11);
-    background: #191d2e;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(160deg, #1b2035, #121626);
     color: #ffffff;
     font-size: 20px;
+    line-height: 1;
     font-weight: 900;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+  .mine-btn:hover:not(:disabled) {
+    border-color: rgba(0, 240, 255, 0.55);
+    transform: translateY(-1px);
+  }
+  .mine-btn:active:not(:disabled) {
+    transform: scale(0.95);
   }
   .mine-btn.safe {
-    background: rgba(0, 240, 255, 0.18);
+    background: linear-gradient(160deg, rgba(0, 240, 255, 0.24), rgba(14, 38, 62, 0.92));
     border-color: var(--cyan);
     color: #fff;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.28);
   }
   .mine-btn.boom {
-    background: rgba(255, 0, 127, 0.28);
+    background: linear-gradient(160deg, rgba(255, 0, 127, 0.36), rgba(58, 12, 34, 0.95));
     border-color: var(--pink);
     color: #fff;
-    box-shadow: 0 0 12px rgba(255, 0, 127, 0.35);
+    box-shadow: 0 0 14px rgba(255, 0, 127, 0.42);
   }
   .mine-btn.unopened-mine {
-    background: rgba(255, 0, 127, 0.14);
+    background: rgba(255, 0, 127, 0.15);
     border-color: rgba(255, 0, 127, 0.55);
     color: #fff;
   }
 
-  /* Новогодний Плинко */
+  /* ================== ГЕОМЕТРИЧЕСКИЙ НОВОГОДНИЙ ПЛИНКО ================== */
   .plinko-top-banner {
     display: flex;
     justify-content: space-between;
@@ -1099,19 +1125,30 @@
   }
   .plinko-stage {
     position: relative;
-    height: 268px;
+    width: 100%;
+    height: 274px;
     border-radius: 18px;
     background:
-      radial-gradient(circle at 50% 0%, rgba(255, 209, 102, 0.24), rgba(22, 163, 74, 0.18) 38%, rgba(16, 22, 42, 0.96) 85%);
-    border: 1.5px solid rgba(255, 209, 102, 0.52);
-    box-shadow: 0 0 24px rgba(255, 209, 102, 0.18), inset 0 0 28px rgba(0, 240, 255, 0.14);
+      radial-gradient(circle at 50% 0%, rgba(255, 209, 102, 0.22), rgba(22, 163, 74, 0.14) 40%, rgba(11, 16, 32, 0.98) 90%);
+    border: 1.5px solid rgba(255, 209, 102, 0.48);
+    box-shadow: 0 0 24px rgba(255, 209, 102, 0.16), inset 0 0 28px rgba(0, 240, 255, 0.12);
     overflow: hidden;
     margin-bottom: 10px;
+  }
+  .plinko-grid-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+    z-index: 0;
   }
   .plinko-snow-tag {
     position: absolute;
     font-size: 13px;
-    opacity: 0.55;
+    opacity: 0.52;
     pointer-events: none;
     z-index: 1;
   }
@@ -1131,8 +1168,8 @@
   }
   .plinko-ball {
     position: absolute;
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, #ffffff, #ff1e6e 55%, #ffd166 100%);
     box-shadow: 0 0 16px #ffd166, 0 0 22px #ff1e6e;
@@ -1142,24 +1179,28 @@
   }
   .plinko-buckets {
     position: absolute;
-    left: 4px;
-    right: 4px;
-    bottom: 6px;
-    display: grid;
-    grid-template-columns: repeat(15, 1fr);
-    gap: 2px;
+    left: 6px;
+    right: 6px;
+    bottom: 8px;
+    height: 34px;
     z-index: 3;
   }
   .plinko-bucket {
-    background: linear-gradient(180deg, rgba(22, 163, 74, 0.55), rgba(14, 20, 38, 0.96));
+    position: absolute;
+    bottom: 0;
+    height: 32px;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, rgba(22, 163, 74, 0.52), rgba(14, 20, 38, 0.96));
     border: 1px solid rgba(255, 209, 102, 0.42);
-    border-radius: 6px;
-    padding: 6px 0;
-    text-align: center;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 7.5px;
     font-weight: 900;
     color: #fff6d6;
-    line-height: 1.1;
+    line-height: 1;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
   }
   .plinko-bucket.festive-high {
     background: linear-gradient(180deg, rgba(255, 0, 127, 0.65), rgba(110, 86, 207, 0.92));
@@ -1171,10 +1212,11 @@
     color: #090b12;
     border-color: #ffffff;
     box-shadow: 0 0 14px var(--gold);
-    transform: scale(1.14);
+    transform: translateX(-50%) scale(1.12);
+    z-index: 4;
   }
 
-  /* Ракетка LIVE + 10 прошлых иксов */
+  /* ================== ДИЗАЙНЕРСКАЯ РАКЕТА И АНИМАЦИЯ УСКОРЕНИЯ ================== */
   .crash-history-strip {
     display: flex;
     gap: 5px;
@@ -1233,15 +1275,76 @@
   }
   .crash-stage {
     position: relative;
-    height: 165px;
+    height: 174px;
     border-radius: 16px;
     background: linear-gradient(180deg, rgba(138, 43, 226, 0.22), #080b15 88%);
     border: 1px solid rgba(0, 240, 255, 0.28);
     overflow: hidden;
     margin-bottom: 10px;
     padding: 12px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .crash-stage.after5-boost {
+    border-color: rgba(255, 209, 102, 0.72);
+    box-shadow: 0 0 26px rgba(255, 0, 127, 0.28), inset 0 0 26px rgba(0, 240, 255, 0.16);
+    animation: stageShakeAfter5 0.24s infinite alternate ease-in-out;
+  }
+  @keyframes stageShakeAfter5 {
+    0% { transform: translate(0px, 0px); }
+    100% { transform: translate(-1px, 1px); }
+  }
+  .warp-lines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background:
+      repeating-linear-gradient(
+        -25deg,
+        transparent 0px,
+        transparent 18px,
+        rgba(0, 240, 255, 0.12) 19px,
+        rgba(255, 0, 127, 0.14) 20px,
+        transparent 21px,
+        transparent 44px
+      );
+    z-index: 1;
+  }
+  .crash-stage.after5-boost .warp-lines {
+    opacity: 1;
+    animation: warpScroll 0.42s linear infinite;
+  }
+  @keyframes warpScroll {
+    0% { background-position: 0 0; }
+    100% { background-position: -90px 42px; }
+  }
+  .boost-badge-pill {
+    position: relative;
+    z-index: 3;
+    display: none;
+    margin-top: 6px;
+    width: fit-content;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #090b12;
+    background: linear-gradient(90deg, var(--gold), #ff7a00, var(--pink));
+    box-shadow: 0 0 14px rgba(255, 209, 102, 0.65);
+  }
+  .crash-stage.after5-boost .boost-badge-pill {
+    display: inline-block;
+    animation: pulseBoostBadge 0.55s infinite alternate;
+  }
+  @keyframes pulseBoostBadge {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.06); }
   }
   .crash-mult-big {
+    position: relative;
+    z-index: 3;
     font-size: 34px;
     font-weight: 900;
     color: var(--cyan);
@@ -1251,17 +1354,48 @@
     color: var(--gold);
     text-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
   }
+  .crash-mult-big.after5 {
+    color: var(--gold);
+    text-shadow: 0 0 22px rgba(255, 209, 102, 0.8), 0 0 12px rgba(255, 0, 127, 0.7);
+  }
   .crash-mult-big.crashed {
     color: var(--pink);
     text-shadow: 0 0 18px rgba(255, 0, 127, 0.55);
   }
-  .crash-rocket {
+
+  .crash-rocket-wrap {
     position: absolute;
     left: 16px;
-    bottom: 16px;
-    font-size: 32px;
-    transition: transform 0.14s linear;
-    filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.7));
+    bottom: 14px;
+    width: 64px;
+    height: 44px;
+    z-index: 4;
+    transition: transform 0.14s linear, filter 0.25s ease;
+    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.65));
+  }
+  .crash-rocket-wrap.boost-mode {
+    filter: drop-shadow(0 0 18px rgba(255, 209, 102, 0.9)) drop-shadow(0 0 24px rgba(255, 0, 127, 0.85));
+  }
+  .rocket-svg {
+    width: 64px;
+    height: 44px;
+    overflow: visible;
+    display: block;
+  }
+  .rocket-flame {
+    transform-origin: 14px 22px;
+    animation: flameFlicker 0.13s infinite alternate ease-in-out;
+  }
+  .crash-rocket-wrap.boost-mode .rocket-flame {
+    animation: flameAfterburn 0.08s infinite alternate ease-in-out;
+  }
+  @keyframes flameFlicker {
+    0% { transform: scaleX(0.88) scaleY(0.95); opacity: 0.85; }
+    100% { transform: scaleX(1.18) scaleY(1.08); opacity: 1; }
+  }
+  @keyframes flameAfterburn {
+    0% { transform: scaleX(1.35) scaleY(1.1); opacity: 0.92; }
+    100% { transform: scaleX(1.75) scaleY(1.25); opacity: 1; }
   }
 
   .crash-players-box {
@@ -1768,9 +1902,41 @@
         <span id="livePhaseText" style="color:var(--gold);">Приём ставок</span>
       </div>
       <div class="crash-stage" id="crashStage">
+        <div class="warp-lines"></div>
         <div id="crashMult" class="crash-mult-big waiting">Старт через 4с</div>
-        <div id="liveBetInfo" style="font-size:12px; color:var(--muted); margin-top:4px;">Сделайте 1 ставку до взлёта ракеты</div>
-        <div id="crashRocket" class="crash-rocket">🚀</div>
+        <div id="liveBetInfo" style="position:relative; z-index:3; font-size:12px; color:var(--muted); margin-top:4px;">Сделайте 1 ставку до взлёта ракеты</div>
+        <div id="boostBadge" class="boost-badge-pill">⚡ ФОРСАЖ 5x+</div>
+
+        <div id="crashRocket" class="crash-rocket-wrap">
+          <svg class="rocket-svg" viewBox="0 0 64 44" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="rocketHullGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6e56cf"/>
+                <stop offset="55%" stop-color="#00f0ff"/>
+                <stop offset="100%" stop-color="#ffffff"/>
+              </linearGradient>
+              <linearGradient id="rocketFinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff007f"/>
+                <stop offset="100%" stop-color="#ffd166"/>
+              </linearGradient>
+              <linearGradient id="flameGrad" x1="100%" y1="50%" x2="0%" y2="50%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="45%" stop-color="#ffd166"/>
+                <stop offset="100%" stop-color="#ff007f"/>
+              </linearGradient>
+            </defs>
+            <g class="rocket-flame">
+              <path d="M16 17 C8 15, 2 18, -4 22 C2 26, 8 29, 16 27 Z" fill="url(#flameGrad)"/>
+              <path d="M16 19.5 C10 19, 6 20.5, 2 22 C6 23.5, 10 25, 16 24.5 Z" fill="#ffffff"/>
+            </g>
+            <polygon points="18,16 11,8 25,15" fill="url(#rocketFinGrad)"/>
+            <polygon points="18,28 11,36 25,29" fill="url(#rocketFinGrad)"/>
+            <rect x="16" y="18" width="5" height="8" rx="1.5" fill="#cbd5e1"/>
+            <path d="M19 15 C31 13, 46 15, 58 22 C46 29, 31 31, 19 29 Z" fill="url(#rocketHullGrad)" stroke="rgba(255,255,255,0.65)" stroke-width="0.9"/>
+            <circle cx="40" cy="22" r="4.6" fill="#090c18" stroke="#ffd166" stroke-width="1.6"/>
+            <circle cx="38.8" cy="20.8" r="1.4" fill="#ffffff" opacity="0.9"/>
+          </svg>
+        </div>
       </div>
 
       <div class="crash-players-box">
@@ -1833,6 +1999,7 @@
         <span>TON</span>
       </div>
       <div class="plinko-stage" id="plinkoStage">
+        <div class="plinko-grid-lines"></div>
         <span class="plinko-snow-tag" style="top:14px; left:14px;">❄️</span>
         <span class="plinko-snow-tag" style="top:18px; right:16px;">🎄</span>
         <span class="plinko-snow-tag" style="top:115px; left:12px;">✨</span>
@@ -1862,7 +2029,9 @@
 
       <div id="minesMultStrip" class="mines-mult-strip"></div>
 
-      <div id="minesGrid" class="mines-grid"></div>
+      <div class="mines-board-shell">
+        <div id="minesGrid" class="mines-grid"></div>
+      </div>
 
       <div class="mines-hud">
         <span id="minesModeInfo" style="color:var(--gold);">Мин: 3</span>
@@ -3209,8 +3378,10 @@
     }
     if (gameKey === "slots" && !slotsBusy) renderSlots5Board();
     if (gameKey === "plinko") {
-      renderPlinkoBuckets();
-      setTimeout(initPlinkoTriangle, 30);
+      setTimeout(function() {
+        initPlinkoTriangle();
+        renderPlinkoBuckets();
+      }, 30);
     }
     if (gameKey === "mines") {
       var chosen = normalizeAllowedMinesCount(mActive ? mBombCnt : (document.getElementById("minesCount").value || mBombCnt || 3));
@@ -3576,49 +3747,89 @@
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  /* ================== НОВОГОДНИЙ ПЛИНКО ================== */
+  /* ================== ГЕОМЕТРИЧЕСКИЙ НОВОГОДНИЙ ПЛИНКО ================== */
   var plinkoBucketsMults = [12, 6, 3.5, 2.2, 1.6, 1.1, 0.6, 0.3, 0.6, 1.1, 1.6, 2.2, 3.5, 6, 12];
+  var triRows = 7;
+  var triCoords = [];
+  var bucketCentersX = [];
+
+  function computePlinkoGeometry() {
+    var stage = document.getElementById("plinkoStage");
+    var w = (stage && stage.clientWidth) ? stage.clientWidth : 340;
+    var centerX = w / 2;
+    var maxCols = 3 + (triRows - 1); // 9 пинов в нижнем ряду -> 8 промежутков
+    var spacingX = Math.min(28, (w - 44) / Math.max(1, maxCols - 1));
+    var spacingY = 25;
+    var topY = 26;
+
+    var rows = [];
+    for (var r = 0; r < triRows; r++) {
+      var count = 3 + r;
+      var y = topY + r * spacingY;
+      var rowPts = [];
+      for (var c = 0; c < count; c++) {
+        var offsetFromCenter = c - (count - 1) / 2;
+        var x = centerX + offsetFromCenter * spacingX;
+        rowPts.push({ x: x, y: y });
+      }
+      rows.push(rowPts);
+    }
+
+    var bottomRow = rows[rows.length - 1];
+    var slotStep = spacingX / 2;
+    var numBuckets = plinkoBucketsMults.length; // 15 слотов под геометрической сеткой
+    var bCenters = [];
+    for (var b = 0; b < numBuckets; b++) {
+      var bOffset = b - (numBuckets - 1) / 2;
+      bCenters.push(centerX + bOffset * slotStep);
+    }
+
+    return {
+      width: w,
+      height: (stage && stage.clientHeight) ? stage.clientHeight : 274,
+      centerX: centerX,
+      spacingX: spacingX,
+      slotStep: slotStep,
+      rows: rows,
+      bottomRow: bottomRow,
+      bucketCenters: bCenters
+    };
+  }
 
   function renderPlinkoBuckets() {
     var box = document.getElementById("plinkoBuckets");
     if (!box) return;
+    var geom = computePlinkoGeometry();
+    var slotW = Math.max(14, geom.slotStep - 2);
     var h = "";
     for (var i = 0; i < plinkoBucketsMults.length; i++) {
       var val = plinkoBucketsMults[i];
       var cls = "plinko-bucket" + (val >= 2.2 ? " festive-high" : "");
-      h += '<div class="' + cls + '" id="pb_' + i + '">' + val + 'x</div>';
+      var bx = geom.bucketCenters[i] - 6;
+      h += '<div class="' + cls + '" id="pb_' + i + '" style="left:' + bx + 'px; width:' + slotW + 'px;">' + val + 'x</div>';
     }
     box.innerHTML = h;
   }
-
-  var triRows = 7;
-  var triCoords = [];
 
   function initPlinkoTriangle() {
     var stage = document.getElementById("plinkoStage");
     if (!stage) return;
     var old = stage.querySelectorAll(".plinko-peg");
     for (var i = 0; i < old.length; i++) old[i].remove();
-    triCoords = [];
 
-    var w = stage.clientWidth || 300;
-    var spacingX = Math.min(26, (w - 36) / (3 + triRows));
+    var geom = computePlinkoGeometry();
+    triCoords = geom.rows;
+    bucketCentersX = geom.bucketCenters;
 
-    for (var r = 0; r < triRows; r++) {
-      var count = 3 + r;
-      var y = 26 + r * 25;
-      var rowPts = [];
-      for (var c = 0; c < count; c++) {
-        var offsetFromCenter = c - (count - 1) / 2;
-        var x = w / 2 + offsetFromCenter * spacingX;
+    for (var r = 0; r < triCoords.length; r++) {
+      for (var c = 0; c < triCoords[r].length; c++) {
+        var pt = triCoords[r][c];
         var peg = document.createElement("div");
         peg.className = "plinko-peg" + ((r + c) % 2 === 1 ? " alt-peg" : "");
-        peg.style.left = x + "px";
-        peg.style.top = y + "px";
+        peg.style.left = pt.x + "px";
+        peg.style.top = pt.y + "px";
         stage.appendChild(peg);
-        rowPts.push({ x: x, y: y });
       }
-      triCoords.push(rowPts);
     }
   }
 
@@ -3648,6 +3859,9 @@
     save();
 
     initPlinkoTriangle();
+    renderPlinkoBuckets();
+
+    var geom = computePlinkoGeometry();
     var arr = plinkoBucketsMults;
     var pChance = getChance("plinko");
     var bucketIdx = pickPlinkoBucketIndex(pChance);
@@ -3661,30 +3875,35 @@
     }
 
     var ball = document.getElementById("plinkoBall");
-    var stage = document.getElementById("plinkoStage");
-    var w = stage.clientWidth || 300;
-    var finalSlotX = w * ((bucketIdx + 0.5) / arr.length);
-    var endY = (stage.clientHeight || 268) - 44;
+    var finalSlotX = (bucketCentersX && bucketCentersX[bucketIdx] != null)
+      ? bucketCentersX[bucketIdx]
+      : (geom.width * ((bucketIdx + 0.5) / arr.length));
+    var endY = geom.height - 24;
 
-    var waypoints = [{ x: w / 2, y: 8 }];
-    var dirBias = (finalSlotX - w / 2) / (w / 2);
+    var waypoints = [{ x: geom.centerX, y: 8 }];
+    var totalDeltaX = finalSlotX - geom.centerX;
 
     for (var r = 0; r < triCoords.length; r++) {
       var rowArr = triCoords[r];
       var progress = (r + 1) / triCoords.length;
-      var desiredX = w / 2 + (finalSlotX - w / 2) * progress + (Math.random() - 0.5) * 12;
-      var bestIdx = 0;
+      var targetLineX = geom.centerX + totalDeltaX * progress;
+
+      var bestPt = rowArr[0];
       var bestDist = Infinity;
       for (var c = 0; c < rowArr.length; c++) {
-        var dist = Math.abs(rowArr[c].x - desiredX);
+        var dist = Math.abs(rowArr[c].x - targetLineX);
         if (dist < bestDist) {
           bestDist = dist;
-          bestIdx = c;
+          bestPt = rowArr[c];
         }
       }
-      var pt = rowArr[bestIdx];
-      var rollSide = (Math.random() + dirBias * 0.25) >= 0.5 ? 6 : -6;
-      waypoints.push({ x: pt.x + rollSide, y: pt.y - 9 });
+
+      var sideSign = (targetLineX >= bestPt.x) ? 1 : -1;
+      var bounceOffsetX = sideSign * Math.min(geom.slotStep * 0.45, Math.abs(targetLineX - bestPt.x) * 0.5 + 3);
+      waypoints.push({
+        x: bestPt.x + bounceOffsetX,
+        y: bestPt.y - 8
+      });
     }
     waypoints.push({ x: finalSlotX, y: endY });
 
@@ -3693,7 +3912,7 @@
     ball.style.top = waypoints[0].y + "px";
 
     var segCount = waypoints.length - 1;
-    var segDur = 270;
+    var segDur = 250;
     var curSeg = 0;
 
     function runSegment() {
@@ -3735,7 +3954,7 @@
     runSegment();
   };
 
-  /* ================== РАКЕТКА LIVE + 10 ПРОШЛЫХ ИКСОВ ================== */
+  /* ================== РАКЕТКА LIVE + АНИМАЦИЯ УСКОРЕНИЯ ПОСЛЕ 5X ================== */
   var liveRoundNum = 1;
   var livePhase = "waiting";
   var liveCountdown = 4;
@@ -3872,6 +4091,21 @@
     return round2(1.05 + Math.random() * 0.55);
   }
 
+  function syncRocketAfter5Effects() {
+    var stage = document.getElementById("crashStage");
+    var rocket = document.getElementById("crashRocket");
+    var multEl = document.getElementById("crashMult");
+    var isBoost = (livePhase === "flying" && liveMult >= 5);
+
+    if (stage) stage.classList.toggle("after5-boost", isBoost);
+    if (rocket) rocket.classList.toggle("boost-mode", isBoost);
+    if (multEl && livePhase === "flying") {
+      multEl.classList.toggle("after5", isBoost);
+    } else if (multEl && !isBoost) {
+      multEl.classList.remove("after5");
+    }
+  }
+
   function updateCrashUI() {
     var joinBtn = document.getElementById("crashJoinBtn");
     var takeBtn = document.getElementById("crashTakeBtn");
@@ -3887,6 +4121,8 @@
     if (minusBtn) minusBtn.disabled = !canPlaceBet;
     if (plusBtn) plusBtn.disabled = !canPlaceBet;
 
+    syncRocketAfter5Effects();
+
     if (livePhase === "waiting") {
       if (pt) {
         pt.textContent = "Приём ставок";
@@ -3894,6 +4130,7 @@
       }
       if (multEl) {
         multEl.classList.remove("crashed");
+        multEl.classList.remove("after5");
         multEl.classList.add("waiting");
         multEl.textContent = "Старт через " + Math.max(1, Math.ceil(liveCountdown)) + "с";
       }
@@ -3912,8 +4149,8 @@
 
     if (livePhase === "flying") {
       if (pt) {
-        pt.textContent = "В полёте";
-        pt.style.color = "var(--cyan)";
+        pt.textContent = liveMult >= 5 ? "⚡ ФОРСАЖ 5x+" : "В полёте";
+        pt.style.color = liveMult >= 5 ? "var(--gold)" : "var(--cyan)";
       }
       if (multEl) {
         multEl.classList.remove("waiting");
@@ -3945,6 +4182,7 @@
     }
     if (multEl) {
       multEl.classList.remove("waiting");
+      multEl.classList.remove("after5");
       multEl.classList.add("crashed");
       multEl.textContent = liveMult.toFixed(2) + "x";
     }
@@ -4004,7 +4242,11 @@
     var rb = document.getElementById("liveRoundBadge");
     if (rb) rb.textContent = "Раунд #" + liveRoundNum;
     var rk = document.getElementById("crashRocket");
-    if (rk) rk.style.transform = "translate(0px, 0px) rotate(-25deg)";
+    if (rk) {
+      rk.classList.remove("boost-mode");
+      rk.style.transition = "transform 0.2s ease";
+      rk.style.transform = "translate(0px, 0px) rotate(-25deg) scale(1)";
+    }
     renderCrashHistory();
     updateCrashUI();
     renderCrashPlayers();
@@ -4039,10 +4281,12 @@
       var baseProg = Math.min(1, Math.log10(Math.max(1, liveMult)) / Math.log10(25));
       var boostAfter5 = liveMult > 5 ? Math.min(0.28, (liveMult - 5) * 0.018) : 0;
       var prog = Math.min(1, baseProg + boostAfter5);
-      var transDur = liveMult > 5 ? "0.1s" : "0.14s";
+      var isAfter5 = liveMult >= 5;
+      var transDur = isAfter5 ? "0.09s" : "0.14s";
+      var scaleVal = isAfter5 ? Math.min(1.18, 1.04 + (liveMult - 5) * 0.012) : 1;
 
       rocket.style.transition = "transform " + transDur + " linear";
-      rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
+      rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 88) + "px) rotate(-25deg) scale(" + scaleVal.toFixed(3) + ")";
 
       for (var i = 0; i < crashBots.length; i++) {
         var bot = crashBots[i];
