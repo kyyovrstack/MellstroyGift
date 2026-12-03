@@ -614,7 +614,7 @@
     background: rgba(5, 6, 12, 0.88);
     backdrop-filter: blur(8px);
     z-index: 200000;
-    padding: 14px;
+    padding: 12px;
     overflow-y: auto;
     align-items: center;
     justify-content: center;
@@ -625,13 +625,13 @@
   .case-modal-card {
     position: relative;
     width: 100%;
-    max-width: 480px;
+    max-width: 492px;
     background: linear-gradient(160deg, #1b1f36, #0d101d);
     border: 1px solid rgba(0, 240, 255, 0.45);
     box-shadow: 0 0 36px rgba(138, 43, 226, 0.38);
-    border-radius: 22px;
+    border-radius: 24px;
     padding: 15px;
-    max-height: 90vh;
+    max-height: 92vh;
     overflow-y: auto;
   }
   .modal-head {
@@ -884,72 +884,185 @@
   }
   .bet-ton-val input:focus { outline: none; }
 
-  /* Слоты */
+  /* ================== ОГРОМНЫЙ ДИЗАЙНЕРСКИЙ СЛОТ С ПОДАРКАМИ ================== */
   .slots-frame {
     position: relative;
-    background: linear-gradient(180deg, rgba(255, 0, 127, 0.14), rgba(8, 11, 21, 0.96));
-    border: 1px solid rgba(0, 240, 255, 0.36);
-    box-shadow: inset 0 0 24px rgba(139, 61, 255, 0.25), 0 10px 26px rgba(0, 0, 0, 0.5);
-    border-radius: 18px;
-    padding: 10px;
-    margin-bottom: 10px;
+    background:
+      radial-gradient(circle at 20% 0%, rgba(255, 0, 127, 0.34), transparent 52%),
+      radial-gradient(circle at 80% 0%, rgba(0, 240, 255, 0.28), transparent 52%),
+      linear-gradient(180deg, rgba(34, 16, 68, 0.96), rgba(9, 12, 24, 0.99));
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    box-shadow:
+      0 0 28px rgba(255, 0, 127, 0.32),
+      0 0 42px rgba(0, 240, 255, 0.2),
+      inset 0 0 32px rgba(139, 61, 255, 0.28);
+    border-radius: 24px;
+    padding: 13px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .slots-frame::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    padding: 2px;
+    background: linear-gradient(135deg, var(--pink), var(--gold), var(--cyan), var(--purple), var(--pink));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .slots-marquee {
+    display: flex;
+    justify-content: space-around;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .slots-marquee-lamp {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+    animation: slotLampPulse 1.1s infinite alternate;
+  }
+  .slots-marquee-lamp:nth-child(2n) {
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+    animation-delay: 0.25s;
+  }
+  .slots-marquee-lamp:nth-child(3n) {
+    background: var(--pink);
+    box-shadow: 0 0 10px var(--pink);
+    animation-delay: 0.5s;
+  }
+  @keyframes slotLampPulse {
+    0% { opacity: 0.35; transform: scale(0.82); }
+    100% { opacity: 1; transform: scale(1.22); }
   }
   .slots-payline-badge {
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    color: #ffe8b3;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 209, 102, 0.32);
+    border-radius: 12px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
+  .slots-gifts-strip {
+    display: flex;
+    justify-content: space-between;
+    gap: 5px;
+    margin-bottom: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .slots-gifts-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .slot-gift-pill {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(14, 18, 36, 0.9);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 999px;
+    padding: 4px 8px;
+    font-size: 10.5px;
     font-weight: 800;
+    color: #e6ebff;
+    white-space: nowrap;
+  }
+  .slot-gift-pill b {
     color: var(--gold);
-    margin-bottom: 8px;
-    padding: 0 2px;
   }
   .slots-5x5-board {
     position: relative;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 6px;
-    background: #070912;
-    border: 1px solid rgba(255, 0, 127, 0.42);
-    border-radius: 14px;
-    padding: 8px;
-    height: 216px;
+    gap: 7px;
+    background: radial-gradient(circle at 50% 50%, rgba(28, 18, 56, 0.95), #060811 92%);
+    border: 1.5px solid rgba(255, 0, 127, 0.55);
+    box-shadow: inset 0 0 26px rgba(0, 240, 255, 0.14);
+    border-radius: 18px;
+    padding: 9px;
+    height: 274px;
     overflow: hidden;
   }
+  .slots-5x5-board.spinning {
+    box-shadow: inset 0 0 34px rgba(255, 0, 127, 0.32), 0 0 24px rgba(0, 240, 255, 0.25);
+  }
   .slots-5x5-board.spinning .slot-cell-5 {
-    filter: blur(0.5px);
+    filter: blur(0.45px);
   }
   .slot-col-window {
     position: relative;
-    height: 200px;
+    height: 256px;
     overflow: hidden;
-    border-radius: 11px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(14, 17, 32, 0.85), rgba(255, 255, 255, 0.04));
+    border-radius: 13px;
+    background: linear-gradient(
+      180deg,
+      rgba(5, 7, 16, 0.92) 0%,
+      rgba(22, 26, 52, 0.72) 50%,
+      rgba(5, 7, 16, 0.92) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
   .slot-col-strip {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
     will-change: transform;
   }
   .slot-cell-5 {
     width: 100%;
-    height: 62px;
-    border-radius: 11px;
-    background: radial-gradient(circle at 35% 25%, #272d4d, #0f1221 78%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    height: 80px;
+    border-radius: 13px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.14), transparent 55%),
+      linear-gradient(165deg, #272d52, #111529 85%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
+    gap: 2px;
     flex-shrink: 0;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .slot-cell-emoji {
+    font-size: 32px;
+    line-height: 1.05;
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+  }
+  .slot-cell-tag {
+    font-size: 8.5px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: rgba(255, 255, 255, 0.78);
+    text-transform: uppercase;
   }
   .slot-cell-5.win-glow {
     border-color: var(--gold);
-    box-shadow: 0 0 14px rgba(255, 209, 102, 0.72), inset 0 0 10px rgba(255, 209, 102, 0.35);
-    background: radial-gradient(circle at 35% 25%, rgba(255, 209, 102, 0.38), #1d1533 78%);
-    transform: scale(1.03);
+    box-shadow:
+      0 0 18px rgba(255, 209, 102, 0.85),
+      0 0 26px rgba(255, 0, 127, 0.55),
+      inset 0 0 14px rgba(255, 209, 102, 0.42);
+    background:
+      radial-gradient(circle at 35% 25%, rgba(255, 209, 102, 0.45), rgba(255, 0, 127, 0.22), #1b1236 85%);
+    transform: scale(1.04);
+  }
+  .slot-cell-5.win-glow .slot-cell-tag {
+    color: var(--gold);
   }
   .slots-ctrl-row {
     display: flex;
@@ -977,20 +1090,24 @@
     box-shadow: 0 0 8px var(--cyan);
   }
   .spin-ring-btn {
-    width: 64px;
-    height: 64px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
-    border: 2px solid var(--cyan);
-    background: radial-gradient(circle at 35% 30%, var(--pink), var(--purple) 65%, #241046);
+    border: 2.5px solid var(--gold);
+    background: radial-gradient(circle at 35% 30%, var(--pink), var(--purple) 62%, #1d0c3a);
     color: #fff;
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 900;
     cursor: pointer;
-    box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+    box-shadow: 0 0 26px rgba(255, 0, 127, 0.55), 0 0 18px rgba(0, 240, 255, 0.35);
     flex-shrink: 0;
+    transition: transform 0.14s ease;
+  }
+  .spin-ring-btn:active {
+    transform: scale(0.93);
   }
 
-  /* ================== ГЕОМЕТРИЧЕСКИЕ МИНЫ (3 / 5 / 10) ================== */
+  /* ================== МИНЫ (3 / 5 / 10) ================== */
   .mines-preset-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -1109,7 +1226,7 @@
     color: #fff;
   }
 
-  /* ================== ГЕОМЕТРИЧЕСКИЙ НОВОГОДНИЙ ПЛИНКО ================== */
+  /* ================== НОВОГОДНИЙ ПЛИНКО ================== */
   .plinko-top-banner {
     display: flex;
     justify-content: space-between;
@@ -1216,7 +1333,7 @@
     z-index: 4;
   }
 
-  /* ================== ДИЗАЙНЕРСКАЯ РАКЕТА И АНИМАЦИЯ УСКОРЕНИЯ ================== */
+  /* ================== РАКЕТА LIVE + АНИМАЦИЯ УСКОРЕНИЯ ПОСЛЕ 5X ================== */
   .crash-history-strip {
     display: flex;
     gap: 5px;
@@ -1618,12 +1735,12 @@
           <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
         <div class="hub-tile-top">
-          <span class="hub-chip">5×3</span>
+          <span class="hub-chip">🎁 GIFTS 5×3</span>
           <span class="hub-art">🎰</span>
         </div>
         <div>
           <div class="hub-tile-title">Слоты</div>
-          <div class="hub-tile-sub">Неон-барабаны и линии</div>
+          <div class="hub-tile-sub">Подарки, неон и линии</div>
         </div>
       </div>
 
@@ -1961,9 +2078,22 @@
 
     <div id="gpanel-slots" class="gpanel" style="display:none;">
       <div class="slots-frame">
+        <div class="slots-marquee">
+          <span class="slots-marquee-lamp"></span><span class="slots-marquee-lamp"></span><span class="slots-marquee-lamp"></span>
+          <span class="slots-marquee-lamp"></span><span class="slots-marquee-lamp"></span><span class="slots-marquee-lamp"></span>
+          <span class="slots-marquee-lamp"></span><span class="slots-marquee-lamp"></span><span class="slots-marquee-lamp"></span>
+          <span class="slots-marquee-lamp"></span>
+        </div>
         <div class="slots-payline-badge">
-          <span>✨ 5×3 NEON REELS</span>
+          <span>🎁 ROYAL GIFT SLOTS • 5×3</span>
           <span>TON</span>
+        </div>
+        <div class="slots-gifts-strip">
+          <span class="slot-gift-pill">👑 <b>3.5x</b></span>
+          <span class="slot-gift-pill">🧸 <b>2.8x</b></span>
+          <span class="slot-gift-pill">💍 <b>2.5x</b></span>
+          <span class="slot-gift-pill">🍾 <b>2.2x</b></span>
+          <span class="slot-gift-pill">🎁 <b>2.0x</b></span>
         </div>
         <div id="slots5Grid" class="slots-5x5-board"></div>
       </div>
@@ -2064,8 +2194,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v11";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v11";
+  var KEY = "mellstroy_gift_invoices_ton_v12";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v12";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
@@ -3357,7 +3487,7 @@
   var currentGameKey = "crash";
   var gameTitles = {
     crash: "🚀 Ракетка LIVE (TON)",
-    slots: "🎰 Слоты 5×3 (TON)",
+    slots: "🎁 Слоты Подарков 5×3 (TON)",
     plinko: "🎄 Плинко (TON)",
     mines: "💣 Мины 5×5 (TON)"
   };
@@ -3425,11 +3555,26 @@
     return Math.max(1, Math.min(95, Number(c) || 50));
   }
 
-  /* ================== СЛОТЫ ================== */
-  var slotSyms = ["🎄", "💎", "7️⃣", "👑", "🍒", "❄️"];
+  /* ================== СЛОТЫ ПОДАРКОВ 5×3 ================== */
+  var slotGiftPool = [
+    { icon: "👑", label: "CROWN", mult: 3.5 },
+    { icon: "🧸", label: "BEAR", mult: 2.8 },
+    { icon: "💍", label: "RING", mult: 2.5 },
+    { icon: "🍾", label: "VIP", mult: 2.2 },
+    { icon: "🎁", label: "GIFT", mult: 2.0 },
+    { icon: "🎄", label: "TREE", mult: 1.8 }
+  ];
   var slotsSpeed = 1;
   var slotsBusy = false;
   var autoSpinTimer = null;
+
+  function renderSlotCellHtml(giftObj, isWinCell) {
+    var g = giftObj || slotGiftPool[0];
+    return '<div class="slot-cell-5' + (isWinCell ? ' win-glow' : '') + '">' +
+      '<span class="slot-cell-emoji">' + g.icon + '</span>' +
+      '<span class="slot-cell-tag">' + g.label + '</span>' +
+    '</div>';
+  }
 
   function renderSlots5Board(finalGrid, winIndices) {
     var board = document.getElementById("slots5Grid");
@@ -3439,9 +3584,9 @@
       h += '<div class="slot-col-window"><div class="slot-col-strip" id="scol_' + col + '" style="transform:translateY(0px);">';
       for (var row = 0; row < 3; row++) {
         var idx = row * 5 + col;
-        var sym = (finalGrid && finalGrid[idx]) ? finalGrid[idx] : slotSyms[(row + col) % slotSyms.length];
-        var glow = winIndices && winIndices.indexOf(idx) !== -1 ? " win-glow" : "";
-        h += '<div class="slot-cell-5' + glow + '">' + sym + '</div>';
+        var giftObj = (finalGrid && finalGrid[idx]) ? finalGrid[idx] : slotGiftPool[(row + col) % slotGiftPool.length];
+        var glow = winIndices && winIndices.indexOf(idx) !== -1;
+        h += renderSlotCellHtml(giftObj, glow);
       }
       h += '</div></div>';
     }
@@ -3478,24 +3623,24 @@
 
     var targetGrid = [];
     for (var k = 0; k < 15; k++) {
-      targetGrid.push(slotSyms[Math.floor(Math.random() * slotSyms.length)]);
+      targetGrid.push(slotGiftPool[Math.floor(Math.random() * slotGiftPool.length)]);
     }
 
     var winRow = -1;
-    var winSym = slotSyms[0];
+    var winGift = slotGiftPool[0];
     var winIndices = [];
     if (hit) {
       winRow = Math.floor(Math.random() * 3);
-      winSym = slotSyms[Math.floor(Math.random() * 4)];
+      winGift = slotGiftPool[Math.floor(Math.random() * 5)];
       for (var c = 0; c < 5; c++) {
         var wIdx = winRow * 5 + c;
-        targetGrid[wIdx] = winSym;
+        targetGrid[wIdx] = winGift;
         winIndices.push(wIdx);
       }
     }
 
-    var cellH = 62;
-    var gapH = 6;
+    var cellH = 80;
+    var gapH = 7;
     var stepPx = cellH + gapH;
     var stripLen = 18;
     var baseDur = slotsSpeed === 3 ? 620 : (slotsSpeed === 2 ? 920 : 1220);
@@ -3505,14 +3650,14 @@
       if (!strip) continue;
       var itemsHtml = "";
       for (var s = 0; s < stripLen; s++) {
-        var symVal;
-        if (s === stripLen - 3) symVal = targetGrid[0 * 5 + col];
-        else if (s === stripLen - 2) symVal = targetGrid[1 * 5 + col];
-        else if (s === stripLen - 1) symVal = targetGrid[2 * 5 + col];
-        else symVal = slotSyms[Math.floor(Math.random() * slotSyms.length)];
+        var giftVal;
+        if (s === stripLen - 3) giftVal = targetGrid[0 * 5 + col];
+        else if (s === stripLen - 2) giftVal = targetGrid[1 * 5 + col];
+        else if (s === stripLen - 1) giftVal = targetGrid[2 * 5 + col];
+        else giftVal = slotGiftPool[Math.floor(Math.random() * slotGiftPool.length)];
 
         var isWinCell = (s >= stripLen - 3) && (winIndices.indexOf((s - (stripLen - 3)) * 5 + col) !== -1);
-        itemsHtml += '<div class="slot-cell-5' + (isWinCell ? ' win-glow' : '') + '">' + symVal + '</div>';
+        itemsHtml += renderSlotCellHtml(giftVal, isWinCell);
       }
       strip.style.transition = "none";
       strip.style.transform = "translateY(0px)";
@@ -3539,7 +3684,7 @@
       if (boardEl) boardEl.classList.remove("spinning");
       var winAmount = 0;
       if (hit && winRow !== -1) {
-        var mult = (winSym === "👑" || winSym === "7️⃣" ? 3.5 : (winSym === "💎" ? 2.6 : 2.1));
+        var mult = winGift.mult;
         winAmount = round2(baseBet * mult);
         setUserBalance(uid, getUserBalance(uid) + winAmount);
         syncBalance();
@@ -3548,8 +3693,8 @@
       var out = document.getElementById("slotsOut");
       out.style.display = "block";
       out.textContent = winAmount > 0
-        ? ("Линия " + winSym + " собрана! Выигрыш +" + winAmount.toFixed(2) + " TON (" + mult + "x)")
-        : ("Спин без линии — попробуй ещё раз.");
+        ? ("Линия " + winGift.icon + " " + winGift.label + " собрана! Выигрыш +" + winAmount.toFixed(2) + " TON (" + mult + "x)")
+        : ("Подарки не выстроились в линию — крути ещё!");
       slotsBusy = false;
     }, maxEnd + 80);
   }
@@ -3747,8 +3892,8 @@
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  /* ================== ГЕОМЕТРИЧЕСКИЙ НОВОГОДНИЙ ПЛИНКО ================== */
-  var plinkoBucketsMults = [12, 6, 3.5, 2.2, 1.6, 1.1, 0.6, 0.3, 0.6, 1.1, 1.6, 2.2, 3.5, 6, 12];
+  /* ================== ПЛИНКО (ИСХОДНЫЕ ИКСЫ + ГЕОМЕТРИЯ) ================== */
+  var plinkoBucketsMults = [15, 5, 2.5, 1.2, 0.5, 0.2, 0.5, 1.2, 2.5, 5, 15];
   var triRows = 7;
   var triCoords = [];
   var bucketCentersX = [];
@@ -3757,7 +3902,7 @@
     var stage = document.getElementById("plinkoStage");
     var w = (stage && stage.clientWidth) ? stage.clientWidth : 340;
     var centerX = w / 2;
-    var maxCols = 3 + (triRows - 1); // 9 пинов в нижнем ряду -> 8 промежутков
+    var maxCols = 3 + (triRows - 1);
     var spacingX = Math.min(28, (w - 44) / Math.max(1, maxCols - 1));
     var spacingY = 25;
     var topY = 26;
@@ -3777,7 +3922,7 @@
 
     var bottomRow = rows[rows.length - 1];
     var slotStep = spacingX / 2;
-    var numBuckets = plinkoBucketsMults.length; // 15 слотов под геометрической сеткой
+    var numBuckets = plinkoBucketsMults.length;
     var bCenters = [];
     for (var b = 0; b < numBuckets; b++) {
       var bOffset = b - (numBuckets - 1) / 2;
@@ -3800,11 +3945,11 @@
     var box = document.getElementById("plinkoBuckets");
     if (!box) return;
     var geom = computePlinkoGeometry();
-    var slotW = Math.max(14, geom.slotStep - 2);
+    var slotW = Math.max(16, geom.slotStep - 2);
     var h = "";
     for (var i = 0; i < plinkoBucketsMults.length; i++) {
       var val = plinkoBucketsMults[i];
-      var cls = "plinko-bucket" + (val >= 2.2 ? " festive-high" : "");
+      var cls = "plinko-bucket" + (val >= 2.5 ? " festive-high" : "");
       var bx = geom.bucketCenters[i] - 6;
       h += '<div class="' + cls + '" id="pb_' + i + '" style="left:' + bx + 'px; width:' + slotW + 'px;">' + val + 'x</div>';
     }
