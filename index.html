@@ -884,7 +884,7 @@
   }
   .bet-ton-val input:focus { outline: none; }
 
-  /* ================== СЛОТЫ ПОДАРКОВ 5×3 (ПЛАВНАЯ ПРОКРУТКА) ================== */
+  /* ================== СЛОТЫ ПОДАРКОВ 5×3 ================== */
   .slots-frame {
     position: relative;
     background:
@@ -1224,93 +1224,70 @@
     color: #fff;
   }
 
-  /* ================== НОВОГОДНИЙ ПЛИНКО (1 / 3 / 10 ШАРИКОВ + 0.3x / 0.6x / 1.0x) ================== */
-  .plinko-top-banner {
+  /* ================== ПЛИНКО С ФИЗИКОЙ СКАТЫВАНИЯ ПО ТОЧКАМ ================== */
+  .plinko-recent-bar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 28px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .plinko-recent-pill {
     font-size: 11px;
     font-weight: 900;
-    color: #ffe8b3;
-    background: linear-gradient(90deg, rgba(220, 38, 38, 0.25), rgba(22, 163, 74, 0.25), rgba(255, 209, 102, 0.2));
-    border: 1px solid rgba(255, 209, 102, 0.45);
-    border-radius: 11px;
-    padding: 6px 10px;
-    margin-bottom: 8px;
+    padding: 3px 9px;
+    border-radius: 8px;
+    background: rgba(110, 86, 207, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f3f0ff;
   }
-  .plinko-balls-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
+  .plinko-recent-pill.good {
+    background: rgba(255, 209, 102, 0.22);
+    border-color: var(--gold);
+    color: var(--gold);
   }
-  .plinko-ball-btn {
-    height: 36px;
-    border-radius: 12px;
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    background: #121629;
-    color: #d6daf0;
-    font-size: 12px;
-    font-weight: 900;
-    cursor: pointer;
-    transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  .plinko-recent-pill.low {
+    background: rgba(255, 0, 127, 0.18);
+    border-color: rgba(255, 0, 127, 0.42);
+    color: #ff99cc;
   }
-  .plinko-ball-btn.active {
-    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(110, 86, 207, 0.35));
-    border-color: var(--cyan);
-    color: #ffffff;
-    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
-  }
+
   .plinko-stage {
     position: relative;
     width: 100%;
-    height: 274px;
+    height: 312px;
     border-radius: 18px;
     background:
-      radial-gradient(circle at 50% 0%, rgba(255, 209, 102, 0.22), rgba(22, 163, 74, 0.14) 40%, rgba(11, 16, 32, 0.98) 90%);
-    border: 1.5px solid rgba(255, 209, 102, 0.48);
-    box-shadow: 0 0 24px rgba(255, 209, 102, 0.16), inset 0 0 28px rgba(0, 240, 255, 0.12);
+      radial-gradient(circle at 50% 6%, rgba(110, 86, 207, 0.2), rgba(10, 13, 24, 0.98) 85%);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.55);
     overflow: hidden;
     margin-bottom: 10px;
   }
-  .plinko-grid-lines {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-    background-size: 24px 24px;
-    z-index: 0;
-  }
-  .plinko-snow-tag {
-    position: absolute;
-    font-size: 13px;
-    opacity: 0.52;
-    pointer-events: none;
-    z-index: 1;
-  }
   .plinko-peg {
     position: absolute;
-    width: 8px;
-    height: 8px;
+    width: 6.5px;
+    height: 6.5px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffffff, var(--gold));
-    box-shadow: 0 0 8px rgba(255, 209, 102, 0.85);
+    background: radial-gradient(circle at 30% 30%, #ffffff, #d7defa);
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.65);
     transform: translate(-50%, -50%);
     z-index: 2;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
   }
-  .plinko-peg.alt-peg {
-    background: radial-gradient(circle at 30% 30%, #ffffff, var(--cyan));
-    box-shadow: 0 0 8px rgba(0, 240, 255, 0.85);
+  .plinko-peg.ping {
+    transform: translate(-50%, -50%) scale(1.45);
+    box-shadow: 0 0 12px var(--cyan), 0 0 16px var(--gold);
   }
   .plinko-ball {
     position: absolute;
-    width: 15px;
-    height: 15px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffffff, #ff1e6e 55%, #ffd166 100%);
-    box-shadow: 0 0 14px #ffd166, 0 0 18px #ff1e6e;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #ff007f 62%, #7c3aed 100%);
+    box-shadow: 0 0 12px rgba(255, 0, 127, 0.9), 0 0 18px rgba(0, 240, 255, 0.45);
     transform: translate(-50%, -50%);
     z-index: 6;
     display: none;
@@ -1318,38 +1295,190 @@
   }
   .plinko-buckets {
     position: absolute;
-    left: 10px;
-    right: 10px;
+    left: 6px;
+    right: 6px;
     bottom: 8px;
     display: grid;
-    grid-template-columns: repeat(9, 1fr);
-    gap: 3px;
+    gap: 2.5px;
     z-index: 3;
   }
   .plinko-bucket {
-    height: 30px;
-    background: linear-gradient(180deg, rgba(22, 163, 74, 0.52), rgba(14, 20, 38, 0.96));
-    border: 1px solid rgba(255, 209, 102, 0.42);
-    border-radius: 7px;
+    height: 27px;
+    border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 9px;
+    font-size: 8.5px;
     font-weight: 900;
-    color: #fff6d6;
-    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    color: #11131f;
+    background: #ffd166;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+    user-select: none;
+    letter-spacing: -0.3px;
   }
-  .plinko-bucket.festive-high {
-    background: linear-gradient(180deg, rgba(255, 0, 127, 0.65), rgba(110, 86, 207, 0.92));
-    border-color: var(--gold);
+  .plinko-bucket.tier-high {
+    background: linear-gradient(180deg, #9d6bff, #7342e5);
     color: #ffffff;
   }
+  .plinko-bucket.tier-mid {
+    background: linear-gradient(180deg, #f0739c, #d94b7a);
+    color: #ffffff;
+  }
+  .plinko-bucket.tier-warm {
+    background: linear-gradient(180deg, #f3a668, #e08648);
+    color: #161826;
+  }
+  .plinko-bucket.tier-soft {
+    background: linear-gradient(180deg, #edd36e, #d7bc52);
+    color: #161826;
+  }
+  .plinko-bucket.tier-low {
+    background: linear-gradient(180deg, #b8d879, #9bc05c);
+    color: #141822;
+  }
   .plinko-bucket.hit {
-    background: linear-gradient(180deg, var(--gold), #ff9f1c);
-    color: #090b12;
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 0 14px #ffffff;
     border-color: #ffffff;
-    box-shadow: 0 0 14px var(--gold);
-    transform: scale(1.1);
+  }
+
+  .plinko-drop-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6d5dfc, #5643e6);
+    box-shadow: 0 6px 20px rgba(109, 93, 252, 0.38);
+    color: #fff;
+    border: none;
+    border-radius: 13px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .plinko-drop-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .plinko-bet-box {
+    background: #0e1120;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .plinko-bet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .plinko-bet-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #171b30;
+    border-radius: 10px;
+    padding: 6px 10px;
+  }
+  .plinko-bet-input-wrap span {
+    color: var(--cyan);
+    font-weight: 900;
+    font-size: 13px;
+  }
+  .plinko-bet-input-wrap input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    outline: none;
+  }
+  .plinko-quick-btn {
+    background: #171b30;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e6e9ff;
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .plinko-balls-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .plinko-ball-btn {
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #171b30;
+    color: #c8cef0;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .plinko-ball-btn.active {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(110, 86, 207, 0.35));
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .plinko-ctrl-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .plinko-ctrl-box {
+    background: #0e1120;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 8px;
+    text-align: center;
+  }
+  .plinko-ctrl-caption {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 800;
+    margin-bottom: 5px;
+  }
+  .plinko-rows-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .plinko-rows-val {
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff;
+  }
+  .plinko-risk-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .plinko-risk-btn {
+    height: 34px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #121629;
+    color: #c8cef0;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .plinko-risk-btn.active {
+    background: #5b48b8;
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
   }
 
   /* ================== РАКЕТА LIVE + АНИМАЦИЯ УСКОРЕНИЯ ПОСЛЕ 5X ================== */
@@ -1768,12 +1897,12 @@
           <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
         <div class="hub-tile-top">
-          <span class="hub-chip">🎄 XMAS</span>
+          <span class="hub-chip">🎄 PLINKO</span>
           <span class="hub-art">❄️</span>
         </div>
         <div>
           <div class="hub-tile-title">Плинко</div>
-          <div class="hub-tile-sub">1 / 3 / 10 шариков и иксы</div>
+          <div class="hub-tile-sub">1 / 3 / 10 шариков и физика</div>
         </div>
       </div>
 
@@ -1847,7 +1976,7 @@
 
     <div class="neon-card" style="margin-bottom:12px;">
       <div class="card-name">🎟 Активировать купон от админа (/grant)</div>
-      <div class="field-label" style="margin-top:8px;">Вставьте одноразовый купон вида <code>MG1.ID.СУММА.КОД.ПОДПИСЬ</code></div>
+      <div class="field-label" style="margin-top:8px;">Одноразовый купон (сработает только 1 раз навсегда): <code>MG1.ID.СУММА.КОД.ПОДПИСЬ</code></div>
       <input id="claimCodeInput" class="input-neon" type="text" placeholder="MG1.5200591975.10.00.abcdef123456.112233445566">
       <button type="button" class="btn btn-purple" style="width:100%;" onclick="applyClaimCode()">Активировать купон</button>
       <div id="claimCodeOut" class="info-box" style="display:none;"></div>
@@ -2133,24 +2262,9 @@
     </div>
 
     <div id="gpanel-plinko" class="gpanel" style="display:none;">
-      <div class="plinko-top-banner">
-        <span>🎄 НОВОГОДНИЙ ПЛИНКО</span>
-        <span>TON</span>
-      </div>
-
-      <div class="plinko-balls-row">
-        <button type="button" id="plinkoBalls_1" class="plinko-ball-btn active" onclick="selectPlinkoBalls(1)">1 шарик</button>
-        <button type="button" id="plinkoBalls_3" class="plinko-ball-btn" onclick="selectPlinkoBalls(3)">3 шарика</button>
-        <button type="button" id="plinkoBalls_10" class="plinko-ball-btn" onclick="selectPlinkoBalls(10)">10 шариков</button>
-      </div>
-      <input id="plinkoBallsCount" type="hidden" value="1">
+      <div id="plinkoRecentBar" class="plinko-recent-bar"></div>
 
       <div class="plinko-stage" id="plinkoStage">
-        <div class="plinko-grid-lines"></div>
-        <span class="plinko-snow-tag" style="top:14px; left:14px;">❄️</span>
-        <span class="plinko-snow-tag" style="top:18px; right:16px;">🎄</span>
-        <span class="plinko-snow-tag" style="top:115px; left:12px;">✨</span>
-        <span class="plinko-snow-tag" style="top:125px; right:14px;">❄️</span>
         <div class="plinko-ball" id="plinkoBall0"></div>
         <div class="plinko-ball" id="plinkoBall1"></div>
         <div class="plinko-ball" id="plinkoBall2"></div>
@@ -2164,13 +2278,48 @@
         <div class="plinko-buckets" id="plinkoBuckets"></div>
       </div>
 
-      <div class="ton-bet-bar">
-        <button type="button" class="step-btn" onclick="stepBet(-0.5)">−</button>
-        <div class="bet-ton-val"><input id="bet_plinko" type="number" step="0.1" min="0.1" value="1.0"> TON</div>
-        <button type="button" class="step-btn" onclick="stepBet(0.5)">+</button>
+      <button type="button" id="plinkoPlayBtn" class="plinko-drop-btn" onclick="playPlinko()">Бросить шарик</button>
+
+      <div class="plinko-bet-box">
+        <div class="plinko-bet-top">
+          <div class="plinko-bet-input-wrap">
+            <span>❖</span>
+            <input id="bet_plinko" type="number" step="0.1" min="0.1" value="1.0">
+          </div>
+          <button type="button" class="plinko-quick-btn" onclick="plinkoQuickBet('half')">½</button>
+          <button type="button" class="plinko-quick-btn" onclick="plinkoQuickBet('double')">2×</button>
+          <button type="button" class="plinko-quick-btn" onclick="plinkoQuickBet('max')">МАКС</button>
+        </div>
+
+        <div class="plinko-balls-row">
+          <button type="button" id="plinkoBalls_1" class="plinko-ball-btn active" onclick="selectPlinkoBalls(1)">1 шарик</button>
+          <button type="button" id="plinkoBalls_3" class="plinko-ball-btn" onclick="selectPlinkoBalls(3)">3 шарика</button>
+          <button type="button" id="plinkoBalls_10" class="plinko-ball-btn" onclick="selectPlinkoBalls(10)">10 шариков</button>
+        </div>
+        <input id="plinkoBallsCount" type="hidden" value="1">
       </div>
 
-      <button type="button" id="plinkoPlayBtn" class="btn btn-cyan" style="width:100%;" onclick="playPlinko()">Сделать ставку</button>
+      <div class="plinko-ctrl-grid">
+        <div class="plinko-ctrl-box">
+          <div class="plinko-ctrl-caption">Ряды</div>
+          <div class="plinko-rows-bar">
+            <button type="button" class="step-btn" style="width:28px; height:28px; font-size:15px;" onclick="changePlinkoRows(-1)">−</button>
+            <span id="plinkoRowsVal" class="plinko-rows-val">12</span>
+            <button type="button" class="step-btn" style="width:28px; height:28px; font-size:15px;" onclick="changePlinkoRows(1)">+</button>
+          </div>
+        </div>
+        <div class="plinko-ctrl-box">
+          <div class="plinko-ctrl-caption">Иксы</div>
+          <div id="plinkoMultModeLabel" class="plinko-rows-val" style="font-size:11px; color:var(--cyan); line-height:28px;">4,8 … 0,4 … 4,8</div>
+        </div>
+      </div>
+
+      <div class="plinko-risk-row">
+        <button type="button" id="plinkoRisk_low" class="plinko-risk-btn active" onclick="selectPlinkoRisk('low')">Низкий</button>
+        <button type="button" id="plinkoRisk_med" class="plinko-risk-btn" onclick="selectPlinkoRisk('med')">Средний</button>
+        <button type="button" id="plinkoRisk_high" class="plinko-risk-btn" onclick="selectPlinkoRisk('high')">Высокий</button>
+      </div>
+
       <div id="plinkoOut" class="info-box" style="display:none;"></div>
     </div>
 
@@ -2220,9 +2369,10 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v12";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v12";
+  var KEY = "mellstroy_gift_invoices_ton_v13";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v13";
   var STORE_NAME = "app_state";
+  var USED_COUPONS_KEY = "mellstroy_gift_used_coupons_v1";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
   var TONAPI_BASE = "https://tonapi.io/v2/blockchain/accounts/";
@@ -2295,6 +2445,102 @@
 
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
+  function normalizeCouponToken(rawCode) {
+    return String(rawCode || "").trim().replace(/\s+/g, "").toLowerCase();
+  }
+
+  function readUsedCouponsStore() {
+    var list = [];
+    try {
+      var rawLs = localStorage.getItem(USED_COUPONS_KEY) || "[]";
+      var parsedLs = JSON.parse(rawLs);
+      if (Array.isArray(parsedLs)) {
+        for (var i = 0; i < parsedLs.length; i++) {
+          var v = normalizeCouponToken(parsedLs[i]);
+          if (v && list.indexOf(v) === -1) list.push(v);
+        }
+      }
+    } catch (e) {}
+
+    try {
+      var wn = String(window.name || "");
+      var marker = "MG_USED_V1:";
+      var idx = wn.indexOf(marker);
+      if (idx !== -1) {
+        var chunk = wn.slice(idx + marker.length).split("|")[0];
+        var parts = chunk.split(",");
+        for (var j = 0; j < parts.length; j++) {
+          var v2 = normalizeCouponToken(parts[j]);
+          if (v2 && list.indexOf(v2) === -1) list.push(v2);
+        }
+      }
+    } catch (e) {}
+
+    return list;
+  }
+
+  function writeUsedCouponsStore(list) {
+    var clean = [];
+    for (var i = 0; i < (list || []).length; i++) {
+      var v = normalizeCouponToken(list[i]);
+      if (v && clean.indexOf(v) === -1) clean.push(v);
+    }
+    clean = clean.slice(-3000);
+
+    try {
+      localStorage.setItem(USED_COUPONS_KEY, JSON.stringify(clean));
+    } catch (e) {}
+
+    try {
+      var marker = "MG_USED_V1:";
+      var tail = clean.slice(-400).join(",");
+      var wn = String(window.name || "");
+      if (wn.indexOf(marker) !== -1) {
+        wn = wn.replace(/MG_USED_V1:[^|]*/g, marker + tail);
+      } else {
+        wn = (wn ? wn + "|" : "") + marker + tail;
+      }
+      window.name = wn.slice(0, 60000);
+    } catch (e) {}
+
+    openIDB(function(db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(clean, USED_COUPONS_KEY);
+      } catch (e) {}
+    });
+
+    return clean;
+  }
+
+  function isCouponAlreadyUsed(rawCode) {
+    var norm = normalizeCouponToken(rawCode);
+    if (!norm) return false;
+    var storeList = readUsedCouponsStore();
+    if (storeList.indexOf(norm) !== -1) return true;
+    var stList = Array.isArray(state.claimedCodes) ? state.claimedCodes : [];
+    for (var i = 0; i < stList.length; i++) {
+      if (normalizeCouponToken(stList[i]) === norm) return true;
+    }
+    return false;
+  }
+
+  function markCouponUsedForever(rawCode) {
+    var norm = normalizeCouponToken(rawCode);
+    if (!norm) return;
+    if (!Array.isArray(state.claimedCodes)) state.claimedCodes = [];
+    if (state.claimedCodes.indexOf(norm) === -1) {
+      state.claimedCodes.push(norm);
+    }
+    var merged = readUsedCouponsStore();
+    for (var i = 0; i < state.claimedCodes.length; i++) {
+      var k = normalizeCouponToken(state.claimedCodes[i]);
+      if (k && merged.indexOf(k) === -1) merged.push(k);
+    }
+    state.claimedCodes = writeUsedCouponsStore(merged);
+  }
+
   function mergeWithBase(parsed) {
     var out = clone(BASE);
     if (!parsed || typeof parsed !== "object") return out;
@@ -2315,17 +2561,30 @@
     }
     if (Array.isArray(parsed.inventory)) out.inventory = parsed.inventory;
     if (Array.isArray(parsed.cases)) out.cases = parsed.cases;
+
+    var usedUnion = readUsedCouponsStore();
+    for (var i = 0; i < out.claimedCodes.length; i++) {
+      var u = normalizeCouponToken(out.claimedCodes[i]);
+      if (u && usedUnion.indexOf(u) === -1) usedUnion.push(u);
+    }
+    out.claimedCodes = writeUsedCouponsStore(usedUnion);
     return out;
   }
 
   function loadSync() {
     var raw = "";
     try { raw = localStorage.getItem(KEY) || ""; } catch (e) {}
-    if (!raw) return clone(BASE);
+    if (!raw) {
+      var fresh = clone(BASE);
+      fresh.claimedCodes = readUsedCouponsStore();
+      return fresh;
+    }
     try {
       return mergeWithBase(JSON.parse(raw));
     } catch (e) {
-      return clone(BASE);
+      var fallback = clone(BASE);
+      fallback.claimedCodes = readUsedCouponsStore();
+      return fallback;
     }
   }
 
@@ -2352,6 +2611,9 @@
       try {
         var tx = db.transaction(STORE_NAME, "readwrite");
         tx.objectStore(STORE_NAME).put(obj, KEY);
+        if (Array.isArray(obj.claimedCodes)) {
+          tx.objectStore(STORE_NAME).put(obj.claimedCodes, USED_COUPONS_KEY);
+        }
       } catch (e) {}
     });
   }
@@ -2361,8 +2623,24 @@
       if (!db) { cb(null); return; }
       try {
         var tx = db.transaction(STORE_NAME, "readonly");
-        var req = tx.objectStore(STORE_NAME).get(KEY);
-        req.onsuccess = function() { cb(req.result || null); };
+        var store = tx.objectStore(STORE_NAME);
+        var req = store.get(KEY);
+        var reqUsed = store.get(USED_COUPONS_KEY);
+        req.onsuccess = function() {
+          var mainObj = req.result || null;
+          reqUsed.onsuccess = function() {
+            var idbUsed = Array.isArray(reqUsed.result) ? reqUsed.result : [];
+            if (mainObj) {
+              mainObj.claimedCodes = (mainObj.claimedCodes || []).concat(idbUsed);
+              cb(mainObj);
+            } else if (idbUsed.length > 0) {
+              cb({ claimedCodes: idbUsed });
+            } else {
+              cb(null);
+            }
+          };
+          reqUsed.onerror = function() { cb(mainObj); };
+        };
         req.onerror = function() { cb(null); };
       } catch (e) {
         cb(null);
@@ -2702,10 +2980,23 @@
     return Promise.resolve(hmacSha256JsHex(COUPON_SECRET, message));
   }
 
+  var couponRedeemLock = false;
+
   function redeemSignedCoupon(rawCode) {
+    if (couponRedeemLock) {
+      return Promise.resolve({ ok: false, msg: "Купон уже обрабатывается." });
+    }
+    couponRedeemLock = true;
+
     var cleaned = String(rawCode || "").trim();
+    if (isCouponAlreadyUsed(cleaned)) {
+      couponRedeemLock = false;
+      return Promise.resolve({ ok: false, msg: "Этот купон уже был активирован ранее и больше не работает." });
+    }
+
     var parts = cleaned.split(".");
     if (parts[0] !== "MG1" || (parts.length !== 5 && parts.length !== 6)) {
+      couponRedeemLock = false;
       return Promise.resolve({ ok: false, msg: "Неверный купон. Нужен купон, выданный ботом по /grant." });
     }
 
@@ -2725,41 +3016,43 @@
     var amt = round2(amtStr);
 
     if (!/^\d+$/.test(targetUid) || !amt || amt <= 0 || !nonce || !sig) {
+      couponRedeemLock = false;
       return Promise.resolve({ ok: false, msg: "Некорректные данные купона." });
     }
 
     if (String(targetUid) !== String(uid)) {
+      couponRedeemLock = false;
       return Promise.resolve({ ok: false, msg: "Этот купон выдан для другого ID (" + targetUid + ")." });
-    }
-
-    if (!Array.isArray(state.claimedCodes)) state.claimedCodes = [];
-    if (state.claimedCodes.indexOf(cleaned) !== -1) {
-      return Promise.resolve({ ok: false, msg: "Этот купон уже был активирован." });
     }
 
     var payload = targetUid + ":" + amt.toFixed(2) + ":" + nonce;
     return computeHmacHex(payload).then(function(fullHex) {
       if (!fullHex || fullHex.slice(0, 12).toLowerCase() !== sig) {
+        couponRedeemLock = false;
         return { ok: false, msg: "Купон недействителен или подделан." };
       }
 
-      if (state.claimedCodes.indexOf(cleaned) !== -1) {
-        return { ok: false, msg: "Этот купон уже был активирован." };
+      if (isCouponAlreadyUsed(cleaned)) {
+        couponRedeemLock = false;
+        return { ok: false, msg: "Этот купон уже был активирован ранее и больше не работает." };
       }
 
-      state.claimedCodes.push(cleaned);
-      state.claimedCodes = state.claimedCodes.slice(-1000);
+      markCouponUsedForever(cleaned);
       var nextBal = round2(getUserBalance(uid) + amt);
       setUserBalance(uid, nextBal);
       syncBalance();
       save();
       renderProfile();
+      couponRedeemLock = false;
       return {
         ok: true,
         amount: amt,
         balance: nextBal,
-        msg: "Купон активирован! Зачислено +" + amt.toFixed(2) + " TON. Баланс: " + nextBal.toFixed(2) + " TON."
+        msg: "Купон активирован (только 1 раз)! Зачислено +" + amt.toFixed(2) + " TON. Баланс: " + nextBal.toFixed(2) + " TON."
       };
+    }).catch(function() {
+      couponRedeemLock = false;
+      return { ok: false, msg: "Ошибка проверки купона." };
     });
   }
 
@@ -2767,21 +3060,14 @@
     var inp = document.getElementById("claimCodeInput");
     var out = document.getElementById("claimCodeOut");
     var raw = inp ? (inp.value || "").trim() : "";
-    var parts = raw.split(".");
 
     redeemSignedCoupon(raw).then(function(res) {
-      var detail = "";
-      if (!res.ok && (parts.length === 5 || parts.length === 6)) {
-        detail = " [мой uid: " + uid + ", в купоне uid: " + parts[1] + ", частей: " + parts.length + "]";
-      } else if (!res.ok) {
-        detail = " [мой uid: " + uid + ", частей: " + parts.length + "]";
-      }
       if (out) {
         out.style.display = "block";
-        out.textContent = res.msg + detail;
+        out.textContent = res.msg;
       }
       toast(res.ok ? ("Зачислено +" + res.amount.toFixed(2) + " TON") : res.msg);
-      if (res.ok && inp) inp.value = "";
+      if (inp) inp.value = "";
     });
   };
 
@@ -3536,6 +3822,9 @@
     if (gameKey === "plinko") {
       var bCnt = normalizePlinkoBallsCount(document.getElementById("plinkoBallsCount").value || 1);
       syncPlinkoBallsButtons(bCnt);
+      var rLbl = document.getElementById("plinkoRowsVal");
+      if (rLbl) rLbl.textContent = String(plinkoRows);
+      renderPlinkoRecent();
       setTimeout(function() {
         initPlinkoTriangle();
         renderPlinkoBuckets();
@@ -3584,7 +3873,7 @@
     return Math.max(1, Math.min(95, Number(c) || 50));
   }
 
-  /* ================== СЛОТЫ ПОДАРКОВ 5×3 (ПЛАВНАЯ ПРОКРУТКА) ================== */
+  /* ================== СЛОТЫ ПОДАРКОВ 5×3 (СТРОГО ПО ШАНСУ ИЗ АДМИНКИ) ================== */
   var slotGiftPool = [
     { icon: "👑", label: "CROWN", mult: 3.5 },
     { icon: "🧸", label: "BEAR", mult: 2.8 },
@@ -3623,6 +3912,31 @@
   }
   renderSlots5Board();
 
+  function buildNonWinningSlotsGrid() {
+    var grid = new Array(15);
+    for (var row = 0; row < 3; row++) {
+      var line = [];
+      for (var col = 0; col < 5; col++) {
+        line.push(slotGiftPool[Math.floor(Math.random() * slotGiftPool.length)]);
+      }
+      var allSame = true;
+      for (var c = 1; c < 5; c++) {
+        if (line[c].icon !== line[0].icon) {
+          allSame = false;
+          break;
+        }
+      }
+      if (allSame) {
+        var altIdx = (slotGiftPool.indexOf(line[0]) + 1) % slotGiftPool.length;
+        line[4] = slotGiftPool[altIdx];
+      }
+      for (var col2 = 0; col2 < 5; col2++) {
+        grid[row * 5 + col2] = line[col2];
+      }
+    }
+    return grid;
+  }
+
   window.setSlotsSpeed = function(lvl) {
     slotsSpeed = lvl;
     for (var i = 1; i <= 3; i++) {
@@ -3650,14 +3964,11 @@
     var effChance = getChance("slots");
     var hit = (Math.random() * 100) < effChance;
 
-    var targetGrid = [];
-    for (var k = 0; k < 15; k++) {
-      targetGrid.push(slotGiftPool[Math.floor(Math.random() * slotGiftPool.length)]);
-    }
-
+    var targetGrid = buildNonWinningSlotsGrid();
     var winRow = -1;
     var winGift = slotGiftPool[0];
     var winIndices = [];
+
     if (hit) {
       winRow = Math.floor(Math.random() * 3);
       winGift = slotGiftPool[Math.floor(Math.random() * 5)];
@@ -3722,8 +4033,8 @@
       var out = document.getElementById("slotsOut");
       out.style.display = "block";
       out.textContent = winAmount > 0
-        ? ("Линия " + winGift.icon + " " + winGift.label + " собрана! Выигрыш +" + winAmount.toFixed(2) + " TON (" + mult + "x)")
-        : ("Подарки не выстроились в линию — крути ещё!");
+        ? ("Линия " + winGift.icon + " " + winGift.label + " собрана! Выигрыш +" + winAmount.toFixed(2) + " TON (" + mult + "x) • Шанс: " + effChance + "%")
+        : ("Линия не собрана (шанс: " + effChance + "%) — крути ещё!");
       slotsBusy = false;
     }, maxEnd + 80);
   }
@@ -3921,11 +4232,45 @@
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  /* ================== НОВОГОДНИЙ ПЛИНКО (1 / 3 / 10 ШАРИКОВ + 0.3 / 0.6 / 1.0 И Т.Д.) ================== */
-  var plinkoBucketsMults = [10, 4, 1.8, 1.0, 0.6, 0.3, 0.6, 1.0, 1.8, 4, 10];
-  var triRows = 7;
-  var triCoords = [];
+  /* ================== ПЛИНКО: НАСТОЯЩАЯ ФИЗИКА СКАТЫВАНИЯ ПО ТОЧКАМ ================== */
+  var plinkoRows = 12;
+  var plinkoRisk = "low";
+  var plinkoRecent = [1.0, 0.9];
+  var plinkoPegs = [];
   var plinkoBusy = false;
+
+  var PLINKO_MULT_PRESETS = {
+    low:  [4.8, 2.9, 1.7, 1.2, 1.0, 0.9, 0.4, 0.9, 1.0, 1.2, 1.7, 2.9, 4.8],
+    med:  [8.0, 4.0, 2.0, 1.3, 0.9, 0.6, 0.3, 0.6, 0.9, 1.3, 2.0, 4.0, 8.0],
+    high: [15.0, 6.0, 3.0, 1.5, 0.7, 0.4, 0.2, 0.4, 0.7, 1.5, 3.0, 6.0, 15.0]
+  };
+
+  function getPlinkoBucketsArray(rowsCount, riskMode) {
+    var base = PLINKO_MULT_PRESETS[riskMode] || PLINKO_MULT_PRESETS.low;
+    var targetBuckets = Math.max(7, Math.min(13, rowsCount + 1));
+    var start = Math.floor((base.length - targetBuckets) / 2);
+    return base.slice(start, start + targetBuckets);
+  }
+
+  function formatPlinkoMult(val) {
+    var num = Number(val);
+    return (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1).replace(".", ",")) + "x";
+  }
+
+  function renderPlinkoRecent() {
+    var bar = document.getElementById("plinkoRecentBar");
+    if (!bar) return;
+    var list = plinkoRecent.slice(-5);
+    var h = "";
+    for (var i = list.length - 1; i >= 0; i--) {
+      var v = list[i];
+      var cls = "plinko-recent-pill ";
+      if (v >= 1.2) cls += "good";
+      else if (v < 0.7) cls += "low";
+      h += '<span class="' + cls + '">' + formatPlinkoMult(v) + '</span>';
+    }
+    bar.innerHTML = h;
+  }
 
   function normalizePlinkoBallsCount(val) {
     var n = parseInt(val, 10);
@@ -3952,21 +4297,58 @@
     syncPlinkoBallsButtons(cnt);
   };
 
-  function formatMultLabel(val) {
-    var num = Number(val);
-    return (num % 1 === 0 ? num.toFixed(0) : num.toFixed(1)) + "x";
+  window.plinkoQuickBet = function(mode) {
+    if (plinkoBusy) return;
+    var inp = document.getElementById("bet_plinko");
+    if (!inp) return;
+    var cur = round2(inp.value) || 0.5;
+    if (mode === "half") {
+      inp.value = Math.max(0.1, round2(cur / 2)).toFixed(1);
+    } else if (mode === "double") {
+      inp.value = Math.max(0.1, round2(cur * 2)).toFixed(1);
+    } else if (mode === "max") {
+      var bal = getUserBalance(uid);
+      inp.value = Math.max(0.1, round2(bal > 0 ? bal : cur)).toFixed(1);
+    }
+  };
+
+  window.changePlinkoRows = function(delta) {
+    if (plinkoBusy) return;
+    plinkoRows = Math.max(6, Math.min(12, plinkoRows + delta));
+    var lbl = document.getElementById("plinkoRowsVal");
+    if (lbl) lbl.textContent = String(plinkoRows);
+    initPlinkoTriangle();
+    renderPlinkoBuckets();
+  };
+
+  window.selectPlinkoRisk = function(mode) {
+    if (plinkoBusy) return;
+    plinkoRisk = mode;
+    ["low", "med", "high"].forEach(function(k) {
+      var btn = document.getElementById("plinkoRisk_" + k);
+      if (btn) btn.classList.toggle("active", k === mode);
+    });
+    renderPlinkoBuckets();
+  };
+
+  function getBucketColorClass(val) {
+    if (val >= 4.0) return "tier-high";
+    if (val >= 2.0) return "tier-mid";
+    if (val >= 1.2) return "tier-warm";
+    if (val >= 0.95) return "tier-soft";
+    return "tier-low";
   }
 
   function renderPlinkoBuckets() {
     var box = document.getElementById("plinkoBuckets");
     if (!box) return;
-    var visibleMults = plinkoBucketsMults.slice(1, 10);
-    box.style.gridTemplateColumns = "repeat(" + visibleMults.length + ", 1fr)";
+    var buckets = getPlinkoBucketsArray(plinkoRows, plinkoRisk);
+    box.style.gridTemplateColumns = "repeat(" + buckets.length + ", 1fr)";
     var h = "";
-    for (var i = 0; i < visibleMults.length; i++) {
-      var val = visibleMults[i];
-      var cls = "plinko-bucket" + (val >= 1.8 ? " festive-high" : "");
-      h += '<div class="' + cls + '" id="pb_' + i + '">' + formatMultLabel(val) + '</div>';
+    for (var i = 0; i < buckets.length; i++) {
+      var val = buckets[i];
+      var tierCls = getBucketColorClass(val);
+      h += '<div class="plinko-bucket ' + tierCls + '" id="pb_' + i + '">' + formatPlinkoMult(val) + '</div>';
     }
     box.innerHTML = h;
   }
@@ -3978,139 +4360,180 @@
     for (var i = 0; i < old.length; i++) old[i].remove();
 
     var w = stage.clientWidth || 340;
+    var h = stage.clientHeight || 312;
     var centerX = w / 2;
-    var maxCols = 3 + (triRows - 1);
-    var spacingX = Math.min(28, (w - 44) / Math.max(1, maxCols - 1));
-    var spacingY = 25;
-    var topY = 26;
+    var topPegs = 3;
+    var bottomPegs = topPegs + (plinkoRows - 1);
+    var usableW = w - 26;
+    var spacingX = Math.min(25, usableW / Math.max(1, bottomPegs - 1));
+    var topY = 18;
+    var bottomY = h - 50;
+    var spacingY = (bottomY - topY) / Math.max(1, plinkoRows - 1);
 
-    triCoords = [];
-    for (var r = 0; r < triRows; r++) {
-      var count = 3 + r;
+    plinkoPegs = [];
+    for (var r = 0; r < plinkoRows; r++) {
+      var count = topPegs + r;
       var y = topY + r * spacingY;
-      var rowPts = [];
       for (var c = 0; c < count; c++) {
-        var offsetFromCenter = c - (count - 1) / 2;
-        var x = centerX + offsetFromCenter * spacingX;
-        rowPts.push({ x: x, y: y });
-        var peg = document.createElement("div");
-        peg.className = "plinko-peg" + ((r + c) % 2 === 1 ? " alt-peg" : "");
-        peg.style.left = x + "px";
-        peg.style.top = y + "px";
-        stage.appendChild(peg);
+        var x = centerX + (c - (count - 1) / 2) * spacingX;
+        var el = document.createElement("div");
+        el.className = "plinko-peg";
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        stage.appendChild(el);
+        plinkoPegs.push({
+          x: x,
+          y: y,
+          r: 4.0,
+          el: el,
+          lastPing: 0
+        });
       }
-      triCoords.push(rowPts);
     }
   }
 
-  function pickPlinkoBucketIndex(chancePct, len) {
+  function pingPegElement(peg, now) {
+    if (!peg || !peg.el) return;
+    if (now - peg.lastPing < 85) return;
+    peg.lastPing = now;
+    peg.el.classList.add("ping");
+    setTimeout(function() {
+      if (peg.el) peg.el.classList.remove("ping");
+    }, 115);
+  }
+
+  function pickPlinkoTargetBucket(chancePct, len) {
     var mid = Math.floor(len / 2);
     var p = Math.max(0.01, Math.min(0.95, chancePct / 100));
-
     var spread = Math.pow(Math.random(), 1.35 - p * 0.75);
     var maxRadius = Math.max(1, Math.round(mid * (0.25 + p * 0.75)));
     var offset = Math.round(spread * maxRadius);
     var dir = Math.random() < 0.5 ? -1 : 1;
     var idx = mid + dir * offset;
-
     if (idx < 0) idx = 0;
     if (idx >= len) idx = len - 1;
     return idx;
   }
 
-  function launchSinglePlinkoBall(ballIndex, perBallBet, bucketIdx, visibleMults, onDone) {
+  function launchSinglePlinkoBall(ballIndex, perBallBet, targetBucketIdx, buckets, onDone) {
     var stage = document.getElementById("plinkoStage");
     var w = stage.clientWidth || 340;
-    var h = stage.clientHeight || 274;
-    var m = visibleMults[bucketIdx];
-    var win = round2(perBallBet * m);
-
+    var h = stage.clientHeight || 312;
     var ball = document.getElementById("plinkoBall" + ballIndex);
+    var mult = buckets[targetBucketIdx];
+    var win = round2(perBallBet * mult);
+
     if (!ball) {
-      onDone(win, m, bucketIdx);
+      onDone(win, mult, targetBucketIdx);
       return;
     }
 
-    var startX = w / 2 + (Math.random() - 0.5) * 10;
-    var startY = 8;
-    var slotWidth = (w - 20) / visibleMults.length;
-    var finalSlotX = 10 + slotWidth * (bucketIdx + 0.5);
-    var endY = h - 24;
+    var ballRadius = 5.6;
+    var slotWidth = (w - 12) / buckets.length;
+    var targetX = 6 + slotWidth * (targetBucketIdx + 0.5);
+    var floorY = h - 38;
 
-    var waypoints = [{ x: startX, y: startY }];
-    var totalDeltaX = finalSlotX - startX;
-
-    for (var r = 0; r < triCoords.length; r++) {
-      var rowArr = triCoords[r];
-      var progress = (r + 1) / triCoords.length;
-      var targetLineX = startX + totalDeltaX * progress;
-
-      var bestPt = rowArr[0];
-      var bestDist = Infinity;
-      for (var c = 0; c < rowArr.length; c++) {
-        var dist = Math.abs(rowArr[c].x - targetLineX);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestPt = rowArr[c];
-        }
-      }
-
-      var sideSign = (targetLineX >= bestPt.x) ? 1 : -1;
-      var bounceOffsetX = sideSign * Math.min(8, Math.abs(targetLineX - bestPt.x) * 0.5 + 3);
-      waypoints.push({
-        x: bestPt.x + bounceOffsetX,
-        y: bestPt.y - 8
-      });
-    }
-    waypoints.push({ x: finalSlotX, y: endY });
+    var x = w / 2 + (Math.random() - 0.5) * 6;
+    var y = 8;
+    var vx = (targetX - x) * 0.24 + (Math.random() - 0.5) * 12;
+    var vy = 32;
+    var gravity = 500;
+    var lastTime = performance.now();
+    var finished = false;
 
     ball.style.display = "block";
-    ball.style.left = waypoints[0].x + "px";
-    ball.style.top = waypoints[0].y + "px";
+    ball.style.left = x + "px";
+    ball.style.top = y + "px";
 
-    var segCount = waypoints.length - 1;
-    var segDur = 230;
-    var curSeg = 0;
+    function step(now) {
+      if (finished) return;
+      var rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      var dt = Math.min(0.024, Math.max(0.004, rawDt));
 
-    function runSegment() {
-      var p0 = waypoints[curSeg];
-      var p1 = waypoints[curSeg + 1];
-      var t0 = performance.now();
+      var subSteps = 3;
+      var subDt = dt / subSteps;
 
-      function frame(now) {
-        var t = Math.min(1, (now - t0) / segDur);
-        var easeT = t * t;
-        var arcLift = -Math.sin(t * Math.PI) * 5;
-        var x = p0.x + (p1.x - p0.x) * t;
-        var y = p0.y + (p1.y - p0.y) * easeT + arcLift;
-        ball.style.left = x + "px";
-        ball.style.top = y + "px";
+      for (var s = 0; s < subSteps; s++) {
+        vy += gravity * subDt;
 
-        if (t < 1) {
-          requestAnimationFrame(frame);
-        } else {
-          curSeg++;
-          if (curSeg < segCount) {
-            runSegment();
-          } else {
-            var hitBucket = document.getElementById("pb_" + bucketIdx);
-            if (hitBucket) {
-              hitBucket.classList.add("hit");
-              setTimeout(function() {
-                hitBucket.classList.remove("hit");
-              }, 450);
+        var distToGoal = targetX - x;
+        var progressY = Math.max(0, Math.min(1, y / Math.max(1, floorY)));
+        vx += distToGoal * (0.4 + progressY * 1.45) * subDt;
+        vx *= (1 - 0.38 * subDt);
+
+        x += vx * subDt;
+        y += vy * subDt;
+
+        var minX = 12 + ballRadius;
+        var maxX = w - 12 - ballRadius;
+        if (x < minX) {
+          x = minX;
+          vx = Math.abs(vx) * 0.52 + 14;
+        } else if (x > maxX) {
+          x = maxX;
+          vx = -Math.abs(vx) * 0.52 - 14;
+        }
+
+        for (var i = 0; i < plinkoPegs.length; i++) {
+          var peg = plinkoPegs[i];
+          var dx = x - peg.x;
+          var dy = y - peg.y;
+          var minDist = ballRadius + peg.r;
+          var distSq = dx * dx + dy * dy;
+
+          if (distSq < minDist * minDist) {
+            var dist = Math.sqrt(distSq) || 0.001;
+            var nx = dx / dist;
+            var ny = dy / dist;
+
+            var overlap = minDist - dist;
+            x += nx * overlap;
+            y += ny * overlap;
+
+            var vn = vx * nx + vy * ny;
+            if (vn < 0) {
+              var restitution = 0.48;
+              vx -= (1 + restitution) * vn * nx;
+              vy -= (1 + restitution) * vn * ny;
+
+              var biasDir = (targetX >= x) ? 1 : -1;
+              vx += biasDir * (16 + Math.random() * 18);
+              if (vy < 42) vy = 42;
+              pingPegElement(peg, now);
             }
-            setTimeout(function() {
-              ball.style.display = "none";
-            }, 350);
-            onDone(win, m, bucketIdx);
           }
         }
       }
-      requestAnimationFrame(frame);
+
+      ball.style.left = x + "px";
+      ball.style.top = Math.min(floorY, y) + "px";
+
+      if (y >= floorY) {
+        finished = true;
+        ball.style.left = targetX + "px";
+        ball.style.top = floorY + "px";
+
+        var hitBucket = document.getElementById("pb_" + targetBucketIdx);
+        if (hitBucket) {
+          hitBucket.classList.add("hit");
+          setTimeout(function() {
+            hitBucket.classList.remove("hit");
+          }, 420);
+        }
+
+        setTimeout(function() {
+          ball.style.display = "none";
+        }, 260);
+
+        onDone(win, mult, targetBucketIdx);
+        return;
+      }
+
+      requestAnimationFrame(step);
     }
 
-    runSegment();
+    requestAnimationFrame(step);
   }
 
   window.playPlinko = function() {
@@ -4139,7 +4562,7 @@
     initPlinkoTriangle();
     renderPlinkoBuckets();
 
-    var visibleMults = plinkoBucketsMults.slice(1, 10);
+    var buckets = getPlinkoBucketsArray(plinkoRows, plinkoRisk);
     var pChance = getChance("plinko");
     var totalWin = 0;
     var completed = 0;
@@ -4147,12 +4570,16 @@
 
     for (var i = 0; i < ballsCount; i++) {
       (function(idx) {
-        var bucketIdx = pickPlinkoBucketIndex(pChance, visibleMults.length);
-        var delayMs = idx * 140;
+        var bucketIdx = pickPlinkoTargetBucket(pChance, buckets.length);
+        var delayMs = idx * 180;
         setTimeout(function() {
-          launchSinglePlinkoBall(idx, perBallBet, bucketIdx, visibleMults, function(win, m) {
+          launchSinglePlinkoBall(idx, perBallBet, bucketIdx, buckets, function(win, m) {
             totalWin = round2(totalWin + win);
-            multLabels.push(formatMultLabel(m));
+            multLabels.push(formatPlinkoMult(m));
+            plinkoRecent.push(m);
+            if (plinkoRecent.length > 10) plinkoRecent = plinkoRecent.slice(-10);
+            renderPlinkoRecent();
+
             completed++;
             if (completed === ballsCount) {
               setUserBalance(uid, getUserBalance(uid) + totalWin);
@@ -4160,7 +4587,7 @@
               save();
               var out = document.getElementById("plinkoOut");
               out.style.display = "block";
-              out.textContent = "🎄 Шариков: " + ballsCount + " (" + multLabels.join(", ") + ") — начислено " + totalWin.toFixed(2) + " TON";
+              out.textContent = "Шариков: " + ballsCount + " (" + multLabels.join(", ") + ") — начислено " + totalWin.toFixed(2) + " TON";
               plinkoBusy = false;
               if (playBtn) playBtn.disabled = false;
             }
@@ -4608,7 +5035,7 @@
     };
     save();
     if (showToast) {
-      toast("Шансы игр сохранены (Мины: " + state.gameChances.mines + "%)");
+      toast("Шансы игр сохранены (Слоты: " + state.gameChances.slots + "%, Плинко: " + state.gameChances.plinko + "%)");
     }
   };
 
@@ -4920,11 +5347,13 @@
   }
 
   window.resetState = function() {
+    var preservedCoupons = readUsedCouponsStore();
     stopAutoDepositLoop();
     state = clone(BASE);
+    state.claimedCodes = writeUsedCouponsStore(preservedCoupons);
     save();
     renderAll();
-    toast("Данные сброшены, баланс 0.00");
+    toast("Данные сброшены, баланс 0.00 (использованные купоны сохранены)");
   };
 
   function renderAll() {
@@ -4947,6 +5376,7 @@
       state = mergeWithBase(idbData);
       renderAll();
     } else {
+      state.claimedCodes = writeUsedCouponsStore(readUsedCouponsStore());
       save();
     }
     syncCasesFromCloud();
