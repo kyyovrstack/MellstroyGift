@@ -3854,13 +3854,19 @@
 
     if (roll < cChance) {
       var tier = Math.random();
-      if (tier < 0.045) {
-        return round2(30.0 + Math.random() * 20.0);
+      if (tier < 0.035) {
+        return round2(20.0 + Math.random() * 30.0);
       }
-      if (tier < 0.24) {
-        return round2(6.0 + Math.random() * 22.0);
+      if (tier < 0.175) {
+        return round2(15.0 + Math.random() * 5.0);
       }
-      return round2(1.6 + Math.random() * 4.4);
+      if (tier < 0.425) {
+        return round2(10.0 + Math.random() * 5.0);
+      }
+      if (tier < 0.68) {
+        return round2(5.0 + Math.random() * 5.0);
+      }
+      return round2(1.6 + Math.random() * 3.4);
     }
 
     return round2(1.05 + Math.random() * 0.55);
@@ -4027,10 +4033,15 @@
     }
 
     if (livePhase === "flying") {
-      var step = liveMult >= 15 ? 0.18 : (liveMult >= 5 ? 0.08 : 0.035);
+      var step = liveMult >= 15 ? 0.32 : (liveMult >= 5 ? 0.16 : 0.035);
       liveMult = round2(liveMult + step);
-      var prog = Math.min(1, Math.log10(Math.max(1, liveMult)) / Math.log10(50));
-      rocket.style.transition = "transform 0.14s linear";
+
+      var baseProg = Math.min(1, Math.log10(Math.max(1, liveMult)) / Math.log10(25));
+      var boostAfter5 = liveMult > 5 ? Math.min(0.28, (liveMult - 5) * 0.018) : 0;
+      var prog = Math.min(1, baseProg + boostAfter5);
+      var transDur = liveMult > 5 ? "0.1s" : "0.14s";
+
+      rocket.style.transition = "transform " + transDur + " linear";
       rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
 
       for (var i = 0; i < crashBots.length; i++) {
