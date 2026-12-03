@@ -1224,7 +1224,7 @@
     color: #fff;
   }
 
-  /* ================== ПЛИНКО С ФИЗИКОЙ СКАТЫВАНИЯ ПО ТОЧКАМ ================== */
+  /* ================== ПЛИНКО ================== */
   .plinko-recent-bar {
     display: flex;
     align-items: center;
@@ -1481,7 +1481,7 @@
     color: #ffffff;
   }
 
-  /* ================== РАКЕТА LIVE + АНИМАЦИЯ УСКОРЕНИЯ ПОСЛЕ 5X ================== */
+  /* ================== РАКЕТКА LIVE + АНИМАЦИЯ УСКОРЕНИЯ ПОСЛЕ 5X ================== */
   .crash-history-strip {
     display: flex;
     gap: 5px;
@@ -4006,7 +4006,7 @@
     return norm;
   }
 
-  /* ================== СЛОТЫ ПОДАРКОВ 5×3 (СТРОГО ПО ШАНСУ ИЗ АДМИНКИ) ================== */
+  /* ================== СЛОТЫ ПОДАРКОВ 5×3 ================== */
   var slotGiftPool = [
     { icon: "👑", label: "CROWN", mult: 3.5 },
     { icon: "🧸", label: "BEAR", mult: 2.8 },
@@ -4184,7 +4184,7 @@
     }
   };
 
-  /* ================== МИНЫ (3 / 5 / 10 + БЕЗОПАСНЫЙ ПЕРВЫЙ КЛИК + ШАНС ИЗ АДМИНКИ) ================== */
+  /* ================== МИНЫ (3 / 5 / 10 + ЖИВОЙ БАЛАНС ПОБЕД/ПОРАЖЕНИЙ И ПЛЮС НА ДИСТАНЦИИ) ================== */
   var mActive = false, mBet = 0, mBombs = [], mOpen = 0, mBombCnt = 3;
 
   function normalizeAllowedMinesCount(val) {
@@ -4222,12 +4222,12 @@
   function getMinesProgressionParams(bombsCount) {
     var b = normalizeAllowedMinesCount(bombsCount);
     if (b === 10) {
-      return { startMult: 1.25, ratio: 1.25 };
+      return { startMult: 1.24, ratio: 1.26 };
     }
     if (b === 5) {
-      return { startMult: 1.12, ratio: 1.14 };
+      return { startMult: 1.12, ratio: 1.15 };
     }
-    return { startMult: 1.05, ratio: 1.087 };
+    return { startMult: 1.05, ratio: 1.09 };
   }
 
   function calcMinesMult(openCount, bombsCount) {
@@ -4285,7 +4285,7 @@
 
     var out = document.getElementById("minesOut");
     out.style.display = "block";
-    out.textContent = "Раунд начат (мин: " + cnt + ", шанс: " + getChance("mines") + "%). Открывайте клетки и забирайте выигрыш.";
+    out.textContent = "Раунд начат (мин: " + cnt + "). Открывайте клетки и забирайте выигрыш.";
   };
 
   function revealAllMines(hitIdx) {
@@ -4329,14 +4329,33 @@
     }
   }
 
+  function computeMinesSafeChance(openSoFar, bombsCount, adminChancePct) {
+    var b = normalizeAllowedMinesCount(bombsCount);
+    var remainingTotal = Math.max(2, 25 - openSoFar);
+    var remainingBombs = Math.min(b, remainingTotal - 1);
+    var boardRatioPct = ((remainingTotal - remainingBombs) / remainingTotal) * 100;
+    var adminFactor = Math.max(0.65, Math.min(1.15, (Number(adminChancePct) || 70) / 70));
+
+    if (openSoFar === 0) {
+      var firstBase = b === 5 ? 81 : (b === 10 ? 70 : 86);
+      return Math.max(50, Math.min(92, firstBase * (0.88 + 0.12 * adminFactor)));
+    }
+
+    var nextMult = calcMinesMult(openSoFar + 1, b);
+    var stepPenalty = Math.pow(0.84, openSoFar);
+    var multFactor = Math.max(0.45, Math.min(0.92, 0.88 / Math.pow(nextMult, 0.35)));
+    var safePct = boardRatioPct * stepPenalty * multFactor * adminFactor;
+    return Math.max(15, Math.min(78, safePct));
+  }
+
   window.hitMine = function(idx) {
     if (!mActive) return;
     var btn = document.getElementById("mb_" + idx);
     if (!btn || btn.disabled) return;
     btn.disabled = true;
 
-    var baseWinChance = getChance("mines");
-    var effectiveSafeChance = mOpen === 0 ? Math.max(85, baseWinChance + 25) : baseWinChance;
+    var adminChance = getChance("mines");
+    var effectiveSafeChance = computeMinesSafeChance(mOpen, mBombCnt, adminChance);
     var isSafe = (Math.random() * 100) < effectiveSafeChance;
 
     if (!isSafe) {
@@ -4381,7 +4400,7 @@
     document.getElementById("minesOut").textContent = "Выведено +" + win.toFixed(2) + " TON (" + mult.toFixed(2) + "x)!";
   };
 
-  /* ================== ПЛИНКО: НАСТОЯЩАЯ ФИЗИКА СКАТЫВАНИЯ ПО ТОЧКАМ ================== */
+  /* ================== ПЛИНКО: ЧЕСТНАЯ ФИЗИКА БЕЗ ТЕЛЕПОРТАЦИИ ================== */
   var plinkoRows = 12;
   var plinkoRisk = "low";
   var plinkoRecent = [1.0, 0.9];
@@ -4551,42 +4570,29 @@
     }, 115);
   }
 
-  function pickPlinkoTargetBucket(chancePct, len) {
-    var mid = Math.floor(len / 2);
-    var p = Math.max(0.01, Math.min(0.95, chancePct / 100));
-    var spread = Math.pow(Math.random(), 1.35 - p * 0.75);
-    var maxRadius = Math.max(1, Math.round(mid * (0.25 + p * 0.75)));
-    var offset = Math.round(spread * maxRadius);
-    var dir = Math.random() < 0.5 ? -1 : 1;
-    var idx = mid + dir * offset;
-    if (idx < 0) idx = 0;
-    if (idx >= len) idx = len - 1;
-    return idx;
-  }
-
-  function launchSinglePlinkoBall(ballIndex, perBallBet, targetBucketIdx, buckets, onDone) {
+  function launchSinglePlinkoBall(ballIndex, perBallBet, buckets, chancePct, onDone) {
     var stage = document.getElementById("plinkoStage");
     var w = stage.clientWidth || 340;
     var h = stage.clientHeight || 312;
     var ball = document.getElementById("plinkoBall" + ballIndex);
-    var mult = buckets[targetBucketIdx];
-    var win = round2(perBallBet * mult);
 
     if (!ball) {
-      onDone(win, mult, targetBucketIdx);
+      var fallbackIdx = Math.floor(buckets.length / 2);
+      var fallbackMult = buckets[fallbackIdx];
+      onDone(round2(perBallBet * fallbackMult), fallbackMult, fallbackIdx);
       return;
     }
 
     var ballRadius = 5.6;
-    var slotWidth = (w - 12) / buckets.length;
-    var targetX = 6 + slotWidth * (targetBucketIdx + 0.5);
     var floorY = h - 38;
+    var centerX = w / 2;
+    var pBias = Math.max(0.01, Math.min(0.95, (Number(chancePct) || 55) / 100));
 
-    var x = w / 2 + (Math.random() - 0.5) * 6;
+    var x = centerX + (Math.random() - 0.5) * 8;
     var y = 8;
-    var vx = (targetX - x) * 0.24 + (Math.random() - 0.5) * 12;
-    var vy = 32;
-    var gravity = 500;
+    var vx = (Math.random() - 0.5) * 28;
+    var vy = 28;
+    var gravity = 510;
     var lastTime = performance.now();
     var finished = false;
 
@@ -4605,11 +4611,7 @@
 
       for (var s = 0; s < subSteps; s++) {
         vy += gravity * subDt;
-
-        var distToGoal = targetX - x;
-        var progressY = Math.max(0, Math.min(1, y / Math.max(1, floorY)));
-        vx += distToGoal * (0.4 + progressY * 1.45) * subDt;
-        vx *= (1 - 0.38 * subDt);
+        vx *= (1 - 0.25 * subDt);
 
         x += vx * subDt;
         y += vy * subDt;
@@ -4618,10 +4620,10 @@
         var maxX = w - 12 - ballRadius;
         if (x < minX) {
           x = minX;
-          vx = Math.abs(vx) * 0.52 + 14;
+          vx = Math.abs(vx) * 0.56 + 16;
         } else if (x > maxX) {
           x = maxX;
-          vx = -Math.abs(vx) * 0.52 - 14;
+          vx = -Math.abs(vx) * 0.56 - 16;
         }
 
         for (var i = 0; i < plinkoPegs.length; i++) {
@@ -4642,28 +4644,40 @@
 
             var vn = vx * nx + vy * ny;
             if (vn < 0) {
-              var restitution = 0.48;
+              var restitution = 0.52;
               vx -= (1 + restitution) * vn * nx;
               vy -= (1 + restitution) * vn * ny;
 
-              var biasDir = (targetX >= x) ? 1 : -1;
-              vx += biasDir * (16 + Math.random() * 18);
-              if (vy < 42) vy = 42;
+              var edgeDist = Math.abs(x - centerX);
+              var isOuter = edgeDist > w * 0.16;
+              var pullToCenter = isOuter ? (pBias > 0.5 ? -1 : 1) : (Math.random() < 0.5 ? -1 : 1);
+              var kick = (20 + Math.random() * 24) * pullToCenter;
+              vx += kick;
+              if (vy < 44) vy = 44;
               pingPegElement(peg, now);
             }
           }
         }
       }
 
+      var clampedY = Math.min(floorY, y);
       ball.style.left = x + "px";
-      ball.style.top = Math.min(floorY, y) + "px";
+      ball.style.top = clampedY + "px";
 
       if (y >= floorY) {
         finished = true;
-        ball.style.left = targetX + "px";
+        var innerW = Math.max(1, w - 12);
+        var relX = Math.max(0, Math.min(innerW - 0.001, x - 6));
+        var landedBucketIdx = Math.floor((relX / innerW) * buckets.length);
+        if (landedBucketIdx < 0) landedBucketIdx = 0;
+        if (landedBucketIdx >= buckets.length) landedBucketIdx = buckets.length - 1;
+
+        var landedMult = buckets[landedBucketIdx];
+        var landedWin = round2(perBallBet * landedMult);
+
         ball.style.top = floorY + "px";
 
-        var hitBucket = document.getElementById("pb_" + targetBucketIdx);
+        var hitBucket = document.getElementById("pb_" + landedBucketIdx);
         if (hitBucket) {
           hitBucket.classList.add("hit");
           setTimeout(function() {
@@ -4675,7 +4689,7 @@
           ball.style.display = "none";
         }, 260);
 
-        onDone(win, mult, targetBucketIdx);
+        onDone(landedWin, landedMult, landedBucketIdx);
         return;
       }
 
@@ -4719,10 +4733,9 @@
 
     for (var i = 0; i < ballsCount; i++) {
       (function(idx) {
-        var bucketIdx = pickPlinkoTargetBucket(pChance, buckets.length);
         var delayMs = idx * 180;
         setTimeout(function() {
-          launchSinglePlinkoBall(idx, perBallBet, bucketIdx, buckets, function(win, m) {
+          launchSinglePlinkoBall(idx, perBallBet, buckets, pChance, function(win, m) {
             totalWin = round2(totalWin + win);
             multLabels.push(formatPlinkoMult(m));
             plinkoRecent.push(m);
@@ -5446,41 +5459,44 @@
     var st = document.getElementById("adminStatus");
     var body = document.getElementById("adminBody");
     if (!hasAdmin()) {
-      if (st) st.textContent = "Доступ запрещён";
+      if (st) st.textContent = "Доступ к админ-панели закрыт (ID " + uid + ")";
       if (body) body.style.display = "none";
       return;
     }
-    if (st) st.textContent = "Режим администратора активен (ID: " + uid + ")";
+    if (st) st.textContent = "Режим администратора активен (ID " + uid + ")";
     if (body) body.style.display = "block";
 
-    var cCrash = document.getElementById("admChanceCrash");
-    var cSlots = document.getElementById("admChanceSlots");
-    var cPlinko = document.getElementById("admChancePlinko");
-    var cMines = document.getElementById("admChanceMines");
+    var elCrash = document.getElementById("admChanceCrash");
+    var elSlots = document.getElementById("admChanceSlots");
+    var elPlinko = document.getElementById("admChancePlinko");
+    var elMines = document.getElementById("admChanceMines");
 
-    if (cCrash) cCrash.value = String(getChance("crash"));
-    if (cSlots) cSlots.value = String(getChance("slots"));
-    if (cPlinko) cPlinko.value = String(getChance("plinko"));
-    if (cMines) cMines.value = String(getChance("mines"));
+    if (elCrash && document.activeElement !== elCrash) elCrash.value = getChance("crash");
+    if (elSlots && document.activeElement !== elSlots) elSlots.value = getChance("slots");
+    if (elPlinko && document.activeElement !== elPlinko) elPlinko.value = getChance("plinko");
+    if (elMines && document.activeElement !== elMines) elMines.value = getChance("mines");
 
-    var tSel = document.getElementById("targetCaseSelect");
-    var eSel = document.getElementById("editCaseSelect");
-    var prevTarget = preferredTargetId != null ? String(preferredTargetId) : (tSel ? tSel.value : "");
-    var prevEdit = preferredEditId != null ? String(preferredEditId) : (eSel ? eSel.value : "");
+    var selTarget = document.getElementById("targetCaseSelect");
+    var selEdit = document.getElementById("editCaseSelect");
+    var prevTarget = preferredTargetId != null ? String(preferredTargetId) : (selTarget ? selTarget.value : "");
+    var prevEdit = preferredEditId != null ? String(preferredEditId) : (selEdit ? selEdit.value : "");
 
     var opts = "";
     for (var i = 0; i < state.cases.length; i++) {
-      var c = state.cases[i];
-      opts += '<option value="' + c.id + '">' + esc(c.name) + ' (' + round2(c.price).toFixed(2) + ' TON)</option>';
+      opts += '<option value="' + state.cases[i].id + '">' + esc(state.cases[i].name) + ' (' + round2(state.cases[i].price).toFixed(2) + ' TON)</option>';
     }
-    if (tSel) {
-      tSel.innerHTML = opts;
-      if (prevTarget && getCaseById(prevTarget)) tSel.value = prevTarget;
+
+    if (selTarget) {
+      selTarget.innerHTML = opts || '<option value="">Нет кейсов</option>';
+      if (prevTarget && getCaseById(prevTarget)) selTarget.value = prevTarget;
+      else if (state.cases[0]) selTarget.value = String(state.cases[0].id);
     }
-    if (eSel) {
-      eSel.innerHTML = opts;
-      if (prevEdit && getCaseById(prevEdit)) eSel.value = prevEdit;
-      renderSelectedCaseEditor(eSel.value);
+
+    if (selEdit) {
+      selEdit.innerHTML = opts || '<option value="">Нет кейсов</option>';
+      if (prevEdit && getCaseById(prevEdit)) selEdit.value = prevEdit;
+      else if (state.cases[0]) selEdit.value = String(state.cases[0].id);
+      renderSelectedCaseEditor(selEdit.value);
     }
   }
 
@@ -5488,40 +5504,37 @@
     var box = document.getElementById("profileDetails");
     if (!box) return;
     var bal = getUserBalance(uid);
-    var myWithdrawals = (state.withdrawals || []).filter(function(w) {
+    var myWds = (state.withdrawals || []).filter(function(w) {
       return String(w.user_id || w.userId) === String(uid);
     });
     var wdHtml = "";
-    if (myWithdrawals.length > 0) {
-      wdHtml += "<br><b>Мои заявки на вывод:</b>";
-      for (var i = 0; i < myWithdrawals.length; i++) {
-        var mw = myWithdrawals[i];
-        var st = mw.status || "pending";
-        var stText = st === "approved" ? "Принято" : (st === "rejected" ? "Отклонена" : "Ожидает");
-        wdHtml += "<br>• " + round2(mw.amount).toFixed(2) + " TON -> " + esc(mw.address) + " — <b>" + stText + "</b>";
-        if (st === "rejected") {
-          wdHtml += " (Причина: " + esc(mw.reject_reason || "Не указана") + ")";
-        }
-        if (st === "approved") {
-          wdHtml += " (Ton были зачислены на ваш криптокошелек)";
-        }
-      }
+    for (var i = 0; i < myWds.length; i++) {
+      var w = myWds[i];
+      var st = w.status || "pending";
+      var label = st === "approved" ? "Принято" : (st === "rejected" ? "Отклонена" : "Ожидает");
+      wdHtml += '<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.08);">' +
+        '<b>Вывод ' + round2(w.amount).toFixed(2) + ' TON</b> — <span>' + esc(label) + '</span>' +
+        (st === "rejected" && w.reject_reason ? '<br><span style="color:#fca5a5;">Причина: ' + esc(w.reject_reason) + '</span>' : '') +
+        (st === "approved" ? '<br><span style="color:#4ade80;">Ton были зачислены на ваш криптокошелек</span>' : '') +
+      '</div>';
     }
 
     box.innerHTML =
-      "<b>ID игрока:</b> " + esc(uid) +
-      "<br><b>Баланс:</b> " + bal.toFixed(2) + " TON" +
-      "<br><b>Подарков в инвентаре:</b> " + (state.inventory ? state.inventory.length : 0) +
-      wdHtml;
+      "<b>ID игрока:</b> " + uid + "<br>" +
+      "<b>Баланс:</b> " + bal.toFixed(2) + " TON<br>" +
+      "<b>Подарков в инвентаре:</b> " + state.inventory.length + "<br>" +
+      "<b>Кошелёк депозита:</b> " + esc(DEPOSIT_ADDRESS) +
+      (wdHtml ? "<br><b>Мои заявки на вывод:</b>" + wdHtml : "");
   }
 
   window.resetState = function() {
-    var preservedUsed = readUsedCouponsStore();
+    if (!confirm("Сбросить локальные данные?")) return;
+    stopAutoDepositLoop();
+    var keepCoupons = readUsedCouponsStore();
     state = clone(BASE);
-    state.claimedCodes = writeUsedCouponsStore(preservedUsed);
-    setUserBalance(uid, 0.0);
-    syncBalance();
+    state.claimedCodes = writeUsedCouponsStore(keepCoupons);
     save();
+    syncBalance();
     renderAll();
     toast("Данные сброшены");
   };
@@ -5529,37 +5542,28 @@
   function renderAll() {
     applyAdminVisibility();
     syncBalance();
-    renderInvoiceUI();
     renderCases();
     renderInventory();
     renderProfile();
-    renderCrashHistory();
-    renderPlinkoRecent();
+    renderInvoiceUI();
     if (hasAdmin()) {
       renderAdmin();
       renderWithdrawalsSection();
     }
   }
 
-  loadFromIDB(function(idbState) {
-    if (idbState && typeof idbState === "object") {
-      var fromStorage = loadSync();
-      var merged = mergeWithBase(Object.assign({}, idbState, fromStorage));
-      var usedA = Array.isArray(idbState.claimedCodes) ? idbState.claimedCodes : [];
-      var usedB = Array.isArray(fromStorage.claimedCodes) ? fromStorage.claimedCodes : [];
-      var usedC = readUsedCouponsStore();
-      merged.claimedCodes = writeUsedCouponsStore(usedA.concat(usedB).concat(usedC));
-      state = merged;
-      save();
+  loadFromIDB(function(idbData) {
+    if (idbData && typeof idbData === "object") {
+      state = mergeWithBase(idbData);
       renderAll();
     }
-    syncUsedCouponsFromSupabase();
     syncCasesFromCloud();
+    syncUsedCouponsFromSupabase();
   });
 
   renderAll();
-  syncUsedCouponsFromSupabase();
   syncCasesFromCloud();
+  syncUsedCouponsFromSupabase();
 })();
 </script>
 </body>
