@@ -1260,7 +1260,7 @@
     left: 16px;
     bottom: 16px;
     font-size: 32px;
-    transition: transform 0.1s linear;
+    transition: transform 0.14s linear;
     filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.7));
   }
 
@@ -3627,7 +3627,6 @@
     var mid = Math.floor(arr.length / 2);
     var p = Math.max(0.01, Math.min(0.95, chancePct / 100));
 
-    // Чем выше шанс в админке, тем сильнее смещение от центра (0.3x/0.6x) к краям (1.1x..12x)
     var spread = Math.pow(Math.random(), 1.35 - p * 0.75);
     var maxRadius = Math.max(1, Math.round(mid * (0.25 + p * 0.75)));
     var offset = Math.round(spread * maxRadius);
@@ -3855,15 +3854,12 @@
 
     if (roll < cChance) {
       var tier = Math.random();
-      // Редкий полёт до 30x–50x
       if (tier < 0.045) {
         return round2(30.0 + Math.random() * 20.0);
       }
-      // Средне-высокие иксы 6x–28x
       if (tier < 0.24) {
         return round2(6.0 + Math.random() * 22.0);
       }
-      // Обычные хорошие иксы 1.6x–6x
       return round2(1.6 + Math.random() * 4.4);
     }
 
@@ -4022,7 +4018,7 @@
     if (!rocket) return;
 
     if (livePhase === "waiting") {
-      liveCountdown = Math.max(0, liveCountdown - 0.13);
+      liveCountdown = Math.max(0, liveCountdown - 0.14);
       updateCrashUI();
       if (liveCountdown <= 0) {
         launchFlyingRound();
@@ -4031,9 +4027,10 @@
     }
 
     if (livePhase === "flying") {
-      var step = liveMult >= 15 ? 0.35 : (liveMult >= 5 ? 0.16 : 0.07);
+      var step = liveMult >= 15 ? 0.18 : (liveMult >= 5 ? 0.08 : 0.035);
       liveMult = round2(liveMult + step);
-      var prog = Math.min(1, Math.log10(Math.max(1, liveMult)) / Math.log10(35));
+      var prog = Math.min(1, Math.log10(Math.max(1, liveMult)) / Math.log10(50));
+      rocket.style.transition = "transform 0.14s linear";
       rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
 
       for (var i = 0; i < crashBots.length; i++) {
@@ -4070,7 +4067,7 @@
         }, 2200);
       }
     }
-  }, 130);
+  }, 150);
 
   /* ================== ВЫВОДЫ, КУПОНЫ, АДМИНКА ================== */
   window.submitWithdrawRequest = function() {
