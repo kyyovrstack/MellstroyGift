@@ -1959,9 +1959,6 @@
         <div class="corner-garland">
           <span class="bulb"></span><span class="bulb"></span><span class="bulb"></span><span class="bulb"></span>
         </div>
-        <div class="hub-tile-top">
-          <span class="hub-chip">🎄 PLINKO</span>
-        </div>
         <div class="hub-tile-bottom">
           <div class="hub-tile-title">Плинко</div>
           <div class="hub-tile-sub">1 / 3 / 10 шариков и физика</div>
@@ -5592,114 +5589,93 @@
     var playBtn = document.getElementById("plinkoPlayBtn");
     if (playBtn) playBtn.disabled = true;
 
-    if (!plinkoPegs.length || !plinkoSlots.length) {
-      rebuildPlinkoBoardGeometry();
-    }
-
     persistUserBalance(uid, curBal - totalCost, true);
+    rebuildPlinkoBoardGeometry();
 
-    var effChance = getChance("plinko");
     var totalWin = 0;
     var landedCount = 0;
     var multLabels = [];
-    var out = document.getElementById("plinkoOut");
+    var effChance = getChance("plinko");
 
-    function finalizeBallLanding(winAmt, multVal) {
-      totalWin = round2(totalWin + winAmt);
-      landedCount += 1;
-      multLabels.push(formatPlinkoMult(multVal));
-      plinkoRecent.push(multVal);
-      if (plinkoRecent.length > 12) plinkoRecent.shift();
-      renderPlinkoRecent();
+    function spawnBall(idx) {
+      var startX = plinkoBoardW / 2 + (Math.random() - 0.5) * 14;
+      var initVx = (Math.random() - 0.5) * 44;
+      var initVy = 28 + Math.random() * 14;
+      SoundFX.plinkoBallLaunch();
 
-      if (landedCount === ballsCount) {
-        if (totalWin > 0) {
-          persistUserBalance(uid, getUserBalance(uid) + totalWin, true);
+      plinkoActiveBalls.push({
+        id: idx,
+        x: startX,
+        y: 8,
+        vx: initVx,
+        vy: initVy,
+        perBallBet: perBallBet,
+        trail: [],
+        onLanded: function(winAmt, landedMult) {
+          totalWin = round2(totalWin + winAmt);
+          landedCount += 1;
+          multLabels.push(formatPlinkoMult(landedMult));
+          plinkoRecent.push(landedMult);
+          if (plinkoRecent.length > 5) plinkoRecent.shift();
+          renderPlinkoRecent();
+
+          if (landedCount >= ballsCount) {
+            if (totalWin > 0) {
+              persistUserBalance(uid, getUserBalance(uid) + totalWin, true);
+            }
+            SoundFX.plinkoBatchSummary(totalWin, totalCost);
+            var out = document.getElementById("plinkoOut");
+            if (out) {
+              out.style.display = "block";
+              out.textContent =
+                "Шариков: " + ballsCount + " • Выпало: " + multLabels.join(", ") +
+                " • Выигрыш: +" + totalWin.toFixed(2) + " TON (шанс: " + effChance + "%)";
+            }
+            showPlinkoSummaryBanner(ballsCount, multLabels, totalWin, totalCost);
+            plinkoBusy = false;
+            if (playBtn) playBtn.disabled = false;
+          }
         }
-        if (ballsCount > 1) {
-          SoundFX.plinkoBatchSummary(totalWin, totalCost);
-          showPlinkoSummaryBanner(ballsCount, multLabels, totalWin, totalCost);
-        }
-        var net = round2(totalWin - totalCost);
-        if (out) {
-          out.style.display = "block";
-          out.textContent =
-            "Шариков: " + ballsCount +
-            " • Выпало: " + multLabels.join(", ") +
-            " • Выигрыш: +" + totalWin.toFixed(2) + " TON" +
-            " • Итог: " + (net >= 0 ? "+" : "") + net.toFixed(2) + " TON" +
-            " • Шанс: " + effChance + "%";
-        }
-        plinkoBusy = false;
-        if (playBtn) playBtn.disabled = false;
-      }
+      });
     }
 
-    var centerX = plinkoBoardW / 2;
+    var staggerMs = ballsCount === 10 ? 120 : (ballsCount === 3 ? 170 : 0);
     for (var i = 0; i < ballsCount; i++) {
-      (function(ballIndex) {
-        setTimeout(function() {
-          SoundFX.plinkoBallLaunch();
-          var spreadX = (Math.random() - 0.5) * 14;
-          var startVx = (Math.random() - 0.5) * 32;
-          plinkoActiveBalls.push({
-            x: centerX + spreadX,
-            y: 8,
-            vx: startVx,
-            vy: 30,
-            perBallBet: perBallBet,
-            trail: [],
-            onLanded: function(winAmt, multVal) {
-              finalizeBallLanding(winAmt, multVal);
-            }
-          });
-        }, ballIndex * 190);
-      })(i);
+      if (i === 0) {
+        spawnBall(0);
+      } else {
+        (function(ballIndex) {
+          setTimeout(function() {
+            spawnBall(ballIndex);
+          }, ballIndex * staggerMs);
+        })(i);
+      }
     }
   };
 
-  var liveRoundNumber = 1;
+  var liveRoundNum = 1;
   var livePhase = "waiting";
-  var liveCountdown = 6;
-  var liveMult = 1.00;
-  var liveCrashPoint = 2.40;
+  var liveCountdownSec = 6;
+  var liveMult = 1.0;
+  var liveCrashPoint = 2.4;
   var liveUserBet = 0;
   var liveUserCashed = false;
-  var liveCrashTickCounter = 0;
+  var liveUserWin = 0;
   var liveBots = [];
 
-  var BOT_NAMES = [
-    "CryptoWolf", "NeonFox", "TonHunter", "LuckyAce",
-    "StarDust", "Vortex99", "FrostByte", "SkyWalker",
-    "NightOwl", "GoldRush", "TurboCat", "HyperNova"
-  ];
-
-  function generateLiveBotsForRound() {
-    var count = 3 + Math.floor(Math.random() * 4);
-    var shuffled = BOT_NAMES.slice().sort(function() { return Math.random() - 0.5; });
-    var list = [];
-    for (var i = 0; i < count; i++) {
-      var betAmt = round2(0.2 + Math.random() * 4.5);
-      var targetX = round2(1.15 + Math.pow(Math.random(), 1.8) * 6.5);
-      list.push({
-        nick: shuffled[i] || ("Player_" + (i + 1)),
-        bet: betAmt,
-        targetX: targetX,
-        cashedAt: null
-      });
-    }
-    return list;
-  }
+  var BOT_NAMES = ["НеонКот", "TON_Hunter", "Krypton", "MellFan", "StarWave", "IceFox", "TurboX", "Frosty"];
 
   function renderCrashHistory() {
     var strip = document.getElementById("crashHistoryStrip");
     if (!strip) return;
-    var hist = Array.isArray(state.crashHistory) ? state.crashHistory.slice(-10) : [];
+    var list = Array.isArray(state.crashHistory) && state.crashHistory.length > 0
+      ? state.crashHistory.slice(-10)
+      : BASE.crashHistory;
     var h = "";
-    for (var i = hist.length - 1; i >= 0; i--) {
-      var val = Number(hist[i]) || 1.0;
+    for (var i = list.length - 1; i >= 0; i--) {
+      var val = Number(list[i]) || 1.0;
       var cls = "crash-hist-chip ";
-      if (val < 1.5) cls += "low";
+      if (val < 1.8) cls += "low";
       else if (val < 5.0) cls += "mid";
       else cls += "high";
       h += '<span class="' + cls + '">' + val.toFixed(2) + 'x</span>';
@@ -5707,9 +5683,11 @@
     strip.innerHTML = h;
   }
 
-  function pushCrashHistory(val) {
+  function recordCrashToHistory(val) {
+    var clean = round2(val);
+    if (!isFinite(clean) || clean < 1.0) clean = 1.0;
     if (!Array.isArray(state.crashHistory)) state.crashHistory = [];
-    state.crashHistory.push(round2(val));
+    state.crashHistory.push(clean);
     if (state.crashHistory.length > 10) {
       state.crashHistory = state.crashHistory.slice(-10);
     }
@@ -5717,30 +5695,49 @@
     renderCrashHistory();
   }
 
+  function generateLiveBots() {
+    var count = 3 + Math.floor(Math.random() * 4);
+    var shuffled = BOT_NAMES.slice().sort(function() { return 0.5 - Math.random(); });
+    liveBots = [];
+    for (var i = 0; i < count; i++) {
+      var bAmt = round2((0.2 + Math.random() * 4.5));
+      var targetCash = round2(1.25 + Math.random() * 5.2);
+      liveBots.push({
+        name: shuffled[i],
+        bet: bAmt,
+        targetMult: targetCash,
+        cashedAt: null,
+        winAmount: 0
+      });
+    }
+  }
+
   function renderCrashPlayers() {
     var listEl = document.getElementById("crashPlayersList");
-    var countEl = document.getElementById("crashPlayersCount");
-    if (!listEl) return;
+    var cntEl = document.getElementById("crashPlayersCount");
+    if (!listEl || !cntEl) return;
 
     var rows = [];
     if (liveUserBet > 0) {
       var myStatusHtml = "";
       if (livePhase === "waiting") {
-        myStatusHtml = '<span class="cp-out-fly">В игре</span>';
+        myStatusHtml = '<span class="cp-out-fly">в игре</span>';
       } else if (livePhase === "flying") {
         if (liveUserCashed) {
-          myStatusHtml = '<span class="cp-out-win">Забрал ' + liveMult.toFixed(2) + 'x</span>';
+          myStatusHtml = '<span class="cp-out-win">забрал +' + liveUserWin.toFixed(2) + '</span>';
         } else {
-          myStatusHtml = '<span class="cp-out-fly">Летит (' + round2(liveUserBet * liveMult).toFixed(2) + ' TON)</span>';
+          myStatusHtml = '<span class="cp-out-fly">летит...</span>';
         }
       } else {
-        myStatusHtml = liveUserCashed
-          ? '<span class="cp-out-win">Вывел</span>'
-          : '<span class="cp-out-lost">Краш</span>';
+        if (liveUserCashed) {
+          myStatusHtml = '<span class="cp-out-win">выиграл +' + liveUserWin.toFixed(2) + '</span>';
+        } else {
+          myStatusHtml = '<span class="cp-out-lost">сгорела</span>';
+        }
       }
       rows.push(
-        '<div class="crash-player-row" style="border:1px solid rgba(0,240,255,0.35);">' +
-          '<span class="cp-nick">Вы (' + esc(uid) + ')</span>' +
+        '<div class="crash-player-row" style="background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.25);">' +
+          '<span class="cp-nick">★ Вы</span>' +
           '<span class="cp-bet">' + liveUserBet.toFixed(2) + ' TON</span>' +
           myStatusHtml +
         '</div>'
@@ -5749,122 +5746,142 @@
 
     for (var i = 0; i < liveBots.length; i++) {
       var b = liveBots[i];
-      var bStatus = "";
+      var stHtml = "";
       if (livePhase === "waiting") {
-        bStatus = '<span class="cp-out-fly">Готов</span>';
+        stHtml = '<span class="cp-out-fly">готово</span>';
       } else if (livePhase === "flying") {
         if (b.cashedAt !== null) {
-          bStatus = '<span class="cp-out-win">Вывел ' + b.cashedAt.toFixed(2) + 'x</span>';
+          stHtml = '<span class="cp-out-win">' + b.cashedAt.toFixed(2) + 'x</span>';
         } else {
-          bStatus = '<span class="cp-out-fly">Летит</span>';
+          stHtml = '<span class="cp-out-fly">летит</span>';
         }
       } else {
-        bStatus = b.cashedAt !== null
-          ? '<span class="cp-out-win">Вывел ' + b.cashedAt.toFixed(2) + 'x</span>'
-          : '<span class="cp-out-lost">Краш</span>';
+        if (b.cashedAt !== null) {
+          stHtml = '<span class="cp-out-win">' + b.cashedAt.toFixed(2) + 'x</span>';
+        } else {
+          stHtml = '<span class="cp-out-lost">краш</span>';
+        }
       }
       rows.push(
         '<div class="crash-player-row">' +
-          '<span class="cp-nick">' + esc(b.nick) + '</span>' +
+          '<span class="cp-nick">' + esc(b.name) + '</span>' +
           '<span class="cp-bet">' + b.bet.toFixed(2) + ' TON</span>' +
-          bStatus +
+          stHtml +
         '</div>'
       );
     }
 
+    cntEl.textContent = rows.length + " ставок";
     listEl.innerHTML = rows.join("");
-    if (countEl) countEl.textContent = rows.length + " ставок";
   }
 
-  function updateRocketVisual() {
+  function updateRocketPosition() {
     var rocket = document.getElementById("crashRocket");
     var stage = document.getElementById("crashStage");
-    var multEl = document.getElementById("crashMult");
-    if (!rocket || !stage || !multEl) return;
-
-    var isBoost = (livePhase === "flying" && liveMult >= 5.0);
-    stage.classList.toggle("after5-boost", isBoost);
-    rocket.classList.toggle("boost-mode", isBoost);
-    multEl.classList.toggle("after5", isBoost);
+    if (!rocket) return;
 
     if (livePhase === "waiting") {
-      rocket.style.transform = "translate(0px, 0px) rotate(0deg)";
+      rocket.style.transform = "translate(0px, 0px) rotate(-8deg)";
+      rocket.classList.remove("boost-mode");
+      if (stage) stage.classList.remove("after5-boost");
       return;
     }
-    if (livePhase === "crashed") {
-      rocket.style.transform = "translate(150px, -42px) rotate(-26deg)";
-      return;
-    }
-    var progress = Math.min(1, Math.max(0, (liveMult - 1) / 4));
-    var tx = Math.round(progress * 175);
-    var ty = -Math.round(progress * 68);
-    var deg = -Math.round(progress * 18);
+
+    var progress = Math.min(1, Math.max(0, (liveMult - 1) / 6));
+    var tx = Math.round(progress * 150);
+    var ty = -Math.round(progress * 82);
+    var isAfter5 = liveMult >= 5.0;
+    var deg = isAfter5 ? -24 : (-10 - Math.round(progress * 12));
+
     rocket.style.transform = "translate(" + tx + "px, " + ty + "px) rotate(" + deg + "deg)";
+    rocket.classList.toggle("boost-mode", isAfter5);
+    if (stage) stage.classList.toggle("after5-boost", isAfter5 && livePhase === "flying");
   }
 
   function updateCrashUI() {
-    var rndBadge = document.getElementById("liveRoundBadge");
-    var phaseTxt = document.getElementById("livePhaseText");
+    var badge = document.getElementById("liveRoundBadge");
+    var phaseEl = document.getElementById("livePhaseText");
     var multEl = document.getElementById("crashMult");
     var infoEl = document.getElementById("liveBetInfo");
     var joinBtn = document.getElementById("crashJoinBtn");
     var takeBtn = document.getElementById("crashTakeBtn");
     var betInp = document.getElementById("bet_crash");
+    if (!multEl) return;
 
-    if (rndBadge) rndBadge.textContent = "Раунд #" + liveRoundNumber;
-    if (betInp) betInp.disabled = (livePhase !== "waiting" || liveUserBet > 0);
+    if (badge) badge.textContent = "Раунд #" + liveRoundNum;
 
     if (livePhase === "waiting") {
-      if (phaseTxt) { phaseTxt.textContent = "Приём ставок"; phaseTxt.style.color = "var(--gold)"; }
-      if (multEl) { multEl.className = "crash-mult-big waiting"; multEl.textContent = "Старт через " + liveCountdown + "с"; }
+      if (phaseEl) { phaseEl.textContent = "Приём ставок"; phaseEl.style.color = "var(--gold)"; }
+      multEl.className = "crash-mult-big waiting";
+      multEl.textContent = "Старт через " + liveCountdownSec + "с";
       if (infoEl) {
         infoEl.textContent = liveUserBet > 0
-          ? ("Ваша ставка принята: " + liveUserBet.toFixed(2) + " TON. Ожидайте взлёт...")
-          : "Введите сумму ставки и нажмите «Поставить» (6 сек до старта)";
+          ? ("Ваша ставка: " + liveUserBet.toFixed(2) + " TON — ждём взлёт")
+          : ("Введите сумму ставки и нажмите «Поставить» (" + liveCountdownSec + " сек до старта)");
       }
-      if (joinBtn) joinBtn.disabled = (liveUserBet > 0);
-      if (takeBtn) takeBtn.disabled = true;
+      if (joinBtn) {
+        joinBtn.disabled = (liveUserBet > 0);
+        joinBtn.textContent = liveUserBet > 0 ? ("Поставлено " + liveUserBet.toFixed(2)) : "Поставить";
+      }
+      if (takeBtn) {
+        takeBtn.disabled = true;
+        takeBtn.textContent = "Забрать сейчас";
+      }
+      if (betInp) betInp.disabled = (liveUserBet > 0);
     } else if (livePhase === "flying") {
-      if (phaseTxt) { phaseTxt.textContent = "Полёт"; phaseTxt.style.color = "var(--cyan)"; }
-      if (multEl) {
-        multEl.className = "crash-mult-big" + (liveMult >= 5.0 ? " after5" : "");
-        multEl.textContent = liveMult.toFixed(2) + "x";
+      var isAfter5 = liveMult >= 5.0;
+      if (phaseEl) {
+        phaseEl.textContent = isAfter5 ? "ФОРСАЖ 5x+" : "В полёте";
+        phaseEl.style.color = isAfter5 ? "var(--gold)" : "var(--cyan)";
       }
-      if (infoEl) {
-        if (liveUserBet > 0 && !liveUserCashed) {
-          var potential = round2(liveUserBet * liveMult);
-          infoEl.textContent = "Текущий выигрыш: " + potential.toFixed(2) + " TON (" + liveMult.toFixed(2) + "x)";
-        } else if (liveUserCashed) {
-          infoEl.textContent = "Вы уже забрали выигрыш в этом раунде!";
-        } else {
-          infoEl.textContent = "Раунд в полёте — ставка откроется в следующем раунде";
-        }
-      }
-      if (joinBtn) joinBtn.disabled = true;
-      if (takeBtn) takeBtn.disabled = !(liveUserBet > 0 && !liveUserCashed);
-    } else {
-      if (phaseTxt) { phaseTxt.textContent = "Краш"; phaseTxt.style.color = "var(--pink)"; }
-      if (multEl) { multEl.className = "crash-mult-big crashed"; multEl.textContent = "КРАШ " + liveMult.toFixed(2) + "x"; }
-      if (infoEl) {
-        infoEl.textContent = (liveUserBet > 0 && !liveUserCashed)
-          ? ("Ракета упала на " + liveMult.toFixed(2) + "x. Ставка " + liveUserBet.toFixed(2) + " TON сгорела.")
-          : ("Раунд завершён на " + liveMult.toFixed(2) + "x. Следующий раунд скоро...");
-      }
-      if (joinBtn) joinBtn.disabled = true;
-      if (takeBtn) takeBtn.disabled = true;
-    }
+      multEl.className = isAfter5 ? "crash-mult-big after5" : "crash-mult-big";
+      multEl.textContent = liveMult.toFixed(2) + "x";
 
-    updateRocketVisual();
-    renderCrashPlayers();
+      var canTake = (liveUserBet > 0 && !liveUserCashed);
+      var curPot = round2(liveUserBet * liveMult);
+      if (infoEl) {
+        if (canTake) infoEl.textContent = "Текущий выигрыш: " + curPot.toFixed(2) + " TON";
+        else if (liveUserCashed) infoEl.textContent = "Вы забрали +" + liveUserWin.toFixed(2) + " TON";
+        else infoEl.textContent = "Раунд в полёте — ставка откроется в следующем раунде";
+      }
+      if (joinBtn) {
+        joinBtn.disabled = true;
+        joinBtn.textContent = liveUserBet > 0 ? ("Ставка " + liveUserBet.toFixed(2)) : "Полёт...";
+      }
+      if (takeBtn) {
+        takeBtn.disabled = !canTake;
+        takeBtn.textContent = canTake ? ("Забрать " + curPot.toFixed(2)) : "Забрать сейчас";
+      }
+      if (betInp) betInp.disabled = true;
+    } else {
+      if (phaseEl) { phaseEl.textContent = "Краш"; phaseEl.style.color = "var(--pink)"; }
+      multEl.className = "crash-mult-big crashed";
+      multEl.textContent = liveMult.toFixed(2) + "x";
+      if (infoEl) {
+        infoEl.textContent = liveUserCashed
+          ? ("Раунд завершён на " + liveMult.toFixed(2) + "x • Забрано +" + liveUserWin.toFixed(2) + " TON")
+          : (liveUserBet > 0 ? ("Ракета улетела на " + liveMult.toFixed(2) + "x • Ставка сгорела") : ("Ракета улетела на " + liveMult.toFixed(2) + "x"));
+      }
+      if (joinBtn) {
+        joinBtn.disabled = true;
+        joinBtn.textContent = "Следующий раунд...";
+      }
+      if (takeBtn) {
+        takeBtn.disabled = true;
+        takeBtn.textContent = "Забрать сейчас";
+      }
+      if (betInp) betInp.disabled = true;
+    }
+    updateRocketPosition();
   }
 
   window.joinLiveCrash = function() {
     if (livePhase !== "waiting") {
-      toast("Дождитесь окна приёма ставок перед следующим раундом", "crash");
+      toast("Ставки принимаются только до взлёта", "crash");
       return;
     }
     if (liveUserBet > 0) {
-      toast("Ставка в этом раунде уже сделана", "crash");
+      toast("Ставка уже принята в этом раунде", "crash");
       return;
     }
     var b = getBet();
@@ -5875,107 +5892,103 @@
       return;
     }
     persistUserBalance(uid, curBal - b, true);
+    SoundFX.crashBet();
     liveUserBet = b;
     liveUserCashed = false;
-    SoundFX.crashBet();
-    toast("Ставка " + b.toFixed(2) + " TON принята на раунд #" + liveRoundNumber, "crash");
+    liveUserWin = 0;
     updateCrashUI();
+    renderCrashPlayers();
+    toast("Ставка " + b.toFixed(2) + " TON принята", "crash");
   };
 
   window.takeLiveCrash = function() {
     if (livePhase !== "flying" || liveUserBet <= 0 || liveUserCashed) return;
     liveUserCashed = true;
-    var win = round2(liveUserBet * liveMult);
-    persistUserBalance(uid, getUserBalance(uid) + win, true);
+    liveUserWin = round2(liveUserBet * liveMult);
+    persistUserBalance(uid, getUserBalance(uid) + liveUserWin, true);
     SoundFX.crashCashout();
     var out = document.getElementById("crashOut");
     if (out) {
       out.style.display = "block";
-      out.textContent = "Забрано +" + win.toFixed(2) + " TON на " + liveMult.toFixed(2) + "x!";
+      out.textContent = "Забрано +" + liveUserWin.toFixed(2) + " TON на множителе " + liveMult.toFixed(2) + "x!";
     }
-    toast("Забрано +" + win.toFixed(2) + " TON (" + liveMult.toFixed(2) + "x)", "crash");
     updateCrashUI();
+    renderCrashPlayers();
+    toast("Забрано +" + liveUserWin.toFixed(2) + " TON (" + liveMult.toFixed(2) + "x)", "crash");
   };
 
   function startLiveCrashLoop() {
-    liveBots = generateLiveBotsForRound();
+    generateLiveBots();
+    livePhase = "waiting";
+    liveCountdownSec = 6;
+    liveMult = 1.0;
     updateCrashUI();
+    renderCrashPlayers();
 
     setInterval(function() {
       if (livePhase === "waiting") {
-        liveCountdown -= 1;
-        if (liveCountdown <= 0) {
+        liveCountdownSec -= 1;
+        if (liveCountdownSec <= 0) {
           livePhase = "flying";
-          liveMult = 1.00;
-          liveCrashTickCounter = 0;
-
-          var winChance = getChance("crash");
-          var canFlyHigh = rollAdminWin("crash");
-          if (canFlyHigh) {
-            liveCrashPoint = round2(1.65 + Math.pow(Math.random(), 1.35) * (8.5 + (winChance / 25)));
+          liveMult = 1.0;
+          var hit = rollAdminWin("crash");
+          if (hit) {
+            liveCrashPoint = round2(1.45 + Math.random() * 5.8);
           } else {
-            liveCrashPoint = round2(1.05 + Math.random() * 0.55);
+            liveCrashPoint = round2(1.04 + Math.random() * 0.42);
           }
-
           SoundFX.crashLaunch();
-          updateCrashUI();
-        } else {
-          updateCrashUI();
         }
+        updateCrashUI();
+        renderCrashPlayers();
       } else if (livePhase === "flying") {
-        liveCrashTickCounter += 1;
-        var step = 0.02 + (liveMult - 1.0) * 0.018;
-        liveMult = round2(liveMult + step);
-        if (liveCrashTickCounter % 2 === 0) {
-          SoundFX.crashClimbTick(liveMult);
-        }
+        var stepInc = liveMult >= 5.0 ? (0.08 + Math.random() * 0.08) : (0.04 + Math.random() * 0.05);
+        liveMult = round2(liveMult + stepInc);
+        SoundFX.crashClimbTick(liveMult);
 
         for (var i = 0; i < liveBots.length; i++) {
-          if (liveBots[i].cashedAt === null && liveMult >= liveBots[i].targetX && liveMult < liveCrashPoint) {
-            liveBots[i].cashedAt = liveMult;
+          var b = liveBots[i];
+          if (b.cashedAt === null && liveMult >= b.targetMult) {
+            b.cashedAt = liveMult;
+            b.winAmount = round2(b.bet * liveMult);
           }
         }
 
         if (liveMult >= liveCrashPoint) {
           liveMult = liveCrashPoint;
           livePhase = "crashed";
-          pushCrashHistory(liveMult);
+          recordCrashToHistory(liveMult);
           SoundFX.crashBoom();
-
-          if (liveUserBet > 0 && !liveUserCashed) {
-            var out = document.getElementById("crashOut");
-            if (out) {
-              out.style.display = "block";
-              out.textContent = "Краш на " + liveMult.toFixed(2) + "x — ставка " + liveUserBet.toFixed(2) + " TON сгорела.";
-            }
-          }
           updateCrashUI();
+          renderCrashPlayers();
 
           setTimeout(function() {
-            liveRoundNumber += 1;
-            livePhase = "waiting";
-            liveCountdown = 6;
-            liveMult = 1.00;
+            liveRoundNum += 1;
             liveUserBet = 0;
             liveUserCashed = false;
-            liveBots = generateLiveBotsForRound();
+            liveUserWin = 0;
+            generateLiveBots();
+            livePhase = "waiting";
+            liveCountdownSec = 6;
+            liveMult = 1.0;
             updateCrashUI();
-          }, 2400);
+            renderCrashPlayers();
+          }, 2200);
         } else {
           updateCrashUI();
+          renderCrashPlayers();
         }
       }
-    }, 140);
+    }, 1000);
   }
   startLiveCrashLoop();
 
   window.submitWithdrawRequest = function() {
-    var addr = document.getElementById("withdrawAddrInput").value.trim();
+    var addr = (document.getElementById("withdrawAddrInput").value || "").trim();
     var amt = round2(document.getElementById("withdrawAmountInput").value);
     var out = document.getElementById("withdrawOut");
-
     if (!addr || addr.length < 6) {
-      toast("Введите корректный адрес кошелька");
+      toast("Введите корректный TON-адрес");
       return;
     }
     if (!amt || amt <= 0) {
@@ -5988,412 +6001,382 @@
       return;
     }
 
-    var playerName = "Игрок";
+    persistUserBalance(uid, curBal - amt, true);
+
+    var playerDisplay = "Игрок";
     var playerUsername = "";
     if (tgUser) {
-      playerName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
+      var parts = [];
+      if (tgUser.first_name) parts.push(tgUser.first_name);
+      if (tgUser.last_name) parts.push(tgUser.last_name);
+      playerDisplay = parts.join(" ").trim() || (tgUser.username ? ("@" + tgUser.username) : ("ID " + uid));
       playerUsername = tgUser.username ? ("@" + tgUser.username) : "";
+    } else if (hasAdmin()) {
+      playerDisplay = "Админ";
+      playerUsername = "@admin";
     }
 
-    var reqId = "wd_" + Date.now() + "_" + Math.floor(Math.random() * 999);
-    var reqObj = {
+    var reqId = "wd_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    state.withdrawals.unshift({
       id: reqId,
+      userId: uid,
       user_id: uid,
-      player_name: playerName,
+      player_name: playerDisplay,
       username: playerUsername,
       address: addr,
       amount: amt,
       status: "pending",
       reject_reason: "",
-      created_at: new Date().toISOString()
-    };
+      createdAt: Date.now()
+    });
+    save();
 
-    state.withdrawals.unshift(reqObj);
-    persistUserBalance(uid, curBal - amt, true);
-
-    out.style.display = "block";
-    out.textContent = "Заявка создана на " + amt.toFixed(2) + " TON (адрес: " + addr + "). Статус: ожидает решения администратора.";
-    toast("Заявка на вывод " + amt.toFixed(2) + " TON отправлена");
+    if (out) {
+      out.style.display = "block";
+      out.textContent = "Заявка на вывод " + amt.toFixed(2) + " TON на адрес " + addr + " подана. Статус: Ожидает.";
+    }
+    renderProfile();
+    if (hasAdmin()) {
+      renderWithdrawalsSection();
+    }
+    toast("Заявка на вывод подана");
   };
 
   function renderProfile() {
-    var name = "Игрок";
-    var uname = "";
+    var bal = getUserBalance(uid);
+    var nickText = "Игрок";
+    var unameText = "не указан";
     if (tgUser) {
-      name = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Игрок";
-      uname = tgUser.username ? ("@" + tgUser.username) : "";
+      var fn = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").trim();
+      nickText = fn || (tgUser.username ? ("@" + tgUser.username) : ("ID " + uid));
+      unameText = tgUser.username ? ("@" + tgUser.username) : "не указан";
+    } else if (hasAdmin()) {
+      nickText = "Админ";
+      unameText = "@admin";
     }
-    var av = document.getElementById("headerAvatar");
-    if (av) av.textContent = (name && name.trim()) ? name.trim().charAt(0).toUpperCase() : "🎄";
 
-    var myWds = state.withdrawals.filter(function(w) { return String(w.user_id) === String(uid); });
+    var myWds = state.withdrawals.filter(function(w) { return String(w.userId || w.user_id) === String(uid); });
     var wdHtml = "";
     if (myWds.length > 0) {
-      wdHtml += "<br><b>Мои заявки на вывод:</b><br>";
+      wdHtml += "<br><b>Мои заявки на вывод:</b>";
       for (var i = 0; i < myWds.length; i++) {
         var w = myWds[i];
         var st = w.status || "pending";
-        var stRu = st === "approved" ? "Принято" : (st === "rejected" ? "Отклонена" : "Ожидает");
-        wdHtml += "• " + round2(w.amount).toFixed(2) + " TON → " + esc(w.address) + " — <b>" + esc(stRu) + "</b>";
+        var stText = st === "approved" ? "Принято" : (st === "rejected" ? "Отклонена" : "Ожидает");
+        wdHtml += "<br>• " + round2(w.amount).toFixed(2) + " TON → <code>" + esc(w.address) + "</code> — <b>" + esc(stText) + "</b>";
         if (st === "approved") {
-          wdHtml += " (Ton были зачислены на ваш криптокошелек)";
+          wdHtml += "<br>  <span style='color:#4ade80; font-weight:800;'>Ton были зачислены на ваш криптокошелек</span>";
         } else if (st === "rejected") {
-          wdHtml += " (Причина: " + esc(w.reject_reason || "Не указана") + ")";
+          wdHtml += "<br>  <span style='color:#fca5a5;'>Причина: " + esc(w.reject_reason || "Не указана") + "</span>";
         }
-        wdHtml += "<br>";
       }
     }
 
     document.getElementById("profileDetails").innerHTML =
-      "<b>Имя:</b> " + esc(name) + (uname ? (" (" + esc(uname) + ")") : "") + "<br>" +
-      "<b>Telegram ID:</b> " + esc(uid) + "<br>" +
-      "<b>Баланс:</b> " + getUserBalance(uid).toFixed(2) + " TON<br>" +
+      "<b>Ник:</b> " + esc(nickText) + "<br>" +
+      "<b>Username:</b> " + esc(unameText) + "<br>" +
+      "<b>ID:</b> <code>" + esc(uid) + "</code><br>" +
+      "<b>Баланс:</b> " + bal.toFixed(2) + " TON<br>" +
       "<b>Подарков в инвентаре:</b> " + state.inventory.length +
       wdHtml;
-  }
-
-  function syncGameChanceInputs() {
-    if (!state.gameChances || typeof state.gameChances !== "object") {
-      state.gameChances = clone(BASE.gameChances);
-    }
-    var cCrash = document.getElementById("admChanceCrash");
-    var cSlots = document.getElementById("admChanceSlots");
-    var cPlinko = document.getElementById("admChancePlinko");
-    var cMines = document.getElementById("admChanceMines");
-
-    if (cCrash) cCrash.value = normalizeChanceValue(state.gameChances.crash, 65);
-    if (cSlots) cSlots.value = normalizeChanceValue(state.gameChances.slots, 55);
-    if (cPlinko) cPlinko.value = normalizeChanceValue(state.gameChances.plinko, 70);
-    if (cMines) cMines.value = normalizeChanceValue(state.gameChances.mines, 82);
-  }
-
-  window.liveUpdateGameChances = function(showToast) {
-    if (!hasAdmin()) return;
-    if (!state.gameChances || typeof state.gameChances !== "object") {
-      state.gameChances = clone(BASE.gameChances);
-    }
-    state.gameChances.crash = normalizeChanceValue(document.getElementById("admChanceCrash").value, 65);
-    state.gameChances.slots = normalizeChanceValue(document.getElementById("admChanceSlots").value, 55);
-    state.gameChances.plinko = normalizeChanceValue(document.getElementById("admChancePlinko").value, 70);
-    state.gameChances.mines = normalizeChanceValue(document.getElementById("admChanceMines").value, 82);
-    save();
-    if (showToast) {
-      toast("Шансы игр обновлены");
-    }
-  };
-
-  window.saveGameChances = function() {
-    if (!hasAdmin()) return;
-    liveUpdateGameChances(false);
-    toast("Шансы игр сохранены: Ракетка " + state.gameChances.crash + "%, Слоты " + state.gameChances.slots + "%, Плинко " + state.gameChances.plinko + "%, Мины " + state.gameChances.mines + "%");
-  };
-
-  function getSelectedTargetCase() {
-    var sel = document.getElementById("targetCaseSelect");
-    var val = sel ? sel.value : "";
-    if (!val && state.cases.length > 0) val = String(state.cases[0].id);
-    return getCaseById(val) || state.cases[0] || null;
-  }
-
-  function getSelectedEditCase() {
-    var sel = document.getElementById("editCaseSelect");
-    var val = sel ? sel.value : "";
-    if (!val && state.cases.length > 0) val = String(state.cases[0].id);
-    return getCaseById(val) || state.cases[0] || null;
-  }
-
-  function populateCaseSelects() {
-    var tSel = document.getElementById("targetCaseSelect");
-    var eSel = document.getElementById("editCaseSelect");
-    if (!tSel || !eSel) return;
-
-    var prevTarget = tSel.value;
-    var prevEdit = eSel.value;
-
-    var opts = "";
-    for (var i = 0; i < state.cases.length; i++) {
-      var c = state.cases[i];
-      opts += '<option value="' + escAttr(String(c.id)) + '">' + esc(c.name) + ' (' + round2(c.price).toFixed(2) + ' TON)</option>';
-    }
-    if (!opts) {
-      opts = '<option value="">Нет кейсов</option>';
-    }
-
-    tSel.innerHTML = opts;
-    eSel.innerHTML = opts;
-
-    if (prevTarget && getCaseById(prevTarget)) {
-      tSel.value = prevTarget;
-    } else if (state.cases.length > 0) {
-      tSel.value = String(state.cases[0].id);
-    }
-
-    if (prevEdit && getCaseById(prevEdit)) {
-      eSel.value = prevEdit;
-    } else if (state.cases.length > 0) {
-      eSel.value = String(state.cases[0].id);
-    }
-  }
-
-  window.onTargetCaseSelectChange = function() {
-    var c = getSelectedTargetCase();
-    var eSel = document.getElementById("editCaseSelect");
-    if (c && eSel && eSel.value !== String(c.id)) {
-      eSel.value = String(c.id);
-      renderSelectedCaseEditor();
-    }
-  };
-
-  window.onEditCaseSelectChange = function() {
-    var c = getSelectedEditCase();
-    var tSel = document.getElementById("targetCaseSelect");
-    if (c && tSel && tSel.value !== String(c.id)) {
-      tSel.value = String(c.id);
-    }
-    renderSelectedCaseEditor();
-  };
-
-  function renderSelectedCaseEditor() {
-    var box = document.getElementById("adminSelectedCaseEditor");
-    if (!box) return;
-    var c = getSelectedEditCase();
-    if (!c) {
-      box.innerHTML = '<div style="color:var(--muted); font-size:12px;">Кейсов пока нет.</div>';
-      return;
-    }
-
-    var items = getCaseItems(c);
-    var h = '<div class="admin-case-card" id="admCaseCard_' + c.id + '">';
-    h += '<div class="row" style="justify-content:space-between; margin-bottom:8px;">';
-    h += '<div><div style="font-weight:900; font-size:15px;">' + esc(c.name) + '</div><div style="font-size:12px; color:var(--cyan);">Цена: ' + round2(c.price).toFixed(2) + ' TON • Подарков: ' + items.length + '</div></div>';
-    h += '<button type="button" class="btn btn-danger" style="padding:7px 10px; font-size:11px;" onclick="deleteCase(\'' + c.id + '\')">Удалить кейс</button>';
-    h += '</div>';
-
-    h += '<div class="field-label">Название кейса</div>';
-    h += '<input id="editCaseName_' + c.id + '" class="input-neon" type="text" value="' + escAttr(c.name) + '">';
-    h += '<div class="field-label">Цена кейса (TON)</div>';
-    h += '<input id="editCasePrice_' + c.id + '" class="input-neon" type="number" step="0.1" min="0.1" value="' + round2(c.price) + '">';
-    h += '<div class="field-label">Заменить фото кейса</div>';
-    h += '<input id="editCasePhoto_' + c.id + '" class="input-neon" type="file" accept="image/*">';
-    h += '<button type="button" class="btn btn-cyan" style="margin-bottom:10px;" onclick="saveCaseEdit(\'' + c.id + '\')">Сохранить кейс</button>';
-
-    h += '<div style="font-size:12px; font-weight:800; color:var(--cyan); margin-bottom:6px;">Подарки внутри кейса (видит только админ):</div>';
-    for (var j = 0; j < items.length; j++) {
-      var it = items[j];
-      var thumbHtml = (it.photo && it.photo.indexOf("data:image") === 0)
-        ? '<img src="' + it.photo + '" alt="">'
-        : '🎁';
-      h += '<div class="admin-item-row">';
-      h += '<div class="admin-item-head">';
-      h += '<div class="admin-item-thumb">' + thumbHtml + '</div>';
-      h += '<div style="flex:1; min-width:0;">';
-      h += '<div style="font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">' + esc(it.name) + '</div>';
-      h += '<div style="font-size:11px; color:var(--cyan);">' + round2(it.price).toFixed(2) + ' TON • Шанс: ' + Number(it.chance || 0) + '%</div>';
-      h += '</div>';
-      h += '<button type="button" class="btn btn-danger" style="padding:5px 8px; font-size:11px;" onclick="deleteGiftFromCase(\'' + c.id + '\',' + j + ')">Удалить</button>';
-      h += '</div>';
-
-      h += '<div class="row">';
-      h += '<input id="editGiftName_' + c.id + '_' + j + '" class="input-neon" style="flex:2; margin-bottom:6px;" type="text" value="' + escAttr(it.name) + '" placeholder="Название подарка">';
-      h += '<input id="editGiftPrice_' + c.id + '_' + j + '" class="input-neon" style="flex:1; margin-bottom:6px;" type="number" step="0.1" min="0.1" value="' + round2(it.price) + '" placeholder="Цена TON">';
-      h += '<input id="editGiftChance_' + c.id + '_' + j + '" class="input-neon" style="flex:1; margin-bottom:6px;" type="number" min="0.1" max="100" step="0.1" value="' + Number(it.chance || 0) + '" placeholder="Шанс %">';
-      h += '</div>';
-      h += '<div class="row">';
-      h += '<input id="editGiftPhoto_' + c.id + '_' + j + '" class="input-neon" style="flex:1; margin-bottom:0;" type="file" accept="image/*">';
-      h += '<button type="button" class="btn btn-purple" style="padding:8px 11px; font-size:11px;" onclick="saveGiftEdit(\'' + c.id + '\',' + j + ')">Сохранить подарок</button>';
-      h += '</div>';
-      h += '</div>';
-    }
-
-    h += '</div>';
-    box.innerHTML = h;
   }
 
   function renderAdmin() {
     var st = document.getElementById("adminStatus");
     var body = document.getElementById("adminBody");
     if (!hasAdmin()) {
-      if (st) st.textContent = "Доступ запрещён";
-      if (body) body.style.display = "none";
+      st.textContent = "Доступ только для администратора (ID " + ADMIN_ID + ").";
+      body.style.display = "none";
       return;
     }
-    if (st) st.textContent = "Режим администратора • ID: " + uid;
-    if (body) body.style.display = "block";
+    st.textContent = "Активен режим администратора (ID " + ADMIN_ID + ").";
+    body.style.display = "block";
+
     renderAdminStats();
-    syncAdminStatsFromCloud();
-    syncGameChanceInputs();
-    populateCaseSelects();
+
+    var gc = state.gameChances || BASE.gameChances;
+    document.getElementById("admChanceCrash").value = normalizeChanceValue(gc.crash, 65);
+    document.getElementById("admChanceSlots").value = normalizeChanceValue(gc.slots, 55);
+    document.getElementById("admChancePlinko").value = normalizeChanceValue(gc.plinko, 70);
+    document.getElementById("admChanceMines").value = normalizeChanceValue(gc.mines, 82);
+
+    var targetSel = document.getElementById("targetCaseSelect");
+    var editSel = document.getElementById("editCaseSelect");
+    var prevTarget = targetSel.value;
+    var prevEdit = editSel.value;
+
+    var opts = "";
+    for (var i = 0; i < state.cases.length; i++) {
+      var c = state.cases[i];
+      opts += '<option value="' + c.id + '">' + esc(c.name) + ' (' + round2(c.price).toFixed(2) + ' TON)</option>';
+    }
+    targetSel.innerHTML = opts || '<option value="">Нет кейсов</option>';
+    editSel.innerHTML = opts || '<option value="">Нет кейсов</option>';
+
+    if (prevTarget && getCaseById(prevTarget)) targetSel.value = prevTarget;
+    if (prevEdit && getCaseById(prevEdit)) editSel.value = prevEdit;
+
     renderSelectedCaseEditor();
   }
 
+  window.onTargetCaseSelectChange = function() {};
+  window.onEditCaseSelectChange = function() {
+    renderSelectedCaseEditor();
+  };
+
+  function renderSelectedCaseEditor() {
+    var box = document.getElementById("adminSelectedCaseEditor");
+    var sel = document.getElementById("editCaseSelect");
+    if (!box || !sel) return;
+
+    var c = getCaseById(sel.value);
+    if (!c) {
+      box.innerHTML = '<div style="font-size:12px; color:var(--muted);">Выберите кейс для редактирования.</div>';
+      return;
+    }
+
+    var h = '<div class="admin-case-card">';
+    h += '<div class="field-label">Название кейса</div>';
+    h += '<input id="editCaseName_' + c.id + '" class="input-neon" type="text" value="' + escAttr(c.name) + '">';
+
+    h += '<div class="field-label">Цена кейса (TON)</div>';
+    h += '<input id="editCasePrice_' + c.id + '" class="input-neon" type="number" step="0.1" min="0.1" value="' + round2(c.price) + '">';
+
+    h += '<div class="field-label">Новое фото кейса (необязательно)</div>';
+    h += '<input id="editCasePhoto_' + c.id + '" class="input-neon" type="file" accept="image/*">';
+
+    h += '<div class="row" style="margin-bottom:10px;">';
+    h += '<button type="button" class="btn btn-cyan" style="flex:1;" onclick="saveCaseChanges(\'' + c.id + '\')">Сохранить кейс</button>';
+    h += '<button type="button" class="btn btn-danger" onclick="deleteCase(\'' + c.id + '\')">Удалить кейс</button>';
+    h += '</div>';
+
+    h += '<div class="field-label"><b>Подарки внутри кейса (' + (c.items ? c.items.length : 0) + '):</b></div>';
+
+    if (!c.items || c.items.length === 0) {
+      h += '<div style="font-size:12px; color:var(--muted); margin-bottom:8px;">В этом кейсе пока нет подарков.</div>';
+    } else {
+      for (var j = 0; j < c.items.length; j++) {
+        var it = c.items[j];
+        var thumbHtml = (it.photo && it.photo.indexOf("data:image") === 0)
+          ? '<img src="' + it.photo + '" alt="">'
+          : '🎁';
+
+        h += '<div class="admin-item-row">';
+        h += '<div class="admin-item-head">';
+        h += '<div class="admin-item-thumb">' + thumbHtml + '</div>';
+        h += '<div style="flex:1; font-size:12px; font-weight:800;">' + esc(it.name) + ' • ' + round2(it.price).toFixed(2) + ' TON • ' + Number(it.chance || 0) + '%</div>';
+        h += '<button type="button" class="btn btn-danger" style="padding:6px 10px; font-size:11px;" onclick="deleteGiftFromCase(\'' + c.id + '\',' + j + ')">Удалить</button>';
+        h += '</div>';
+
+        h += '<div class="row">';
+        h += '<input id="editGiftName_' + c.id + '_' + j + '" class="input-neon" style="flex:1; margin-bottom:6px;" type="text" value="' + escAttr(it.name) + '" placeholder="Название">';
+        h += '<input id="editGiftPrice_' + c.id + '_' + j + '" class="input-neon" style="width:92px; margin-bottom:6px;" type="number" step="0.1" min="0.1" value="' + round2(it.price) + '" placeholder="TON">';
+        h += '<input id="editGiftChance_' + c.id + '_' + j + '" class="input-neon" style="width:86px; margin-bottom:6px;" type="number" step="0.1" min="0.1" max="100" value="' + Number(it.chance || 0) + '" placeholder="%">';
+        h += '</div>';
+
+        h += '<div class="row" style="align-items:center;">';
+        h += '<input id="editGiftPhoto_' + c.id + '_' + j + '" class="input-neon" style="flex:1; margin-bottom:0;" type="file" accept="image/*">';
+        h += '<button type="button" class="btn btn-purple" style="padding:8px 11px; font-size:11px;" onclick="saveGiftChanges(\'' + c.id + '\',' + j + ')">Сохранить подарок</button>';
+        h += '</div>';
+        h += '</div>';
+      }
+    }
+
+    h += '</div>';
+    box.innerHTML = h;
+  }
+
+  window.liveUpdateGameChances = function(showToast) {
+    if (!hasAdmin()) return;
+    var prev = state.gameChances || BASE.gameChances;
+    state.gameChances = {
+      crash: normalizeChanceValue(document.getElementById("admChanceCrash").value, prev.crash),
+      slots: normalizeChanceValue(document.getElementById("admChanceSlots").value, prev.slots),
+      plinko: normalizeChanceValue(document.getElementById("admChancePlinko").value, prev.plinko),
+      mines: normalizeChanceValue(document.getElementById("admChanceMines").value, prev.mines)
+    };
+    save();
+    if (showToast) {
+      toast("Шансы игр сохранены: Ракетка " + state.gameChances.crash + "%, Слоты " + state.gameChances.slots + "%, Плинко " + state.gameChances.plinko + "%, Мины " + state.gameChances.mines + "%");
+    }
+  };
+
+  window.saveGameChances = function() {
+    if (!hasAdmin()) return;
+    liveUpdateGameChances(true);
+  };
+
   window.addCase = function() {
     if (!hasAdmin()) return;
-    var name = document.getElementById("caseNameInput").value.trim();
+    var name = (document.getElementById("caseNameInput").value || "").trim();
     var price = round2(document.getElementById("casePriceInput").value);
-    var fileInp = document.getElementById("casePhotoInput");
-    if (!name || !price || price <= 0) { toast("Введите название и цену кейса"); return; }
-    readPhoto(fileInp, function(photoData) {
-      var newId = Date.now();
+    var photoInp = document.getElementById("casePhotoInput");
+    if (!name || !price || price <= 0) { toast("Укажите название и цену кейса"); return; }
+    readPhoto(photoInp, function(photoData) {
       var newCase = {
-        id: newId,
+        id: Date.now(),
         name: name,
         price: price,
         photo: photoData || "",
         items: [
-          { id: "it_" + newId + "_1", name: "Neon Bear", price: round2(price * 0.8), photo: "", chance: 70 },
-          { id: "it_" + newId + "_2", name: "Mellstroy Crown", price: round2(price * 2.2), photo: "", chance: 30 }
+          { id: "it_" + Date.now() + "_1", name: "Neon Bear", price: round2(price * 0.6), photo: "", chance: 65 },
+          { id: "it_" + Date.now() + "_2", name: "Mellstroy Crown", price: round2(price * 1.8), photo: "", chance: 35 }
         ]
       };
       state.cases.push(newCase);
-      var newIdx = state.cases.length - 1;
       save();
-      upsertCaseToCloud(newCase, newIdx);
+      upsertCaseToCloud(newCase, state.cases.length - 1);
       document.getElementById("caseNameInput").value = "";
       document.getElementById("casePriceInput").value = "";
-      if (fileInp) fileInp.value = "";
-      populateCaseSelects();
-      document.getElementById("targetCaseSelect").value = String(newId);
-      document.getElementById("editCaseSelect").value = String(newId);
+      photoInp.value = "";
       renderCases();
-      renderSelectedCaseEditor();
+      renderAdmin();
       toast("Кейс добавлен");
     });
   };
 
   window.addGiftToSelectedCase = function() {
     if (!hasAdmin()) return;
-    var c = getSelectedTargetCase();
-    if (!c) { toast("Сначала выберите или создайте кейс"); return; }
+    var sel = document.getElementById("targetCaseSelect");
+    var c = getCaseById(sel.value);
+    if (!c) { toast("Выберите кейс"); return; }
 
-    var gName = document.getElementById("giftNameInput").value.trim();
+    var gName = (document.getElementById("giftNameInput").value || "").trim();
     var gPrice = round2(document.getElementById("giftPriceInput").value);
     var gChance = Number(document.getElementById("giftChanceInput").value);
     var gPhotoInp = document.getElementById("giftPhotoInput");
 
-    if (!gName || !gPrice || gPrice <= 0) {
-      toast("Введите название и цену подарка");
-      return;
-    }
-    if (!isFinite(gChance) || gChance <= 0) {
-      toast("Введите шанс выпадения (%) больше 0");
+    if (!gName || !gPrice || gPrice <= 0 || !gChance || gChance <= 0) {
+      toast("Заполните название, цену и шанс подарка");
       return;
     }
 
     readPhoto(gPhotoInp, function(photoData) {
       if (!Array.isArray(c.items)) c.items = [];
       c.items.push({
-        id: "gi_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        id: "it_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
         name: gName,
         price: gPrice,
         chance: gChance,
         photo: photoData || ""
       });
-      var cIdx = state.cases.indexOf(c);
+      var caseIdx = state.cases.indexOf(c);
       save();
-      upsertCaseToCloud(c, cIdx);
+      upsertCaseToCloud(c, caseIdx);
       document.getElementById("giftNameInput").value = "";
       document.getElementById("giftPriceInput").value = "";
       document.getElementById("giftChanceInput").value = "";
-      if (gPhotoInp) gPhotoInp.value = "";
+      gPhotoInp.value = "";
       document.getElementById("editCaseSelect").value = String(c.id);
       renderSelectedCaseEditor();
       toast("Подарок добавлен в кейс «" + c.name + "»");
     });
   };
 
-  window.saveCaseEdit = function(cid) {
+  window.saveCaseChanges = function(cid) {
     if (!hasAdmin()) return;
     var c = getCaseById(cid);
     if (!c) return;
-    var name = document.getElementById("editCaseName_" + c.id).value.trim();
-    var price = round2(document.getElementById("editCasePrice_" + c.id).value);
-    var fileInp = document.getElementById("editCasePhoto_" + c.id);
-    if (!name || !price || price <= 0) { toast("Некорректные данные кейса"); return; }
-    readPhoto(fileInp, function(photoData) {
-      c.name = name;
-      c.price = price;
-      if (photoData) c.photo = photoData;
-      var cIdx = state.cases.indexOf(c);
-      save();
-      upsertCaseToCloud(c, cIdx);
-      populateCaseSelects();
-      renderCases();
-      renderSelectedCaseEditor();
-      toast("Кейс сохранён");
-    });
-  };
+    var nInp = document.getElementById("editCaseName_" + c.id);
+    var pInp = document.getElementById("editCasePrice_" + c.id);
+    var fInp = document.getElementById("editCasePhoto_" + c.id);
 
-  window.saveGiftEdit = function(cid, gIdx) {
-    if (!hasAdmin()) return;
-    var c = getCaseById(cid);
-    if (!c || !Array.isArray(c.items) || !c.items[gIdx]) return;
-    var name = document.getElementById("editGiftName_" + c.id + "_" + gIdx).value.trim();
-    var price = round2(document.getElementById("editGiftPrice_" + c.id + "_" + gIdx).value);
-    var chance = Number(document.getElementById("editGiftChance_" + c.id + "_" + gIdx).value);
-    var fileInp = document.getElementById("editGiftPhoto_" + c.id + "_" + gIdx);
-    if (!name || !price || price <= 0 || !isFinite(chance) || chance <= 0) {
-      toast("Проверьте название, цену и шанс подарка");
+    var newName = (nInp && nInp.value ? nInp.value : c.name).trim();
+    var newPrice = round2(pInp && pInp.value ? pInp.value : c.price);
+    if (!newName || !newPrice || newPrice <= 0) {
+      toast("Введите корректное название и цену кейса");
       return;
     }
-    readPhoto(fileInp, function(photoData) {
-      c.items[gIdx].name = name;
-      c.items[gIdx].price = price;
-      c.items[gIdx].chance = chance;
-      if (photoData) c.items[gIdx].photo = photoData;
-      var cIdx = state.cases.indexOf(c);
-      save();
-      upsertCaseToCloud(c, cIdx);
-      renderSelectedCaseEditor();
-      toast("Подарок сохранён");
-    });
-  };
 
-  window.deleteGiftFromCase = function(cid, gIdx) {
-    if (!hasAdmin()) return;
-    var c = getCaseById(cid);
-    if (!c || !Array.isArray(c.items)) return;
-    c.items.splice(gIdx, 1);
-    var cIdx = state.cases.indexOf(c);
-    save();
-    upsertCaseToCloud(c, cIdx);
-    renderSelectedCaseEditor();
-    toast("Подарок удалён");
+    readPhoto(fInp, function(newPhoto) {
+      c.name = newName;
+      c.price = newPrice;
+      if (newPhoto) c.photo = newPhoto;
+      var caseIdx = state.cases.indexOf(c);
+      save();
+      upsertCaseToCloud(c, caseIdx);
+      renderCases();
+      renderAdmin();
+      toast("Изменения кейса сохранены");
+    });
   };
 
   window.deleteCase = function(cid) {
     if (!hasAdmin()) return;
-    var target = getCaseById(cid);
-    var realId = target ? target.id : cid;
-    state.cases = state.cases.filter(function(x) {
-      return String(x.id) !== String(cid) && toNumericCaseId(x.id) !== toNumericCaseId(cid);
+    var c = getCaseById(cid);
+    if (!c) return;
+    var realId = toNumericCaseId(c.id);
+    state.cases = state.cases.filter(function(item) {
+      return toNumericCaseId(item.id) !== realId;
     });
     save();
     deleteCaseFromCloud(realId);
-    populateCaseSelects();
     renderCases();
-    renderSelectedCaseEditor();
+    renderAdmin();
     toast("Кейс удалён");
   };
 
-  window.resetState = function() {
-    var preservedProfiles = Object.assign({}, state.profiles || {});
-    var preservedCoupons = readUsedCouponsStore();
-    var preservedDeposits = Array.isArray(state.deposits) ? state.deposits.slice() : [];
-    var preservedWithdrawals = Array.isArray(state.withdrawals) ? state.withdrawals.slice() : [];
-    var preservedTxKeys = Array.isArray(state.creditedTxKeys) ? state.creditedTxKeys.slice() : [];
-    var preservedBaseline = !!state.baselineInitialized;
+  window.saveGiftChanges = function(cid, giftIdx) {
+    if (!hasAdmin()) return;
+    var c = getCaseById(cid);
+    if (!c || !Array.isArray(c.items) || !c.items[giftIdx]) return;
 
+    var nEl = document.getElementById("editGiftName_" + c.id + "_" + giftIdx);
+    var pEl = document.getElementById("editGiftPrice_" + c.id + "_" + giftIdx);
+    var chEl = document.getElementById("editGiftChance_" + c.id + "_" + giftIdx);
+    var phEl = document.getElementById("editGiftPhoto_" + c.id + "_" + giftIdx);
+
+    var gName = (nEl && nEl.value ? nEl.value : c.items[giftIdx].name).trim();
+    var gPrice = round2(pEl && pEl.value ? pEl.value : c.items[giftIdx].price);
+    var gChance = Number(chEl && chEl.value ? chEl.value : c.items[giftIdx].chance);
+    if (!gName || !gPrice || gPrice <= 0 || gChance < 0) {
+      toast("Проверьте параметры подарка");
+      return;
+    }
+
+    readPhoto(phEl, function(newPhoto) {
+      c.items[giftIdx].name = gName;
+      c.items[giftIdx].price = gPrice;
+      c.items[giftIdx].chance = gChance;
+      if (newPhoto) c.items[giftIdx].photo = newPhoto;
+      var caseIdx = state.cases.indexOf(c);
+      save();
+      upsertCaseToCloud(c, caseIdx);
+      renderSelectedCaseEditor();
+      toast("Подарок обновлён");
+    });
+  };
+
+  window.deleteGiftFromCase = function(cid, giftIdx) {
+    if (!hasAdmin()) return;
+    var c = getCaseById(cid);
+    if (!c || !Array.isArray(c.items) || !c.items[giftIdx]) return;
+    c.items.splice(giftIdx, 1);
+    var caseIdx = state.cases.indexOf(c);
+    save();
+    upsertCaseToCloud(c, caseIdx);
+    renderSelectedCaseEditor();
+    toast("Подарок удалён из кейса");
+  };
+
+  window.resetState = function() {
+    if (!hasAdmin()) {
+      toast("Сброс доступен только администратору");
+      return;
+    }
+    var preservedProfiles = Object.assign({}, state.profiles || {});
+    var preservedDeposits = Array.isArray(state.deposits) ? state.deposits.slice() : [];
+    var preservedCredited = Array.isArray(state.creditedTxKeys) ? state.creditedTxKeys.slice() : [];
+    var preservedClaimed = readUsedCouponsStore();
     state = clone(BASE);
     state.profiles = preservedProfiles;
-    if (!state.profiles[uid]) state.profiles[uid] = { balance: 0.0, updatedAt: Date.now() };
-    state.claimedCodes = preservedCoupons;
     state.deposits = preservedDeposits;
-    state.withdrawals = preservedWithdrawals;
-    state.creditedTxKeys = preservedTxKeys;
-    state.baselineInitialized = preservedBaseline;
+    state.creditedTxKeys = preservedCredited;
+    state.claimedCodes = writeUsedCouponsStore(preservedClaimed);
+    if (!state.profiles[uid]) state.profiles[uid] = { balance: 0.0, updatedAt: Date.now() };
     save();
     renderAll();
-    toast("Данные сброшены (баланс и купоны сохранены)");
+    toast("Данные каталога сброшены (балансы и купоны сохранены)");
   };
 
   function renderAll() {
@@ -6401,8 +6384,9 @@
     syncBalance();
     renderCases();
     renderInventory();
-    renderProfile();
     renderInvoiceUI();
+    renderProfile();
+    renderCrashHistory();
     if (hasAdmin()) {
       renderAdmin();
       renderWithdrawalsSection();
@@ -6410,28 +6394,24 @@
   }
 
   renderAll();
+  syncUserBalanceFromCloud(null, { ensureRow: true });
   syncCasesFromCloud();
   syncUsedCouponsFromSupabase();
   if (hasAdmin()) {
     syncAdminStatsFromCloud();
   }
-  syncUserBalanceFromCloud(function() {
-    if (state.activeInvoice && state.activeInvoice.userId === uid && state.activeInvoice.status === "pending") {
-      runDepositCheck(false);
-    }
-  });
 
-  loadFromIDB(function(idbData) {
-    if (!idbData || typeof idbData !== "object") return;
-    var merged = mergeWithBase(idbData);
-    if (!merged.profiles[uid]) {
-      merged.profiles[uid] = state.profiles[uid] || { balance: 0.0, updatedAt: Date.now() };
-    }
+  loadFromIDB(function(idbState) {
+    if (!idbState) return;
+    var merged = mergeWithBase(Object.assign({}, state, idbState));
     state = merged;
+    if (!state.profiles[uid]) {
+      state.profiles[uid] = { balance: 0.0, updatedAt: Date.now() };
+    }
     save();
     renderAll();
     syncUserBalanceFromCloud();
-    if (hasAdmin()) syncAdminStatsFromCloud();
+    syncUsedCouponsFromSupabase();
   });
 })();
 </script>
