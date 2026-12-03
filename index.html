@@ -1174,6 +1174,46 @@
     transform: scale(1.14);
   }
 
+  /* Ракетка LIVE + 10 прошлых иксов */
+  .crash-history-strip {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 4px 2px 6px 2px;
+    margin-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .crash-history-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .crash-hist-chip {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d6daf0;
+    white-space: nowrap;
+  }
+  .crash-hist-chip.low {
+    background: rgba(255, 0, 127, 0.16);
+    border-color: rgba(255, 0, 127, 0.42);
+    color: #ff99cc;
+  }
+  .crash-hist-chip.mid {
+    background: rgba(0, 240, 255, 0.14);
+    border-color: rgba(0, 240, 255, 0.38);
+    color: var(--cyan);
+  }
+  .crash-hist-chip.high {
+    background: rgba(255, 209, 102, 0.2);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.28);
+  }
+
   .crash-live-bar {
     display: flex;
     justify-content: space-between;
@@ -1721,6 +1761,7 @@
     </div>
 
     <div id="gpanel-crash" class="gpanel" style="display:none;">
+      <div id="crashHistoryStrip" class="crash-history-strip"></div>
       <div class="crash-live-bar">
         <span id="liveRoundBadge" style="color:var(--gold);">Раунд #1</span>
         <span class="live-pill">● LIVE</span>
@@ -1854,8 +1895,8 @@
 
 <script>
 (function() {
-  var KEY = "mellstroy_gift_invoices_ton_v10";
-  var DB_NAME = "MellstroyGiftInvoicesDB_v10";
+  var KEY = "mellstroy_gift_invoices_ton_v11";
+  var DB_NAME = "MellstroyGiftInvoicesDB_v11";
   var STORE_NAME = "app_state";
   var DEPOSIT_ADDRESS = "UQCPUdJUwuWVyB0xUP06S7PygUOLqQQtsTM1nuBoQueGpRV4";
   var TONCENTER_API = "https://toncenter.com/api/v2/getTransactions";
@@ -1893,6 +1934,7 @@
     claimedCodes: [],
     baselineInitialized: false,
     activeInvoice: null,
+    crashHistory: [1.42, 2.85, 1.18, 6.40, 1.95, 14.20, 1.31, 3.70, 2.15, 8.60],
     gameChances: {
       crash: 55,
       slots: 45,
@@ -1937,6 +1979,9 @@
     if (Array.isArray(parsed.claimedCodes)) out.claimedCodes = parsed.claimedCodes;
     if (typeof parsed.baselineInitialized === "boolean") out.baselineInitialized = parsed.baselineInitialized;
     if (parsed.activeInvoice && typeof parsed.activeInvoice === "object") out.activeInvoice = parsed.activeInvoice;
+    if (Array.isArray(parsed.crashHistory) && parsed.crashHistory.length > 0) {
+      out.crashHistory = parsed.crashHistory.slice(-10).map(function(x) { return round2(x) || 1.2; });
+    }
     if (parsed.gameChances && typeof parsed.gameChances === "object") {
       out.gameChances.crash = Number(parsed.gameChances.crash) || 55;
       out.gameChances.slots = Number(parsed.gameChances.slots) || 45;
@@ -3158,6 +3203,7 @@
     document.getElementById("gameModal").classList.add("open");
 
     if (gameKey === "crash") {
+      renderCrashHistory();
       updateCrashUI();
       renderCrashPlayers();
     }
@@ -3576,6 +3622,23 @@
     }
   }
 
+  function pickPlinkoBucketIndex(chancePct) {
+    var arr = plinkoBucketsMults;
+    var mid = Math.floor(arr.length / 2);
+    var p = Math.max(0.01, Math.min(0.95, chancePct / 100));
+
+    // Чем выше шанс в админке, тем сильнее смещение от центра (0.3x/0.6x) к краям (1.1x..12x)
+    var spread = Math.pow(Math.random(), 1.35 - p * 0.75);
+    var maxRadius = Math.max(1, Math.round(mid * (0.25 + p * 0.75)));
+    var offset = Math.round(spread * maxRadius);
+    var dir = Math.random() < 0.5 ? -1 : 1;
+    var idx = mid + dir * offset;
+
+    if (idx < 0) idx = 0;
+    if (idx >= arr.length) idx = arr.length - 1;
+    return idx;
+  }
+
   var plinkoBusy = false;
   window.playPlinko = function() {
     if (plinkoBusy) return;
@@ -3588,23 +3651,7 @@
     initPlinkoTriangle();
     var arr = plinkoBucketsMults;
     var pChance = getChance("plinko");
-    var isWinRoll = (Math.random() * 100) < pChance;
-
-    var winBuckets = [];
-    var lowBuckets = [];
-    for (var k = 0; k < arr.length; k++) {
-      if (arr[k] >= 1.1) winBuckets.push(k);
-      else lowBuckets.push(k);
-    }
-
-    var bucketIdx;
-    if (isWinRoll && winBuckets.length > 0) {
-      bucketIdx = winBuckets[Math.floor(Math.random() * winBuckets.length)];
-    } else if (lowBuckets.length > 0) {
-      bucketIdx = lowBuckets[Math.floor(Math.random() * lowBuckets.length)];
-    } else {
-      bucketIdx = Math.floor(arr.length / 2);
-    }
+    var bucketIdx = pickPlinkoBucketIndex(pChance);
 
     var m = arr[bucketIdx];
     var win = round2(b * m);
@@ -3689,7 +3736,7 @@
     runSegment();
   };
 
-  /* ================== РАКЕТКА LIVE ================== */
+  /* ================== РАКЕТКА LIVE + 10 ПРОШЛЫХ ИКСОВ ================== */
   var liveRoundNum = 1;
   var livePhase = "waiting";
   var liveCountdown = 4;
@@ -3706,13 +3753,40 @@
     "qwertz_x", "DimaMolot", "SoraHikari", "0x_phantom"
   ];
 
+  function renderCrashHistory() {
+    var strip = document.getElementById("crashHistoryStrip");
+    if (!strip) return;
+    if (!Array.isArray(state.crashHistory)) state.crashHistory = [];
+    var items = state.crashHistory.slice(-10);
+    var html = "";
+    for (var i = items.length - 1; i >= 0; i--) {
+      var val = round2(items[i]);
+      var cls = "crash-hist-chip ";
+      if (val >= 10) cls += "high";
+      else if (val >= 2) cls += "mid";
+      else cls += "low";
+      html += '<span class="' + cls + '">' + val.toFixed(2) + 'x</span>';
+    }
+    strip.innerHTML = html || '<span class="crash-hist-chip">Нет истории</span>';
+  }
+
+  function pushCrashHistory(val) {
+    if (!Array.isArray(state.crashHistory)) state.crashHistory = [];
+    state.crashHistory.push(round2(val));
+    if (state.crashHistory.length > 10) {
+      state.crashHistory = state.crashHistory.slice(-10);
+    }
+    save();
+    renderCrashHistory();
+  }
+
   function generateCrashBots() {
     var pool = DISTINCT_NICKS.slice().sort(function() { return Math.random() - 0.5; });
     var count = 5 + Math.floor(Math.random() * 4);
     var list = [];
     for (var i = 0; i < count; i++) {
       var betVal = round2(0.5 + Math.floor(Math.random() * 14) * 0.5);
-      var cashAt = round2(1.15 + Math.random() * 3.8);
+      var cashAt = round2(1.15 + Math.random() * 5.2);
       list.push({
         nick: pool[i],
         bet: betVal,
@@ -3777,9 +3851,22 @@
 
   function pickCrashPoint() {
     var cChance = getChance("crash");
-    if ((Math.random() * 100) < cChance) {
-      return round2(1.6 + Math.random() * 4.5);
+    var roll = Math.random() * 100;
+
+    if (roll < cChance) {
+      var tier = Math.random();
+      // Редкий полёт до 30x–50x
+      if (tier < 0.045) {
+        return round2(30.0 + Math.random() * 20.0);
+      }
+      // Средне-высокие иксы 6x–28x
+      if (tier < 0.24) {
+        return round2(6.0 + Math.random() * 22.0);
+      }
+      // Обычные хорошие иксы 1.6x–6x
+      return round2(1.6 + Math.random() * 4.4);
     }
+
     return round2(1.05 + Math.random() * 0.55);
   }
 
@@ -3916,6 +4003,7 @@
     if (rb) rb.textContent = "Раунд #" + liveRoundNum;
     var rk = document.getElementById("crashRocket");
     if (rk) rk.style.transform = "translate(0px, 0px) rotate(-25deg)";
+    renderCrashHistory();
     updateCrashUI();
     renderCrashPlayers();
   }
@@ -3943,8 +4031,9 @@
     }
 
     if (livePhase === "flying") {
-      liveMult = round2(liveMult + 0.06);
-      var prog = Math.min(1, (liveMult - 1) / 3.8);
+      var step = liveMult >= 15 ? 0.35 : (liveMult >= 5 ? 0.16 : 0.07);
+      liveMult = round2(liveMult + step);
+      var prog = Math.min(1, Math.log10(Math.max(1, liveMult)) / Math.log10(35));
       rocket.style.transform = "translate(" + (prog * 190) + "px, " + (-prog * 86) + "px) rotate(-25deg)";
 
       for (var i = 0; i < crashBots.length; i++) {
@@ -3958,7 +4047,10 @@
       renderCrashPlayers();
 
       if (liveMult >= liveCrashPoint) {
+        liveMult = round2(liveCrashPoint);
         livePhase = "crashed";
+        pushCrashHistory(liveMult);
+
         for (var j = 0; j < crashBots.length; j++) {
           if (!crashBots[j].cashed) crashBots[j].lost = true;
         }
@@ -4395,6 +4487,7 @@
     renderWithdrawalsSection();
     renderAdmin();
     renderProfile();
+    renderCrashHistory();
   }
 
   renderAll();
